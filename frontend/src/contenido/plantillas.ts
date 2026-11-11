@@ -1,6 +1,6 @@
 import type { ParametrosJuego, PlantillaActividad } from '../dominio/tipos.ts'
 import { ALFABETO } from './banco.ts'
-import { escuchaLaLetra, type Categoria, type Ronda } from './actividades.ts'
+import { CONSONANTES_ALFABETO, escuchaLaLetra, escuchaLaSilaba, silabasDe, type Categoria, type Ronda } from './actividades.ts'
 import type { Area, CodigoOA } from './contenidos.ts'
 
 // Actividades que configura la docente: la mecánica está en código y ella elige
@@ -25,7 +25,12 @@ export interface JuegoConfigurable {
   resumen: (p: ParametrosJuego) => string
 }
 
-export const letrasDe = (p: ParametrosJuego) => (Array.isArray(p.letras) ? p.letras.filter((l): l is string => typeof l === 'string') : [])
+// Una lista de letras de los parámetros («letras», «consonantes», «vocales»), limpia.
+export function listaDe(p: ParametrosJuego, clave: string) {
+  const lista = p[clave]
+  return Array.isArray(lista) ? lista.filter((l): l is string => typeof l === 'string') : []
+}
+export const letrasDe = (p: ParametrosJuego) => listaDe(p, 'letras')
 
 export const TODAS_LAS_LETRAS = ALFABETO.map((l) => l.id)
 export const VOCALES_ALFABETO = ['a', 'e', 'i', 'o', 'u']
@@ -58,6 +63,33 @@ export const JUEGOS_CONFIGURABLES: JuegoConfigurable[] = [
         .join(', ')
     },
   },
+  {
+    id: 'escucha-silaba',
+    titulo: 'Escucha y toca la sílaba',
+    descripcion: 'Suena una sílaba y el niño toca cuál es, con las consonantes y vocales que elijas.',
+    instrucciones: 'Escucha la sílaba y tócala.',
+    icono: '🔡',
+    color: 'var(--color-nino-menta)',
+    categoria: 'silabas',
+    area: 'silabas',
+    oa: ['OA 7', 'OA 3'],
+    porDefecto: { consonantes: ['m', 'p', 'l', 's', 't'], vocales: VOCALES_ALFABETO },
+    validar: (p) => {
+      if (listaDe(p, 'consonantes').length === 0) return 'Elige al menos una consonante.'
+      if (listaDe(p, 'vocales').length === 0) return 'Elige al menos una vocal.'
+      const silabas = silabasDe(listaDe(p, 'consonantes'), listaDe(p, 'vocales'))
+      if (silabas.length < 2) return 'Se necesitan al menos 2 sílabas: elige más consonantes o vocales.'
+      // Con B y V y una sola vocal quedan BA y VA, que de oído no se distinguen.
+      if (new Set(silabas.map((s) => s.sonido)).size < 2) return 'Esas sílabas suenan igual: agrega una que suene distinto.'
+      return null
+    },
+    generar: (p) => escuchaLaSilaba(listaDe(p, 'consonantes'), listaDe(p, 'vocales')),
+    resumen: (p) => {
+      const mayus = (clave: string) => ALFABETO.filter((l) => listaDe(p, clave).includes(l.id)).map((l) => l.grafema).join(', ')
+      const consonantes = listaDe(p, 'consonantes').length === CONSONANTES_ALFABETO.length ? 'Todas las consonantes' : mayus('consonantes')
+      return listaDe(p, 'vocales').length === VOCALES_ALFABETO.length ? consonantes : `${consonantes} con ${mayus('vocales')}`
+    },
+  },
 ]
 
 export const juegoConfigurable = (id: string) => JUEGOS_CONFIGURABLES.find((j) => j.id === id)
@@ -69,4 +101,7 @@ export const PLANTILLAS_SISTEMA: PlantillaActividad[] = [
   { id: 'sistema-vocales', nombre: 'Vocales', juegoId: 'escucha-letra', parametros: { letras: VOCALES_ALFABETO }, sistema: true },
   { id: 'sistema-consonantes', nombre: 'Consonantes', juegoId: 'escucha-letra', parametros: { letras: TODAS_LAS_LETRAS.filter((l) => !VOCALES_ALFABETO.includes(l)) }, sistema: true },
   { id: 'sistema-mplst', nombre: 'M, P, L, S, T', juegoId: 'escucha-letra', parametros: { letras: ['m', 'p', 'l', 's', 't'] }, sistema: true },
+  { id: 'sistema-silabas-mplst', nombre: 'Sílabas con M, P, L, S, T', juegoId: 'escucha-silaba', parametros: { consonantes: ['m', 'p', 'l', 's', 't'], vocales: VOCALES_ALFABETO }, sistema: true },
+  { id: 'sistema-silabas-mp', nombre: 'Sílabas con M y P', juegoId: 'escucha-silaba', parametros: { consonantes: ['m', 'p'], vocales: VOCALES_ALFABETO }, sistema: true },
+  { id: 'sistema-silabas-todas', nombre: 'Todas las consonantes', juegoId: 'escucha-silaba', parametros: { consonantes: CONSONANTES_ALFABETO, vocales: VOCALES_ALFABETO }, sistema: true },
 ]

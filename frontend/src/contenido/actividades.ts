@@ -245,6 +245,61 @@ export function escuchaLaLetra(ids: readonly string[] = ALFABETO.map((l) => l.id
   })
 }
 
+// Sílabas directas (consonante + vocal) de las consonantes y vocales elegidas, tal
+// como se escriben. La Q solo forma QUE y QUI. `sonido`: las que suenan igual lo
+// comparten (BA/VA, CE/SE/ZE, GE/JE, CA/KA) y nunca son opciones de una misma ronda.
+// `union`: los dos sonidos juntos para la pista («mmmmaaaa»); null si la consonante
+// no suena ahí como su letra (CE, GI, QUE, HA…).
+export interface Silaba {
+  id: string
+  consonante: string
+  vocal: string
+  sonido: string
+  union: string | null
+}
+
+const esVocal = (id: string) => VOCALES.some((v) => v === id)
+export const CONSONANTES_ALFABETO = ALFABETO.filter((l) => !esVocal(l.id)).map((l) => l.id)
+
+export function silabasDe(consonantes: readonly string[], vocales: readonly string[]): Silaba[] {
+  const fonemaVocal = (v: string) => ALFABETO.find((l) => l.id === v)!.fonema
+  return ALFABETO.filter((c) => !esVocal(c.id) && consonantes.includes(c.id)).flatMap((c) =>
+    VOCALES.filter((v) => vocales.includes(v)).flatMap((v): Silaba[] => {
+      const suave = v === 'e' || v === 'i'
+      if (c.id === 'q') return suave ? [{ id: `qu${v}`, consonante: c.id, vocal: v, sonido: `k${v}`, union: null }] : []
+      const cambia = suave && (c.id === 'c' || c.id === 'g')
+      const sonido = c.id === 'h' ? v : cambia ? (c.id === 'c' ? 's' : 'j') + v : c.sonido + v
+      const union = cambia || ['h', 'w', 'x'].includes(c.id) ? null : c.fonema + fonemaVocal(v)
+      return [{ id: c.id + v, consonante: c.id, vocal: v, sonido, union }]
+    }),
+  )
+}
+
+// Actividad configurable: suena una sílaba y se toca cuál es, entre las que salen
+// de las consonantes y vocales que eligió la docente.
+export function escuchaLaSilaba(consonantes: readonly string[] = CONSONANTES_ALFABETO, vocales: readonly string[] = VOCALES): Ronda[] {
+  const silabas = silabasDe(consonantes, vocales)
+  if (silabas.length === 0) return []
+  const turnos = Array.from({ length: Math.ceil(RONDAS_ESCUCHA_LETRA / silabas.length) }, () => mezclar(silabas)).flat().slice(0, RONDAS_ESCUCHA_LETRA)
+  return turnos.map((s) => {
+    const otras = mezclar(silabas.filter((x) => x.sonido !== s.sonido))
+    // Primero una con la misma consonante y una con la misma vocal: así no basta
+    // con oír solo la vocal o solo la consonante.
+    const candidatas = [otras.find((x) => x.consonante === s.consonante), otras.find((x) => x.vocal === s.vocal), ...otras].filter((x) => x !== undefined)
+    const distractores = candidatas.filter((x, i) => candidatas.findIndex((y) => y.sonido === x.sonido) === i).slice(0, MAX_OPCIONES - 1)
+    return {
+      tipo: 'elegir',
+      item: MAYUS(s.id),
+      estimulo: { audio: s.id },
+      opciones: mezclar([s, ...distractores]).map((x) => ({ id: x.id, texto: MAYUS(x.id), audio: x.id })),
+      correctaId: s.id,
+      instruccion: `Escucha: ${s.id}. Toca la sílaba ${s.id}.`,
+      pista: s.union ? `¡Casi! Escucha: ${s.union}… ${s.id}. ¡Otra vez!` : `¡Casi! Escucha otra vez: ${s.id}.`,
+      refuerzo: `¡Muy bien! ${s.id}.`,
+    }
+  })
+}
+
 // ---------- Nivel 3: palabras ----------
 
 const nivel3 = () => PALABRAS_NIVEL_3.map(palabra)
@@ -378,6 +433,7 @@ export const ACTIVIDADES: Actividad[] = [
   { id: 'choque-sonidos', grupo: 2, titulo: 'El choque de sonidos', objetivo: 'Une los sonidos para formar sílabas', icono: '💥', categoria: 'silabas', generar: choqueDeSonidos, practica: true, juego: true },
   { id: 'aplausos', grupo: 2, titulo: 'Aplausos silábicos', objetivo: 'Cuenta las sílabas con palmadas', icono: '👏', categoria: 'conteo', generar: aplausosSilabicos, juego: true },
   { id: 'globos-palabras', grupo: 3, titulo: 'Globos de palabras', objetivo: 'Revienta los globos y forma la palabra', icono: '🎈', categoria: 'palabras', generar: globosDePalabras, juego: true },
+  { id: 'escucha-silaba', grupo: 2, titulo: 'Escucha y toca la sílaba', objetivo: 'Escucha y toca la sílaba', icono: '🔡', categoria: 'silabas', generar: () => escuchaLaSilaba(), instrucciones: 'Escucha la sílaba y tócala.' },
   { id: 'silaba-inicial', grupo: 2, titulo: '¿Con qué sílaba empieza?', objetivo: 'Encuentra la palabra que empieza con esta sílaba', icono: '🔤', categoria: 'silabas', generar: silabaInicial },
   { id: 'constructor', grupo: 3, titulo: 'Constructor de palabras', objetivo: 'Une las sílabas para formar una palabra', icono: '🧱', categoria: 'palabras', generar: constructorDePalabras },
   { id: 'que-dice', grupo: 3, titulo: '¿Qué dice aquí?', objetivo: 'Une las sílabas y encuentra la palabra', icono: '🖼️', categoria: 'palabras', generar: queDiceAqui },

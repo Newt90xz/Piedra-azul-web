@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url'
 import { ACTIVIDADES, COMO_SE_JUEGA, type Ronda } from '../src/contenido/actividades.ts'
 import { LETRAS as LETRAS_BANCO, fonemaDe } from '../src/contenido/banco.ts'
 import { CONTENIDOS } from '../src/contenido/contenidos.ts'
+import { JUEGOS_CONFIGURABLES } from '../src/contenido/plantillas.ts'
 import { COLORES, GROSORES, LETRAS } from '../src/contenido/dibujo.ts'
 import { PICTOS_MENSAJE } from '../src/contenido/mensajes.ts'
 import { JUEGOS_PARQUE } from '../src/contenido/parque.ts'
@@ -85,6 +86,8 @@ for (let n = 0; n <= MAX_MONEDAS; n++) {
 // ---------- Sala de trabajo (paginas/aula/Secuencia.tsx) ----------
 
 for (const c of CONTENIDOS) for (const p of c.pasos) agregar(`¡Vamos! ${p.titulo}.`, `¡Vamos otra vez! ${p.titulo}.`)
+// Las configurables dicen el título de la actividad, no el de la plantilla.
+for (const j of JUEGOS_CONFIGURABLES) agregar(`¡Vamos! ${j.titulo}.`, `¡Vamos otra vez! ${j.titulo}.`, j.instrucciones)
 for (const j of ACTIVIDADES.filter((a) => a.juego)) agregar(j.titulo)
 agregar('¡Empezar!', 'Seguir', 'Intentar otra vez', '¡Terminaste todo! Mira tus estrellas.', '¡A jugar!', '¡Elige un juego!', '¡Jugar otra vez!')
 

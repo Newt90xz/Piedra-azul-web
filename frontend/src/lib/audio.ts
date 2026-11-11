@@ -1,10 +1,11 @@
 // Audio de la plataforma. La voz se busca en este orden:
 //
-// 1. En tiempo real (VITE_VOZ_EN_VIVO=si): el backend le pide la frase al
-//    servidor de Pocket-TTS, que imita la voz de referencia (clonación zero-shot),
-//    y la envía mientras se genera. El computador del niño solo reproduce.
-// 2. Pregrabada por trozos en public/voz/<clave>.mp3 (scripts/voz/README.md):
+// 1. Pregrabada por trozos en public/voz/<clave>.mp3 (scripts/voz/README.md):
 //    cada frase se parte en trozos (lib/claveVoz.ts) que se tocan uno tras otro.
+//    Es el camino principal: suena al instante, no depende de ningún servidor y
+//    los archivos quedan en el repositorio.
+// 2. En tiempo real (VITE_VOZ_EN_VIVO=si), solo para lo que no está pregrabado
+//    (p. ej. el nombre de un niño nuevo): el backend le pide la frase a Pocket-TTS.
 // 3. La mejor voz en español del navegador.
 //
 // Si la voz en vivo falla o tarda demasiado, se pasa a la siguiente y se deja
@@ -127,6 +128,8 @@ export function hablar(texto: string, opciones: OpcionesVoz = {}) {
     return
   }
   if (opciones.src) return tocarCola([opciones.src], opciones.alTerminar)
+  const pregrabada = audiosDe(texto)
+  if (pregrabada) return tocarCola(pregrabada, opciones.alTerminar)
   if (EN_VIVO && Date.now() > vivoCaidoHasta) return hablarEnVivo(texto, opciones)
   hablarSinVivo(texto, opciones)
 }

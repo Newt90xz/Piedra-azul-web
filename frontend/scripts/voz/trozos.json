@@ -44,8 +44,60 @@
   "texto": "Activar la voz"
  },
  {
+  "clave": "27zocx810ns",
+  "texto": "Afro"
+ },
+ {
+  "clave": "ij9so6r7tt",
+  "texto": "Alas de dragón"
+ },
+ {
+  "clave": "2682sgwoaeg",
+  "texto": "Alas de dragón, 250 monedas"
+ },
+ {
+  "clave": "1z7mg9ne5hq",
+  "texto": "Alas de mariposa"
+ },
+ {
+  "clave": "14yv24bypl4",
+  "texto": "Alas de mariposa, 150 monedas"
+ },
+ {
+  "clave": "2a5ubej324k",
+  "texto": "Aleta de tiburón"
+ },
+ {
+  "clave": "1131a59go82",
+  "texto": "Aleta de tiburón, 80 monedas"
+ },
+ {
+  "clave": "1utz3aquqwm",
+  "texto": "Algodón de azúcar"
+ },
+ {
+  "clave": "204ayzw6ij4",
+  "texto": "Algodón de azúcar, 150 monedas"
+ },
+ {
   "clave": "15qe2k01ezc",
   "texto": "Amarillo"
+ },
+ {
+  "clave": "due2srkg5y",
+  "texto": "Amigos y juguetes"
+ },
+ {
+  "clave": "2dmsjhpqcaa",
+  "texto": "Anteriores"
+ },
+ {
+  "clave": "1a9obbryhlz",
+  "texto": "Antifaz de héroe"
+ },
+ {
+  "clave": "2alqfq8p68a",
+  "texto": "Antifaz de héroe, 80 monedas"
  },
  {
   "clave": "2bokulj6ww4",
@@ -64,24 +116,76 @@
   "texto": "Aplausos silábicos"
  },
  {
+  "clave": "15s8otllkgz",
+  "texto": "Arenero"
+ },
+ {
   "clave": "gd7ie5vb33",
   "texto": "Arma la palabra con sílabas."
  },
  {
-  "clave": "1qepyxeiven",
-  "texto": "Astronauta"
+  "clave": "1n6kyep55p7",
+  "texto": "Audífono"
  },
  {
-  "clave": "roe17bep6t",
-  "texto": "Astronauta, 90 monedas"
+  "clave": "1qtunt3r9ct",
+  "texto": "Auto de carrera"
+ },
+ {
+  "clave": "1zym7mck5nq",
+  "texto": "Auto de carrera, 400 monedas"
  },
  {
   "clave": "265ggz9elg0",
   "texto": "Azul"
  },
  {
+  "clave": "4d03k4zo59",
+  "texto": "Balancín"
+ },
+ {
+  "clave": "1pikgmqolob",
+  "texto": "Balón"
+ },
+ {
+  "clave": "fcp4ib0srg",
+  "texto": "Balón, 40 monedas"
+ },
+ {
+  "clave": "2fhv3suadzo",
+  "texto": "Bandana"
+ },
+ {
+  "clave": "1gdi599bs6y",
+  "texto": "Bandana, 80 monedas"
+ },
+ {
+  "clave": "ekrrqbqyke",
+  "texto": "Bandera pirata"
+ },
+ {
+  "clave": "17ddncvj3or",
+  "texto": "Bandera pirata, 40 monedas"
+ },
+ {
   "clave": "1076c5lc3s2",
   "texto": "Borrar"
+ },
+ {
+  "clave": "5s6k6apett",
+  "texto": "Botas de héroe"
+ },
+ {
+  "clave": "gxa8jvc2qb",
+  "texto": "Botas de héroe, 80 monedas"
+ },
+ {
+  "clave": "2eprae2x0hz",
+  "texto": "Botas de lluvia"
+ },
+ {
+  "clave": "14jnyv6bfng",
+  "texto": "Botas de lluvia, 40 monedas"
  },
  {
   "clave": "jwy7wfh4pv",
@@ -136,52 +240,212 @@
   "texto": "Busca la que suena uuuu."
  },
  {
+  "clave": "27jo62b7udk",
+  "texto": "Buzo de dinosaurio"
+ },
+ {
+  "clave": "m98lu3slaz",
+  "texto": "Buzo de dinosaurio, 250 monedas"
+ },
+ {
+  "clave": "1djrhy02i6g",
+  "texto": "Buzo de tiburón"
+ },
+ {
+  "clave": "1wh1y888f1o",
+  "texto": "Buzo de tiburón, 250 monedas"
+ },
+ {
+  "clave": "1esxmkye3fx",
+  "texto": "Cabeza"
+ },
+ {
+  "clave": "19h2vr0m06c",
+  "texto": "Cachorro de león"
+ },
+ {
+  "clave": "x31j804ltc",
+  "texto": "Cachorro de león, 250 monedas"
+ },
+ {
   "clave": "1x56detb61s",
   "texto": "Café"
+ },
+ {
+  "clave": "2dhox17qa2u",
+  "texto": "Cama elástica"
+ },
+ {
+  "clave": "xqhf6808u6",
+  "texto": "Camiseta azul"
+ },
+ {
+  "clave": "147svgvnmn7",
+  "texto": "Camiseta azul, 40 monedas"
+ },
+ {
+  "clave": "1nxks9t9ws7",
+  "texto": "Camiseta roja"
+ },
+ {
+  "clave": "26462l3ktir",
+  "texto": "Camiseta roja, 40 monedas"
+ },
+ {
+  "clave": "d2am39y34l",
+  "texto": "Camión de bomberos"
+ },
+ {
+  "clave": "20c5to1ftmy",
+  "texto": "Camión de bomberos, 400 monedas"
+ },
+ {
+  "clave": "bheo7ihb36",
+  "texto": "Capa real"
+ },
+ {
+  "clave": "z4dwmoj3mv",
+  "texto": "Capa real, 150 monedas"
+ },
+ {
+  "clave": "24qtwjk291g",
+  "texto": "Capa roja"
+ },
+ {
+  "clave": "11l2bvpxco9",
+  "texto": "Capa roja, 80 monedas"
+ },
+ {
+  "clave": "vbhg64vu9j",
+  "texto": "Capas y alas"
+ },
+ {
+  "clave": "1oy8tcfyi33",
+  "texto": "Casco de astronauta"
+ },
+ {
+  "clave": "10n5kzw669e",
+  "texto": "Casco de astronauta, 250 monedas"
+ },
+ {
+  "clave": "9a8b4c15ss",
+  "texto": "Casco de bombero"
+ },
+ {
+  "clave": "hs0ea5fhtx",
+  "texto": "Casco de bombero, 80 monedas"
+ },
+ {
+  "clave": "6h3adeha89",
+  "texto": "Casco de piloto"
+ },
+ {
+  "clave": "1cg3noh8yvj",
+  "texto": "Casco de piloto, 150 monedas"
+ },
+ {
+  "clave": "1lb3jbuug6s",
+  "texto": "Chasquilla"
+ },
+ {
+  "clave": "13238u9vghh",
+  "texto": "Cintillo con estrella"
+ },
+ {
+  "clave": "zf49o1dsbc",
+  "texto": "Cintillo con estrella, 80 monedas"
+ },
+ {
+  "clave": "1acvn3ytlfv",
+  "texto": "Cola de sirena"
+ },
+ {
+  "clave": "14pg3ucii7",
+  "texto": "Cola de sirena, 400 monedas"
+ },
+ {
+  "clave": "dt0i8ofz9g",
+  "texto": "Coletas moradas"
+ },
+ {
+  "clave": "jtsu8htvc2",
+  "texto": "Coletas moradas, 150 monedas"
+ },
+ {
+  "clave": "en00d7dt7c",
+  "texto": "Colitas"
+ },
+ {
+  "clave": "uw8i9zrz7l",
+  "texto": "Color de pelo"
+ },
+ {
+  "clave": "25t7rodj1qr",
+  "texto": "Color de piel 1"
+ },
+ {
+  "clave": "v21k2ms2pt",
+  "texto": "Color de piel 2"
+ },
+ {
+  "clave": "ojfds36ffg",
+  "texto": "Color de piel 3"
+ },
+ {
+  "clave": "umilw5wuwn",
+  "texto": "Color de piel 4"
+ },
+ {
+  "clave": "23ih74sxpvo",
+  "texto": "Color de piel 5"
+ },
+ {
+  "clave": "1e8z49fnd6o",
+  "texto": "Color de piel 6"
+ },
+ {
+  "clave": "2aty828ymml",
+  "texto": "Columpio"
  },
  {
   "clave": "n2ymnczz68",
   "texto": "Completa la sílaba que falta."
  },
  {
+  "clave": "d76ws3nlxn",
+  "texto": "Control de juego"
+ },
+ {
+  "clave": "27ezhv0wpae",
+  "texto": "Control de juego, 40 monedas"
+ },
+ {
+  "clave": "vgn3eusmb2",
+  "texto": "Corona dorada"
+ },
+ {
+  "clave": "bjtpwepo2z",
+  "texto": "Corona dorada, 250 monedas"
+ },
+ {
+  "clave": "1cbohxyvvnm",
+  "texto": "Cresta rockera"
+ },
+ {
+  "clave": "fcxbtj1wwa",
+  "texto": "Cresta rockera, 150 monedas"
+ },
+ {
   "clave": "1i981od4jre",
   "texto": "Cuenta:"
  },
  {
-  "clave": "2872vy1dua9",
-  "texto": "Cuesta 10 monedas."
+  "clave": "1mie8vw7mzq",
+  "texto": "Cuernos de dragón"
  },
  {
-  "clave": "27q1hqh21u3",
-  "texto": "Cuesta 20 monedas."
- },
- {
-  "clave": "8tqzcd8k1d",
-  "texto": "Cuesta 30 monedas."
- },
- {
-  "clave": "tkvucrmb6m",
-  "texto": "Cuesta 40 monedas."
- },
- {
-  "clave": "17ytuu2c9qu",
-  "texto": "Cuesta 50 monedas."
- },
- {
-  "clave": "wv0wmo50uf",
-  "texto": "Cuesta 60 monedas."
- },
- {
-  "clave": "ld3ga4v7r1",
-  "texto": "Cuesta 70 monedas."
- },
- {
-  "clave": "14wd2wnxset",
-  "texto": "Cuesta 80 monedas."
- },
- {
-  "clave": "n7ta4n6wej",
-  "texto": "Cuesta 90 monedas."
+  "clave": "d36dnqco8a",
+  "texto": "Cuernos de dragón, 150 monedas"
  },
  {
   "clave": "1cxwe2tgaww",
@@ -248,12 +512,20 @@
   "texto": "Dice taza."
  },
  {
-  "clave": "1jvqenmfcas",
-  "texto": "Dragón"
+  "clave": "ie9hgizau4",
+  "texto": "Dinosaurio bebé"
  },
  {
-  "clave": "2bggiw2bjrk",
-  "texto": "Dragón, 30 monedas"
+  "clave": "11fhr7akzy7",
+  "texto": "Dinosaurio bebé, 250 monedas"
+ },
+ {
+  "clave": "22xulpvtr96",
+  "texto": "Dragoncito"
+ },
+ {
+  "clave": "j43dm20zxr",
+  "texto": "Dragoncito, 400 monedas"
  },
  {
   "clave": "2e8moyiiddw",
@@ -334,6 +606,10 @@
  {
   "clave": "13m7o2wi15a",
   "texto": "Empieza con so…"
+ },
+ {
+  "clave": "2bg4bnrn104",
+  "texto": "En la mano"
  },
  {
   "clave": "13qh8r92ru0",
@@ -652,6 +928,10 @@
   "texto": "Escucha dos palabras."
  },
  {
+  "clave": "2900wnilcox",
+  "texto": "Escucha el sonido y toca la letra."
+ },
+ {
   "clave": "ku96xb0057",
   "texto": "Escucha la palabra y toca el dibujo que empieza con el mismo sonido."
  },
@@ -660,8 +940,16 @@
   "texto": "Escucha la palabra y toca su dibujo."
  },
  {
+  "clave": "fcgajvbs8r",
+  "texto": "Escucha la sílaba y tócala."
+ },
+ {
   "clave": "15akbbmt8g9",
   "texto": "Escucha otra vez:"
+ },
+ {
+  "clave": "1p1glzhg2t9",
+  "texto": "Escucha y toca la letra."
  },
  {
   "clave": "2d8xl6yr5qt",
@@ -678,6 +966,14 @@
  {
   "clave": "1ttibt7t4ky",
   "texto": "Escuchar otra vez"
+ },
+ {
+  "clave": "y6nm7fbei5",
+  "texto": "Escudo de estrella"
+ },
+ {
+  "clave": "235o99s6yle",
+  "texto": "Escudo de estrella, 80 monedas"
  },
  {
   "clave": "o8mh6hp1rt",
@@ -936,6 +1232,22 @@
   "texto": "Ganaste 9 monedas."
  },
  {
+  "clave": "2bpjf8pettm",
+  "texto": "Gatito"
+ },
+ {
+  "clave": "ydnykunhd3",
+  "texto": "Gatito, 80 monedas"
+ },
+ {
+  "clave": "1p0p4zs3xfu",
+  "texto": "Globo"
+ },
+ {
+  "clave": "24zi5s57bdd",
+  "texto": "Globo, 40 monedas"
+ },
+ {
   "clave": "1p5npyauqcn",
   "texto": "Globos"
  },
@@ -946,6 +1258,58 @@
  {
   "clave": "2fdb1hz8un",
   "texto": "Goma"
+ },
+ {
+  "clave": "ivj0w2fnbq",
+  "texto": "Gorra de fútbol"
+ },
+ {
+  "clave": "97v73q6ow3",
+  "texto": "Gorra de fútbol, 40 monedas"
+ },
+ {
+  "clave": "1m3ylxpwan7",
+  "texto": "Gorro de dinosaurio"
+ },
+ {
+  "clave": "11qdo1l5h09",
+  "texto": "Gorro de dinosaurio, 150 monedas"
+ },
+ {
+  "clave": "29a8qrt1mel",
+  "texto": "Gorro de jirafa"
+ },
+ {
+  "clave": "u7fietl3pc",
+  "texto": "Gorro de jirafa, 150 monedas"
+ },
+ {
+  "clave": "1e0xxog2b66",
+  "texto": "Gorro de mamut"
+ },
+ {
+  "clave": "29598gv9kla",
+  "texto": "Gorro de mamut, 150 monedas"
+ },
+ {
+  "clave": "1pb3qzwizsi",
+  "texto": "Gorro de tiburón"
+ },
+ {
+  "clave": "o150q9ho0d",
+  "texto": "Gorro de tiburón, 150 monedas"
+ },
+ {
+  "clave": "4l3mn8co70",
+  "texto": "Gorros y coronas"
+ },
+ {
+  "clave": "1qe3yf6hfiu",
+  "texto": "Guitarra"
+ },
+ {
+  "clave": "224z6lzy001",
+  "texto": "Guitarra, 150 monedas"
  },
  {
   "clave": "pmgaoidct0",
@@ -966,6 +1330,14 @@
  {
   "clave": "idhashq7tz",
   "texto": "Intentar otra vez"
+ },
+ {
+  "clave": "10e849g63g4",
+  "texto": "Jirafita"
+ },
+ {
+  "clave": "2e9oh5blyb",
+  "texto": "Jirafita, 150 monedas"
  },
  {
   "clave": "1hff25cktkx",
@@ -1026,6 +1398,14 @@
  {
   "clave": "1gynnv29mmd",
   "texto": "Juntar"
+ },
+ {
+  "clave": "1kkgbzulebl",
+  "texto": "Kimono azul"
+ },
+ {
+  "clave": "1xmv4wv31gv",
+  "texto": "Kimono azul, 250 monedas"
  },
  {
   "clave": "en7n8b2i27",
@@ -1164,6 +1544,38 @@
   "texto": "Las dos empiezan con uuuu."
  },
  {
+  "clave": "1j704uevi28",
+  "texto": "Lentes"
+ },
+ {
+  "clave": "29bmw32306c",
+  "texto": "Lentes de estrella"
+ },
+ {
+  "clave": "8zhy8zb7kf",
+  "texto": "Lentes de estrella, 80 monedas"
+ },
+ {
+  "clave": "27u1hf4rzbw",
+  "texto": "Lentes de sol"
+ },
+ {
+  "clave": "gx9wtmgndv",
+  "texto": "Lentes de sol, 40 monedas"
+ },
+ {
+  "clave": "s5621l8zei",
+  "texto": "Lentes pixelados"
+ },
+ {
+  "clave": "1bnswvhln9x",
+  "texto": "Lentes pixelados, 80 monedas"
+ },
+ {
+  "clave": "w2kt9yu4go",
+  "texto": "Lentes y antifaces"
+ },
+ {
   "clave": "14blg39ai46",
   "texto": "Letra A"
  },
@@ -1198,6 +1610,22 @@
  {
   "clave": "ytidp3e7jx",
   "texto": "Letra U"
+ },
+ {
+  "clave": "q2jevqznyg",
+  "texto": "Levantar la mano"
+ },
+ {
+  "clave": "z3dve0vbow",
+  "texto": "Lo que uso"
+ },
+ {
+  "clave": "q02g9zxzvv",
+  "texto": "Loro"
+ },
+ {
+  "clave": "12o8v6c9q7f",
+  "texto": "Loro, 150 monedas"
  },
  {
   "clave": "y10mlki2yv",
@@ -1276,20 +1704,44 @@
   "texto": "MU, de muñeca."
  },
  {
-  "clave": "jcjz0ehsv",
-  "texto": "Mago"
+  "clave": "1gtgns7x54v",
+  "texto": "Mamut bebé"
  },
  {
-  "clave": "57saunkq8e",
-  "texto": "Mago, 50 monedas"
+  "clave": "7qgw16rzlw",
+  "texto": "Mamut bebé, 250 monedas"
  },
  {
-  "clave": "134r2aad954",
-  "texto": "Mi avatar de siempre"
+  "clave": "1nj0khs4hkw",
+  "texto": "Mascotas"
+ },
+ {
+  "clave": "2dgxuh6uayu",
+  "texto": "Melena"
+ },
+ {
+  "clave": "296mk3c5mp4",
+  "texto": "Melena de león"
+ },
+ {
+  "clave": "2b003lqbv7h",
+  "texto": "Melena de león, 250 monedas"
+ },
+ {
+  "clave": "xo8p05rru4",
+  "texto": "Mi cara"
  },
  {
   "clave": "21w6xut9amj",
   "texto": "Mi inicio"
+ },
+ {
+  "clave": "1j2xpfzkbdv",
+  "texto": "Micrófono"
+ },
+ {
+  "clave": "1ntuw4j93ht",
+  "texto": "Micrófono, 40 monedas"
  },
  {
   "clave": "x272m6epqs",
@@ -1316,12 +1768,40 @@
   "texto": "Mira tus estrellas."
  },
  {
+  "clave": "2ecgxckvt68",
+  "texto": "Mochila cohete"
+ },
+ {
+  "clave": "28uc1qhcepe",
+  "texto": "Mochila cohete, 400 monedas"
+ },
+ {
   "clave": "1fg9idcmj3d",
   "texto": "Morado"
  },
  {
+  "clave": "1n1238nxlcl",
+  "texto": "Moto"
+ },
+ {
+  "clave": "7d7djeb79y",
+  "texto": "Moto, 400 monedas"
+ },
+ {
+  "clave": "1hab9586sv3",
+  "texto": "Moño"
+ },
+ {
   "clave": "kkmkh750ii",
   "texto": "Naranjo"
+ },
+ {
+  "clave": "scvxs84az9",
+  "texto": "Nave espacial"
+ },
+ {
+  "clave": "1jh7o2c65t6",
+  "texto": "Nave espacial, 400 monedas"
  },
  {
   "clave": "1h4ou4tytkl",
@@ -1358,6 +1838,106 @@
  {
   "clave": "17q155tz36i",
   "texto": "O, de oso."
+ },
+ {
+  "clave": "296f4p0cteb",
+  "texto": "Ojos"
+ },
+ {
+  "clave": "9cpt8lwrte",
+  "texto": "Ojos alegres"
+ },
+ {
+  "clave": "1vs1xojaz8j",
+  "texto": "Ojos brillantes"
+ },
+ {
+  "clave": "uzyl6jzbgv",
+  "texto": "Ojos brillantes, 150 monedas"
+ },
+ {
+  "clave": "s172elfwbu",
+  "texto": "Ojos de corazón"
+ },
+ {
+  "clave": "zc3xfg0jsx",
+  "texto": "Ojos de corazón, 80 monedas"
+ },
+ {
+  "clave": "1zpxjhhnmr5",
+  "texto": "Ojos de dinosaurio"
+ },
+ {
+  "clave": "1ia25wm8ned",
+  "texto": "Ojos de dinosaurio, 150 monedas"
+ },
+ {
+  "clave": "1qb6e0qo3ye",
+  "texto": "Ojos de estrella"
+ },
+ {
+  "clave": "1azsd93ixxu",
+  "texto": "Ojos de estrella, 80 monedas"
+ },
+ {
+  "clave": "1y6giqlfwae",
+  "texto": "Ojos de fuego"
+ },
+ {
+  "clave": "x5l9prr4b1",
+  "texto": "Ojos de fuego, 250 monedas"
+ },
+ {
+  "clave": "1jgp42c59cm",
+  "texto": "Ojos de gato"
+ },
+ {
+  "clave": "1yv9mgot9xc",
+  "texto": "Ojos de gato, 150 monedas"
+ },
+ {
+  "clave": "sqgji53856",
+  "texto": "Ojos de robot"
+ },
+ {
+  "clave": "1zr1ieeeqsp",
+  "texto": "Ojos de robot, 150 monedas"
+ },
+ {
+  "clave": "1iburf3whfi",
+  "texto": "Ojos grandes"
+ },
+ {
+  "clave": "1qxxkxcezxd",
+  "texto": "Ojos grandes, 80 monedas"
+ },
+ {
+  "clave": "zcj4bnka1y",
+  "texto": "Ojos redondos"
+ },
+ {
+  "clave": "1qzqpabc0s8",
+  "texto": "Ondas"
+ },
+ {
+  "clave": "6mvhlje9e8",
+  "texto": "Orejas de gato"
+ },
+ {
+  "clave": "191vtoovlm6",
+  "texto": "Orejas de gato, 40 monedas"
+ },
+ {
+  "clave": "ztasg33bd5",
+  "texto": "Orejas de león"
+ },
+ {
+  "clave": "ffl2zeknl9",
+  "texto": "Orejas de león, 80 monedas"
+ },
+ {
+  "clave": "1tfmknh5xyx",
+  "texto": "Otros dibujos"
  },
  {
   "clave": "h8udbrz2rv",
@@ -1416,36 +1996,232 @@
   "texto": "PU, de puma."
  },
  {
+  "clave": "1tveyenpo2d",
+  "texto": "Parche pirata"
+ },
+ {
+  "clave": "hl5g4bro26",
+  "texto": "Parche pirata, 40 monedas"
+ },
+ {
+  "clave": "1on5lsur8io",
+  "texto": "Patineta"
+ },
+ {
+  "clave": "1bubq5t1n8c",
+  "texto": "Patineta, 150 monedas"
+ },
+ {
+  "clave": "23617tq8atf",
+  "texto": "Pelo"
+ },
+ {
+  "clave": "1flq5n8pa8u",
+  "texto": "Pelo arcoíris"
+ },
+ {
+  "clave": "yyhtzgox3z",
+  "texto": "Pelo arcoíris, 400 monedas"
+ },
+ {
+  "clave": "9c4csx2ni0",
+  "texto": "Pelo café claro"
+ },
+ {
+  "clave": "253nmpv1pbq",
+  "texto": "Pelo café oscuro"
+ },
+ {
+  "clave": "suqkecx8k7",
+  "texto": "Pelo cobrizo"
+ },
+ {
+  "clave": "1i4nj18q2ew",
+  "texto": "Pelo corto"
+ },
+ {
+  "clave": "2g6h02dg8id",
+  "texto": "Pelo de estrella"
+ },
+ {
+  "clave": "kkc7qa10u8",
+  "texto": "Pelo de estrella, 150 monedas"
+ },
+ {
+  "clave": "1igzb3slj0x",
+  "texto": "Pelo de fuego"
+ },
+ {
+  "clave": "21tpdai7fi8",
+  "texto": "Pelo de fuego, 250 monedas"
+ },
+ {
+  "clave": "2gfv1k3xud6",
+  "texto": "Pelo de galaxia"
+ },
+ {
+  "clave": "lxifeqw6jn",
+  "texto": "Pelo de galaxia, 400 monedas"
+ },
+ {
+  "clave": "3aj175vqxp",
+  "texto": "Pelo de guerrero"
+ },
+ {
+  "clave": "22u6b803gmi",
+  "texto": "Pelo de guerrero dorado"
+ },
+ {
+  "clave": "vbp1t8y7fn",
+  "texto": "Pelo de guerrero dorado, 400 monedas"
+ },
+ {
+  "clave": "1l044xg97uh",
+  "texto": "Pelo de guerrero, 250 monedas"
+ },
+ {
+  "clave": "1r4jypwl57c",
+  "texto": "Pelo gris"
+ },
+ {
+  "clave": "6e0n6mygbw",
+  "texto": "Pelo largo rosado"
+ },
+ {
+  "clave": "1uqi7oyt1qo",
+  "texto": "Pelo largo rosado, 150 monedas"
+ },
+ {
+  "clave": "29f363w59go",
+  "texto": "Pelo liso"
+ },
+ {
+  "clave": "2ff8wpv3u0a",
+  "texto": "Pelo negro"
+ },
+ {
+  "clave": "2emi6o04g5r",
+  "texto": "Pelo rubio"
+ },
+ {
+  "clave": "k299fdrtwd",
+  "texto": "Perezoso"
+ },
+ {
+  "clave": "1nqjssb6jaq",
+  "texto": "Perezoso, 150 monedas"
+ },
+ {
+  "clave": "mt642etxj6",
+  "texto": "Perrito"
+ },
+ {
+  "clave": "28m6fk64mhs",
+  "texto": "Perrito, 80 monedas"
+ },
+ {
   "clave": "1e2bkqyz35g",
   "texto": "Pide ayuda a tu profe."
+ },
+ {
+  "clave": "rrv892l1sk",
+  "texto": "Piel"
  },
  {
   "clave": "1z0wrc97he8",
   "texto": "Piensa en el cuento."
  },
  {
-  "clave": "104sg92cmk6",
-  "texto": "Pollito"
+  "clave": "787xfcgvug",
+  "texto": "Pintura de león"
  },
  {
-  "clave": "2efzq9e3lzb",
-  "texto": "Pollito, 10 monedas"
+  "clave": "wbii4ruixy",
+  "texto": "Pintura de león, 40 monedas"
+ },
+ {
+  "clave": "9diqq7qz3b",
+  "texto": "Polera de auto"
+ },
+ {
+  "clave": "2zkwz7cuov",
+  "texto": "Polera de auto, 40 monedas"
+ },
+ {
+  "clave": "cqw4tvp4st",
+  "texto": "Polera de dinosaurio"
+ },
+ {
+  "clave": "1h6mhpitw3w",
+  "texto": "Polera de dinosaurio, 40 monedas"
+ },
+ {
+  "clave": "qwgepz4gmn",
+  "texto": "Polera de estrella"
+ },
+ {
+  "clave": "1knr8190ibj",
+  "texto": "Polera de estrella, 40 monedas"
+ },
+ {
+  "clave": "2203wr05y89",
+  "texto": "Polera de ola"
+ },
+ {
+  "clave": "18a8eo1e3ac",
+  "texto": "Polera de ola, 40 monedas"
+ },
+ {
+  "clave": "qfpjaeohn5",
+  "texto": "Polera de rayo"
+ },
+ {
+  "clave": "ws6ljqu6v9",
+  "texto": "Polera de rayo, 40 monedas"
+ },
+ {
+  "clave": "hs8toeag26",
+  "texto": "Polera pixelada"
+ },
+ {
+  "clave": "1bepi5hf7f5",
+  "texto": "Polera pixelada, 40 monedas"
+ },
+ {
+  "clave": "12d4l0cx2xu",
+  "texto": "Poleras"
  },
  {
   "clave": "kc5dx7nxi1",
   "texto": "Poner música"
  },
  {
-  "clave": "bxsjqkyrm1",
-  "texto": "Pulpo"
+  "clave": "mhg7jkmgcy",
+  "texto": "Puntas"
  },
  {
-  "clave": "1df8t73mwti",
-  "texto": "Pulpo, 20 monedas"
+  "clave": "1j8i8cxpyj",
+  "texto": "Puntas eléctricas"
+ },
+ {
+  "clave": "1uhdtxbwex0",
+  "texto": "Puntas eléctricas, 150 monedas"
+ },
+ {
+  "clave": "i0xh3t3tlp",
+  "texto": "Quitar"
+ },
+ {
+  "clave": "w9c4a0m285",
+  "texto": "Rapado"
  },
  {
   "clave": "oli96mrrln",
   "texto": "Repasar letras"
+ },
+ {
+  "clave": "o6g2aa28mz",
+  "texto": "Resbalín"
  },
  {
   "clave": "2fxu4m39dgf",
@@ -1516,20 +2292,28 @@
   "texto": "Revienta los globos y forma la palabra."
  },
  {
-  "clave": "1y5zlzrsi2f",
-  "texto": "Robot"
+  "clave": "s41su73ncz",
+  "texto": "Rizos reales"
  },
  {
-  "clave": "2edowznhqa2",
-  "texto": "Robot, 60 monedas"
+  "clave": "or537kpg0m",
+  "texto": "Rizos reales, 150 monedas"
  },
  {
   "clave": "2f9bun9qaw9",
   "texto": "Rojo"
  },
  {
+  "clave": "fhw1rvgjpc",
+  "texto": "Ropa"
+ },
+ {
   "clave": "by8twehb7f",
   "texto": "Rosado"
+ },
+ {
+  "clave": "25b1bmhjmsm",
+  "texto": "Rulos"
  },
  {
   "clave": "1a8eq58h5vt",
@@ -1584,6 +2368,14 @@
   "texto": "Salir"
  },
  {
+  "clave": "lyyawollrn",
+  "texto": "Scooter"
+ },
+ {
+  "clave": "1cqme8tp6oh",
+  "texto": "Scooter, 150 monedas"
+ },
+ {
   "clave": "1v3yufx7vmh",
   "texto": "Seguir"
  },
@@ -1608,24 +2400,32 @@
   "texto": "Siguiente"
  },
  {
+  "clave": "21nknsgyrs5",
+  "texto": "Siguientes"
+ },
+ {
+  "clave": "1l2s42d5ohg",
+  "texto": "Silla de ruedas"
+ },
+ {
   "clave": "1493povegxc",
   "texto": "Sin letra"
  },
  {
-  "clave": "25p2velu47g",
-  "texto": "Sirena"
+  "clave": "xacuz348ny",
+  "texto": "Sombrero de mago"
  },
  {
-  "clave": "kx8t3v8kx3",
-  "texto": "Sirena, 70 monedas"
+  "clave": "114ffs2b2f",
+  "texto": "Sombrero de mago, 150 monedas"
  },
  {
-  "clave": "r9suh7l6li",
-  "texto": "Superhéroe"
+  "clave": "1tlkeu4k7ta",
+  "texto": "Sombrero pirata"
  },
  {
-  "clave": "8vfm7bv9y5",
-  "texto": "Superhéroe, 80 monedas"
+  "clave": "kr4ysuvz8q",
+  "texto": "Sombrero pirata, 150 monedas"
  },
  {
   "clave": "gln4kev688",
@@ -1644,40 +2444,440 @@
   "texto": "Te faltan 10 monedas."
  },
  {
+  "clave": "14b8x0bq4g5",
+  "texto": "Te faltan 100 monedas."
+ },
+ {
+  "clave": "2bylbnv4gqq",
+  "texto": "Te faltan 101 monedas."
+ },
+ {
+  "clave": "f40znmu7dj",
+  "texto": "Te faltan 102 monedas."
+ },
+ {
+  "clave": "2a7iemhjx4x",
+  "texto": "Te faltan 103 monedas."
+ },
+ {
+  "clave": "1blmydhw8xk",
+  "texto": "Te faltan 104 monedas."
+ },
+ {
+  "clave": "26lfn7q29ln",
+  "texto": "Te faltan 105 monedas."
+ },
+ {
+  "clave": "fko3jsyhfa",
+  "texto": "Te faltan 106 monedas."
+ },
+ {
+  "clave": "qyu3lty1p0",
+  "texto": "Te faltan 107 monedas."
+ },
+ {
+  "clave": "2eprhgf4v7a",
+  "texto": "Te faltan 108 monedas."
+ },
+ {
+  "clave": "1j8513owphj",
+  "texto": "Te faltan 109 monedas."
+ },
+ {
   "clave": "u57rva3mya",
   "texto": "Te faltan 11 monedas."
+ },
+ {
+  "clave": "266k45lhtk0",
+  "texto": "Te faltan 110 monedas."
+ },
+ {
+  "clave": "1fzdejzpmtr",
+  "texto": "Te faltan 111 monedas."
+ },
+ {
+  "clave": "1hcmowereis",
+  "texto": "Te faltan 112 monedas."
+ },
+ {
+  "clave": "96xvg8h3rf",
+  "texto": "Te faltan 113 monedas."
+ },
+ {
+  "clave": "d0o9ete752",
+  "texto": "Te faltan 114 monedas."
+ },
+ {
+  "clave": "1zru89dlqvy",
+  "texto": "Te faltan 115 monedas."
+ },
+ {
+  "clave": "2cdsvetx4de",
+  "texto": "Te faltan 116 monedas."
+ },
+ {
+  "clave": "6a8r8svcgk",
+  "texto": "Te faltan 117 monedas."
+ },
+ {
+  "clave": "1llb5mhy7qo",
+  "texto": "Te faltan 118 monedas."
+ },
+ {
+  "clave": "8oceey2cp6",
+  "texto": "Te faltan 119 monedas."
  },
  {
   "clave": "29rakczqdpe",
   "texto": "Te faltan 12 monedas."
  },
  {
+  "clave": "oazhhxli8i",
+  "texto": "Te faltan 120 monedas."
+ },
+ {
+  "clave": "251cx0or7aj",
+  "texto": "Te faltan 121 monedas."
+ },
+ {
+  "clave": "28brf5fanly",
+  "texto": "Te faltan 122 monedas."
+ },
+ {
+  "clave": "1zs0jhogvqz",
+  "texto": "Te faltan 123 monedas."
+ },
+ {
+  "clave": "10wpa1f0jos",
+  "texto": "Te faltan 124 monedas."
+ },
+ {
+  "clave": "1k1afkcmwdi",
+  "texto": "Te faltan 125 monedas."
+ },
+ {
+  "clave": "1xn4ur6a89w",
+  "texto": "Te faltan 126 monedas."
+ },
+ {
+  "clave": "15sp8hqmzy2",
+  "texto": "Te faltan 127 monedas."
+ },
+ {
+  "clave": "o4h88it2mf",
+  "texto": "Te faltan 128 monedas."
+ },
+ {
+  "clave": "2585mkqe96l",
+  "texto": "Te faltan 129 monedas."
+ },
+ {
   "clave": "2gc1v1oyqvm",
   "texto": "Te faltan 13 monedas."
+ },
+ {
+  "clave": "10gvzn8uj8y",
+  "texto": "Te faltan 130 monedas."
+ },
+ {
+  "clave": "m5gweoyjtd",
+  "texto": "Te faltan 131 monedas."
+ },
+ {
+  "clave": "nu6w7qtqz1",
+  "texto": "Te faltan 132 monedas."
+ },
+ {
+  "clave": "g5ax77myhh",
+  "texto": "Te faltan 133 monedas."
+ },
+ {
+  "clave": "1w3d0ef04o",
+  "texto": "Te faltan 134 monedas."
+ },
+ {
+  "clave": "1ac3k6d3cs3",
+  "texto": "Te faltan 135 monedas."
+ },
+ {
+  "clave": "1yxd5gkoxtc",
+  "texto": "Te faltan 136 monedas."
+ },
+ {
+  "clave": "1wghduyi5qd",
+  "texto": "Te faltan 137 monedas."
+ },
+ {
+  "clave": "1bk9ejpz3ad",
+  "texto": "Te faltan 138 monedas."
+ },
+ {
+  "clave": "2e6t3abqh46",
+  "texto": "Te faltan 139 monedas."
  },
  {
   "clave": "18fwfx7rb3i",
   "texto": "Te faltan 14 monedas."
  },
  {
+  "clave": "11q0t6u5bh6",
+  "texto": "Te faltan 140 monedas."
+ },
+ {
+  "clave": "jebg63jv4x",
+  "texto": "Te faltan 141 monedas."
+ },
+ {
+  "clave": "nra72fl367",
+  "texto": "Te faltan 142 monedas."
+ },
+ {
+  "clave": "26l8ea6krhw",
+  "texto": "Te faltan 143 monedas."
+ },
+ {
+  "clave": "1n4hjrryfed",
+  "texto": "Te faltan 144 monedas."
+ },
+ {
+  "clave": "20mmeara2ys",
+  "texto": "Te faltan 145 monedas."
+ },
+ {
+  "clave": "1q6xbrkajdp",
+  "texto": "Te faltan 146 monedas."
+ },
+ {
+  "clave": "w7nm34v712",
+  "texto": "Te faltan 147 monedas."
+ },
+ {
+  "clave": "iyfa4sixwn",
+  "texto": "Te faltan 148 monedas."
+ },
+ {
+  "clave": "4jlrvbf1zs",
+  "texto": "Te faltan 149 monedas."
+ },
+ {
   "clave": "1edu8a8qrzr",
   "texto": "Te faltan 15 monedas."
+ },
+ {
+  "clave": "1pptaq7w2pi",
+  "texto": "Te faltan 150 monedas."
+ },
+ {
+  "clave": "1c90zok1898",
+  "texto": "Te faltan 151 monedas."
+ },
+ {
+  "clave": "1zpekjmziwv",
+  "texto": "Te faltan 152 monedas."
+ },
+ {
+  "clave": "23s65mnmp28",
+  "texto": "Te faltan 153 monedas."
+ },
+ {
+  "clave": "soefl1pyv",
+  "texto": "Te faltan 154 monedas."
+ },
+ {
+  "clave": "tumxday6cb",
+  "texto": "Te faltan 155 monedas."
+ },
+ {
+  "clave": "577tdatp90",
+  "texto": "Te faltan 156 monedas."
+ },
+ {
+  "clave": "mf4pts8sqo",
+  "texto": "Te faltan 157 monedas."
+ },
+ {
+  "clave": "1iem7qecva5",
+  "texto": "Te faltan 158 monedas."
+ },
+ {
+  "clave": "1qc25tjgke5",
+  "texto": "Te faltan 159 monedas."
  },
  {
   "clave": "1gzr5q983w9",
   "texto": "Te faltan 16 monedas."
  },
  {
+  "clave": "ztrqtgmp7",
+  "texto": "Te faltan 160 monedas."
+ },
+ {
+  "clave": "18uq8e9a96m",
+  "texto": "Te faltan 161 monedas."
+ },
+ {
+  "clave": "1hwf3k0wwpz",
+  "texto": "Te faltan 162 monedas."
+ },
+ {
+  "clave": "1lpo6rh6l9q",
+  "texto": "Te faltan 163 monedas."
+ },
+ {
+  "clave": "rbnc3fbz4",
+  "texto": "Te faltan 164 monedas."
+ },
+ {
+  "clave": "291veb9c1nd",
+  "texto": "Te faltan 165 monedas."
+ },
+ {
+  "clave": "jdaywmpl1r",
+  "texto": "Te faltan 166 monedas."
+ },
+ {
+  "clave": "140lejj7wrv",
+  "texto": "Te faltan 167 monedas."
+ },
+ {
+  "clave": "n16w9lgsc2",
+  "texto": "Te faltan 168 monedas."
+ },
+ {
+  "clave": "1knsj8lnpuf",
+  "texto": "Te faltan 169 monedas."
+ },
+ {
   "clave": "3qlj150g05",
   "texto": "Te faltan 17 monedas."
+ },
+ {
+  "clave": "job9s3lwy5",
+  "texto": "Te faltan 170 monedas."
+ },
+ {
+  "clave": "1y6g8yzahkm",
+  "texto": "Te faltan 171 monedas."
+ },
+ {
+  "clave": "1zft8ug9fdq",
+  "texto": "Te faltan 172 monedas."
+ },
+ {
+  "clave": "2gcwvf0w2ah",
+  "texto": "Te faltan 173 monedas."
+ },
+ {
+  "clave": "234lvesyr8f",
+  "texto": "Te faltan 174 monedas."
+ },
+ {
+  "clave": "5zpats4x8v",
+  "texto": "Te faltan 175 monedas."
+ },
+ {
+  "clave": "mr08smgdsg",
+  "texto": "Te faltan 176 monedas."
+ },
+ {
+  "clave": "1bry0ivimbf",
+  "texto": "Te faltan 177 monedas."
+ },
+ {
+  "clave": "1pydd23rt1k",
+  "texto": "Te faltan 178 monedas."
+ },
+ {
+  "clave": "163ojo81zk2",
+  "texto": "Te faltan 179 monedas."
  },
  {
   "clave": "ufy21yd7zy",
   "texto": "Te faltan 18 monedas."
  },
  {
+  "clave": "uafhcwds4r",
+  "texto": "Te faltan 180 monedas."
+ },
+ {
+  "clave": "tfe7f7hpdm",
+  "texto": "Te faltan 181 monedas."
+ },
+ {
+  "clave": "uebbzl9yuu",
+  "texto": "Te faltan 182 monedas."
+ },
+ {
+  "clave": "7rcbj594h8",
+  "texto": "Te faltan 183 monedas."
+ },
+ {
+  "clave": "25m6cvmz842",
+  "texto": "Te faltan 184 monedas."
+ },
+ {
+  "clave": "g0egx3kt6h",
+  "texto": "Te faltan 185 monedas."
+ },
+ {
+  "clave": "1p938plx2ar",
+  "texto": "Te faltan 186 monedas."
+ },
+ {
+  "clave": "8fzsxz673k",
+  "texto": "Te faltan 187 monedas."
+ },
+ {
+  "clave": "1kkln5mcf0l",
+  "texto": "Te faltan 188 monedas."
+ },
+ {
+  "clave": "1e26om7xqgn",
+  "texto": "Te faltan 189 monedas."
+ },
+ {
   "clave": "2a2fcixzpsn",
   "texto": "Te faltan 19 monedas."
+ },
+ {
+  "clave": "v0udznhnmd",
+  "texto": "Te faltan 190 monedas."
+ },
+ {
+  "clave": "rlm7e3dbio",
+  "texto": "Te faltan 191 monedas."
+ },
+ {
+  "clave": "1rlx26r3w9k",
+  "texto": "Te faltan 192 monedas."
+ },
+ {
+  "clave": "1pt8iecku4h",
+  "texto": "Te faltan 193 monedas."
+ },
+ {
+  "clave": "ovrv32igvh",
+  "texto": "Te faltan 194 monedas."
+ },
+ {
+  "clave": "24eporp9hm",
+  "texto": "Te faltan 195 monedas."
+ },
+ {
+  "clave": "1sofu4yftyl",
+  "texto": "Te faltan 196 monedas."
+ },
+ {
+  "clave": "26v3p73qjt5",
+  "texto": "Te faltan 197 monedas."
+ },
+ {
+  "clave": "10su70lx2wj",
+  "texto": "Te faltan 198 monedas."
+ },
+ {
+  "clave": "b22ljxi8ge",
+  "texto": "Te faltan 199 monedas."
  },
  {
   "clave": "8430g8m4yq",
@@ -1688,40 +2888,440 @@
   "texto": "Te faltan 20 monedas."
  },
  {
+  "clave": "1v4fkkphbrt",
+  "texto": "Te faltan 200 monedas."
+ },
+ {
+  "clave": "vbg1u34447",
+  "texto": "Te faltan 201 monedas."
+ },
+ {
+  "clave": "1vk3o1xbxsa",
+  "texto": "Te faltan 202 monedas."
+ },
+ {
+  "clave": "12puwi131j3",
+  "texto": "Te faltan 203 monedas."
+ },
+ {
+  "clave": "1io5imdbf8d",
+  "texto": "Te faltan 204 monedas."
+ },
+ {
+  "clave": "8fr5138845",
+  "texto": "Te faltan 205 monedas."
+ },
+ {
+  "clave": "1jbvihjuqq4",
+  "texto": "Te faltan 206 monedas."
+ },
+ {
+  "clave": "1r17cxobnpb",
+  "texto": "Te faltan 207 monedas."
+ },
+ {
+  "clave": "1l1eync6y4z",
+  "texto": "Te faltan 208 monedas."
+ },
+ {
+  "clave": "28chdi5wixm",
+  "texto": "Te faltan 209 monedas."
+ },
+ {
   "clave": "aeowvlgz8t",
   "texto": "Te faltan 21 monedas."
+ },
+ {
+  "clave": "1441ksc8gds",
+  "texto": "Te faltan 210 monedas."
+ },
+ {
+  "clave": "1yq2q1g6tb5",
+  "texto": "Te faltan 211 monedas."
+ },
+ {
+  "clave": "1kxsug7imbd",
+  "texto": "Te faltan 212 monedas."
+ },
+ {
+  "clave": "ylta43uq2f",
+  "texto": "Te faltan 213 monedas."
+ },
+ {
+  "clave": "zykidbu2px",
+  "texto": "Te faltan 214 monedas."
+ },
+ {
+  "clave": "11d62431hgf",
+  "texto": "Te faltan 215 monedas."
+ },
+ {
+  "clave": "2cb758yp3b3",
+  "texto": "Te faltan 216 monedas."
+ },
+ {
+  "clave": "20h4kc7r2ek",
+  "texto": "Te faltan 217 monedas."
+ },
+ {
+  "clave": "bk3zcvysbr",
+  "texto": "Te faltan 218 monedas."
+ },
+ {
+  "clave": "pcdkjuigdd",
+  "texto": "Te faltan 219 monedas."
  },
  {
   "clave": "16sj9szdthb",
   "texto": "Te faltan 22 monedas."
  },
  {
+  "clave": "28h3tlc2obc",
+  "texto": "Te faltan 220 monedas."
+ },
+ {
+  "clave": "1pkc8guibh3",
+  "texto": "Te faltan 221 monedas."
+ },
+ {
+  "clave": "1wpnk9w6p40",
+  "texto": "Te faltan 222 monedas."
+ },
+ {
+  "clave": "1tksucilloy",
+  "texto": "Te faltan 223 monedas."
+ },
+ {
+  "clave": "1o2uwztoqim",
+  "texto": "Te faltan 224 monedas."
+ },
+ {
+  "clave": "6svx41k9vn",
+  "texto": "Te faltan 225 monedas."
+ },
+ {
+  "clave": "1sexpv480sj",
+  "texto": "Te faltan 226 monedas."
+ },
+ {
+  "clave": "1zuo41887n5",
+  "texto": "Te faltan 227 monedas."
+ },
+ {
+  "clave": "25zrgbpy1cn",
+  "texto": "Te faltan 228 monedas."
+ },
+ {
+  "clave": "174e4hnw0ip",
+  "texto": "Te faltan 229 monedas."
+ },
+ {
   "clave": "2cobgtnwhqo",
   "texto": "Te faltan 23 monedas."
+ },
+ {
+  "clave": "2h92j5dvsw",
+  "texto": "Te faltan 230 monedas."
+ },
+ {
+  "clave": "ascv65z88q",
+  "texto": "Te faltan 231 monedas."
+ },
+ {
+  "clave": "cpw2iroa8n",
+  "texto": "Te faltan 232 monedas."
+ },
+ {
+  "clave": "12fxaae4z9c",
+  "texto": "Te faltan 233 monedas."
+ },
+ {
+  "clave": "q3h8u6sw28",
+  "texto": "Te faltan 234 monedas."
+ },
+ {
+  "clave": "h8oct8s64m",
+  "texto": "Te faltan 235 monedas."
+ },
+ {
+  "clave": "egdg48yz93",
+  "texto": "Te faltan 236 monedas."
+ },
+ {
+  "clave": "1jsy2jjc1i0",
+  "texto": "Te faltan 237 monedas."
+ },
+ {
+  "clave": "1dv2bn8kjsl",
+  "texto": "Te faltan 238 monedas."
+ },
+ {
+  "clave": "11immjjmvfo",
+  "texto": "Te faltan 239 monedas."
  },
  {
   "clave": "23x6we4j7z2",
   "texto": "Te faltan 24 monedas."
  },
  {
+  "clave": "1ukm5ui3c8c",
+  "texto": "Te faltan 240 monedas."
+ },
+ {
+  "clave": "1vf0ov32we7",
+  "texto": "Te faltan 241 monedas."
+ },
+ {
+  "clave": "26h7j9bnayk",
+  "texto": "Te faltan 242 monedas."
+ },
+ {
+  "clave": "1q2zj11i8ro",
+  "texto": "Te faltan 243 monedas."
+ },
+ {
+  "clave": "qt1064y6mo",
+  "texto": "Te faltan 244 monedas."
+ },
+ {
+  "clave": "1k7rnv92tbv",
+  "texto": "Te faltan 245 monedas."
+ },
+ {
+  "clave": "1ei8u9ilxip",
+  "texto": "Te faltan 246 monedas."
+ },
+ {
+  "clave": "188jkfsmze6",
+  "texto": "Te faltan 247 monedas."
+ },
+ {
+  "clave": "lx4b3ns713",
+  "texto": "Te faltan 248 monedas."
+ },
+ {
+  "clave": "mblmhd5akr",
+  "texto": "Te faltan 249 monedas."
+ },
+ {
   "clave": "5r4u4r0e33",
   "texto": "Te faltan 25 monedas."
+ },
+ {
+  "clave": "9fmyc4lh22",
+  "texto": "Te faltan 250 monedas."
+ },
+ {
+  "clave": "9a6o0c8if9",
+  "texto": "Te faltan 251 monedas."
+ },
+ {
+  "clave": "ogpqpyatet",
+  "texto": "Te faltan 252 monedas."
+ },
+ {
+  "clave": "14qfwpp8ch6",
+  "texto": "Te faltan 253 monedas."
+ },
+ {
+  "clave": "drm60gp7w5",
+  "texto": "Te faltan 254 monedas."
+ },
+ {
+  "clave": "24qz8fk344m",
+  "texto": "Te faltan 255 monedas."
+ },
+ {
+  "clave": "1zp1uldz6sl",
+  "texto": "Te faltan 256 monedas."
+ },
+ {
+  "clave": "14q5xxxkvps",
+  "texto": "Te faltan 257 monedas."
+ },
+ {
+  "clave": "1jzhjbltwpp",
+  "texto": "Te faltan 258 monedas."
+ },
+ {
+  "clave": "1qa2tq8jexu",
+  "texto": "Te faltan 259 monedas."
  },
  {
   "clave": "nxosgemy0a",
   "texto": "Te faltan 26 monedas."
  },
  {
+  "clave": "wvq1ga1os0",
+  "texto": "Te faltan 260 monedas."
+ },
+ {
+  "clave": "1b6swektd4x",
+  "texto": "Te faltan 261 monedas."
+ },
+ {
+  "clave": "2fik0swcnfh",
+  "texto": "Te faltan 262 monedas."
+ },
+ {
+  "clave": "19rt9qvxewg",
+  "texto": "Te faltan 263 monedas."
+ },
+ {
+  "clave": "9xz1j3lecb",
+  "texto": "Te faltan 264 monedas."
+ },
+ {
+  "clave": "1fas4esij2o",
+  "texto": "Te faltan 265 monedas."
+ },
+ {
+  "clave": "s417l63c0u",
+  "texto": "Te faltan 266 monedas."
+ },
+ {
+  "clave": "2egf5cl1cl5",
+  "texto": "Te faltan 267 monedas."
+ },
+ {
+  "clave": "1wwltvj4rd0",
+  "texto": "Te faltan 268 monedas."
+ },
+ {
+  "clave": "279umff38q9",
+  "texto": "Te faltan 269 monedas."
+ },
+ {
   "clave": "1w90bcurufr",
   "texto": "Te faltan 27 monedas."
+ },
+ {
+  "clave": "1sww4uxvtb8",
+  "texto": "Te faltan 270 monedas."
+ },
+ {
+  "clave": "2g8d277jorv",
+  "texto": "Te faltan 271 monedas."
+ },
+ {
+  "clave": "rc3u66i8ez",
+  "texto": "Te faltan 272 monedas."
+ },
+ {
+  "clave": "18t2o0z29qr",
+  "texto": "Te faltan 273 monedas."
+ },
+ {
+  "clave": "hg7tz65cip",
+  "texto": "Te faltan 274 monedas."
+ },
+ {
+  "clave": "227wbg0fn0w",
+  "texto": "Te faltan 275 monedas."
+ },
+ {
+  "clave": "20uyuqmeqcb",
+  "texto": "Te faltan 276 monedas."
+ },
+ {
+  "clave": "qxk45xeju2",
+  "texto": "Te faltan 277 monedas."
+ },
+ {
+  "clave": "1aczn1otl8w",
+  "texto": "Te faltan 278 monedas."
+ },
+ {
+  "clave": "23f1hi9kv9e",
+  "texto": "Te faltan 279 monedas."
  },
  {
   "clave": "6flyujghmc",
   "texto": "Te faltan 28 monedas."
  },
  {
+  "clave": "25w2y592kyk",
+  "texto": "Te faltan 280 monedas."
+ },
+ {
+  "clave": "cp545m6ymf",
+  "texto": "Te faltan 281 monedas."
+ },
+ {
+  "clave": "1rouxzmfr1",
+  "texto": "Te faltan 282 monedas."
+ },
+ {
+  "clave": "d37qwtlcek",
+  "texto": "Te faltan 283 monedas."
+ },
+ {
+  "clave": "idqd8f0za5",
+  "texto": "Te faltan 284 monedas."
+ },
+ {
+  "clave": "1owvkj4qgi3",
+  "texto": "Te faltan 285 monedas."
+ },
+ {
+  "clave": "22wl3zk7l9s",
+  "texto": "Te faltan 286 monedas."
+ },
+ {
+  "clave": "pnxoj1vvog",
+  "texto": "Te faltan 287 monedas."
+ },
+ {
+  "clave": "ycxwj4lzf4",
+  "texto": "Te faltan 288 monedas."
+ },
+ {
+  "clave": "pwtqswd8lm",
+  "texto": "Te faltan 289 monedas."
+ },
+ {
   "clave": "usi6vvbdp2",
   "texto": "Te faltan 29 monedas."
+ },
+ {
+  "clave": "yp6galz73i",
+  "texto": "Te faltan 290 monedas."
+ },
+ {
+  "clave": "1wmuu4zxtbf",
+  "texto": "Te faltan 291 monedas."
+ },
+ {
+  "clave": "214d133j9jz",
+  "texto": "Te faltan 292 monedas."
+ },
+ {
+  "clave": "27xi7rwdi9z",
+  "texto": "Te faltan 293 monedas."
+ },
+ {
+  "clave": "eglr5499tb",
+  "texto": "Te faltan 294 monedas."
+ },
+ {
+  "clave": "1f4sqh56vxi",
+  "texto": "Te faltan 295 monedas."
+ },
+ {
+  "clave": "12eevvfxlsp",
+  "texto": "Te faltan 296 monedas."
+ },
+ {
+  "clave": "qfrappfqeq",
+  "texto": "Te faltan 297 monedas."
+ },
+ {
+  "clave": "6yl3vghlr5",
+  "texto": "Te faltan 298 monedas."
+ },
+ {
+  "clave": "1cbumqfqrs2",
+  "texto": "Te faltan 299 monedas."
  },
  {
   "clave": "18fl0bbcfq4",
@@ -1732,40 +3332,440 @@
   "texto": "Te faltan 30 monedas."
  },
  {
+  "clave": "7n42775r61",
+  "texto": "Te faltan 300 monedas."
+ },
+ {
+  "clave": "1rq9tk7ti3h",
+  "texto": "Te faltan 301 monedas."
+ },
+ {
+  "clave": "21696p4ffbt",
+  "texto": "Te faltan 302 monedas."
+ },
+ {
+  "clave": "1r3rs06eom7",
+  "texto": "Te faltan 303 monedas."
+ },
+ {
+  "clave": "hahw0tnan0",
+  "texto": "Te faltan 304 monedas."
+ },
+ {
+  "clave": "s9p6a76y1f",
+  "texto": "Te faltan 305 monedas."
+ },
+ {
+  "clave": "2byksqski5",
+  "texto": "Te faltan 306 monedas."
+ },
+ {
+  "clave": "w5easdgtzo",
+  "texto": "Te faltan 307 monedas."
+ },
+ {
+  "clave": "sywcgl69z3",
+  "texto": "Te faltan 308 monedas."
+ },
+ {
+  "clave": "999ivjo3kb",
+  "texto": "Te faltan 309 monedas."
+ },
+ {
   "clave": "29bgyozs866",
   "texto": "Te faltan 31 monedas."
+ },
+ {
+  "clave": "208brog7zi",
+  "texto": "Te faltan 310 monedas."
+ },
+ {
+  "clave": "kwa787dmyg",
+  "texto": "Te faltan 311 monedas."
+ },
+ {
+  "clave": "wyze9t13gd",
+  "texto": "Te faltan 312 monedas."
+ },
+ {
+  "clave": "9ugbj2t5oe",
+  "texto": "Te faltan 313 monedas."
+ },
+ {
+  "clave": "2g72mc9jc2o",
+  "texto": "Te faltan 314 monedas."
+ },
+ {
+  "clave": "116xew9hh6",
+  "texto": "Te faltan 315 monedas."
+ },
+ {
+  "clave": "1rm1br4bl7t",
+  "texto": "Te faltan 316 monedas."
+ },
+ {
+  "clave": "2cqtpgqoo4t",
+  "texto": "Te faltan 317 monedas."
+ },
+ {
+  "clave": "af4562q1sw",
+  "texto": "Te faltan 318 monedas."
+ },
+ {
+  "clave": "2f4r94j5pdr",
+  "texto": "Te faltan 319 monedas."
  },
  {
   "clave": "txg0gkh3o3",
   "texto": "Te faltan 32 monedas."
  },
  {
+  "clave": "2ll67lbfaa",
+  "texto": "Te faltan 320 monedas."
+ },
+ {
+  "clave": "ap8jwyqngn",
+  "texto": "Te faltan 321 monedas."
+ },
+ {
+  "clave": "1uyodvckc1d",
+  "texto": "Te faltan 322 monedas."
+ },
+ {
+  "clave": "534uxidz0s",
+  "texto": "Te faltan 323 monedas."
+ },
+ {
+  "clave": "qls4i49u80",
+  "texto": "Te faltan 324 monedas."
+ },
+ {
+  "clave": "20zypd0ou01",
+  "texto": "Te faltan 325 monedas."
+ },
+ {
+  "clave": "uuwgilf0pi",
+  "texto": "Te faltan 326 monedas."
+ },
+ {
+  "clave": "1yelm94bjuw",
+  "texto": "Te faltan 327 monedas."
+ },
+ {
+  "clave": "1njpn2jy1hz",
+  "texto": "Te faltan 328 monedas."
+ },
+ {
+  "clave": "1sigq6or0s7",
+  "texto": "Te faltan 329 monedas."
+ },
+ {
   "clave": "b1do8111y7",
   "texto": "Te faltan 33 monedas."
+ },
+ {
+  "clave": "20bavltrih9",
+  "texto": "Te faltan 330 monedas."
+ },
+ {
+  "clave": "nge2xnendp",
+  "texto": "Te faltan 331 monedas."
+ },
+ {
+  "clave": "1lnumx808li",
+  "texto": "Te faltan 332 monedas."
+ },
+ {
+  "clave": "m02joju6su",
+  "texto": "Te faltan 333 monedas."
+ },
+ {
+  "clave": "bhzvs6n8vk",
+  "texto": "Te faltan 334 monedas."
+ },
+ {
+  "clave": "1964o0jb5ff",
+  "texto": "Te faltan 335 monedas."
+ },
+ {
+  "clave": "8m5q18w3fi",
+  "texto": "Te faltan 336 monedas."
+ },
+ {
+  "clave": "3qy4nj7jwg",
+  "texto": "Te faltan 337 monedas."
+ },
+ {
+  "clave": "1ydjyex5phe",
+  "texto": "Te faltan 338 monedas."
+ },
+ {
+  "clave": "lixo64e1jo",
+  "texto": "Te faltan 339 monedas."
  },
  {
   "clave": "pslakmmmvy",
   "texto": "Te faltan 34 monedas."
  },
  {
+  "clave": "1w06esno7hv",
+  "texto": "Te faltan 340 monedas."
+ },
+ {
+  "clave": "d9fsbjnoj2",
+  "texto": "Te faltan 341 monedas."
+ },
+ {
+  "clave": "2gjxs5jbdox",
+  "texto": "Te faltan 342 monedas."
+ },
+ {
+  "clave": "2b6c2v5vl69",
+  "texto": "Te faltan 343 monedas."
+ },
+ {
+  "clave": "1gvdjdlhbnc",
+  "texto": "Te faltan 344 monedas."
+ },
+ {
+  "clave": "24yzj6z6zd8",
+  "texto": "Te faltan 345 monedas."
+ },
+ {
+  "clave": "1z3prk48shn",
+  "texto": "Te faltan 346 monedas."
+ },
+ {
+  "clave": "wcatr7ayd2",
+  "texto": "Te faltan 347 monedas."
+ },
+ {
+  "clave": "1ri3t14ocho",
+  "texto": "Te faltan 348 monedas."
+ },
+ {
+  "clave": "gduclyq1lo",
+  "texto": "Te faltan 349 monedas."
+ },
+ {
   "clave": "264hiwnpfsr",
   "texto": "Te faltan 35 monedas."
+ },
+ {
+  "clave": "l1z14t63uf",
+  "texto": "Te faltan 350 monedas."
+ },
+ {
+  "clave": "242395vlwz8",
+  "texto": "Te faltan 351 monedas."
+ },
+ {
+  "clave": "2a4rw0eg84n",
+  "texto": "Te faltan 352 monedas."
+ },
+ {
+  "clave": "25qb6v0ztmw",
+  "texto": "Te faltan 353 monedas."
+ },
+ {
+  "clave": "11vce8ts8x8",
+  "texto": "Te faltan 354 monedas."
+ },
+ {
+  "clave": "1kaanswtuet",
+  "texto": "Te faltan 355 monedas."
+ },
+ {
+  "clave": "37k58tt21z",
+  "texto": "Te faltan 356 monedas."
+ },
+ {
+  "clave": "1klp9degbl6",
+  "texto": "Te faltan 357 monedas."
+ },
+ {
+  "clave": "1p1fjxejgy6",
+  "texto": "Te faltan 358 monedas."
+ },
+ {
+  "clave": "2a8z7p4zqyz",
+  "texto": "Te faltan 359 monedas."
  },
  {
   "clave": "1318v51bn35",
   "texto": "Te faltan 36 monedas."
  },
  {
+  "clave": "10r21ipmphb",
+  "texto": "Te faltan 360 monedas."
+ },
+ {
+  "clave": "sheszj77sg",
+  "texto": "Te faltan 361 monedas."
+ },
+ {
+  "clave": "ywvlzyry9y",
+  "texto": "Te faltan 362 monedas."
+ },
+ {
+  "clave": "24y7dpz71w0",
+  "texto": "Te faltan 363 monedas."
+ },
+ {
+  "clave": "1mvq4nuw5b2",
+  "texto": "Te faltan 364 monedas."
+ },
+ {
+  "clave": "21a0nsc9yut",
+  "texto": "Te faltan 365 monedas."
+ },
+ {
+  "clave": "1nykav405rf",
+  "texto": "Te faltan 366 monedas."
+ },
+ {
+  "clave": "zuomwhbb4u",
+  "texto": "Te faltan 367 monedas."
+ },
+ {
+  "clave": "ok6d0muw0i",
+  "texto": "Te faltan 368 monedas."
+ },
+ {
+  "clave": "288caopsi4d",
+  "texto": "Te faltan 369 monedas."
+ },
+ {
   "clave": "1qc8srqrti4",
   "texto": "Te faltan 37 monedas."
+ },
+ {
+  "clave": "yobiub8zae",
+  "texto": "Te faltan 370 monedas."
+ },
+ {
+  "clave": "aj9ft591ap",
+  "texto": "Te faltan 371 monedas."
+ },
+ {
+  "clave": "1cse5asj9rw",
+  "texto": "Te faltan 372 monedas."
+ },
+ {
+  "clave": "1zjjxysk1ur",
+  "texto": "Te faltan 373 monedas."
+ },
+ {
+  "clave": "2fjhzydqvvz",
+  "texto": "Te faltan 374 monedas."
+ },
+ {
+  "clave": "22igorchzt1",
+  "texto": "Te faltan 375 monedas."
+ },
+ {
+  "clave": "1axcpg0wshr",
+  "texto": "Te faltan 376 monedas."
+ },
+ {
+  "clave": "1nal6y2f2wv",
+  "texto": "Te faltan 377 monedas."
+ },
+ {
+  "clave": "1m2g9f66y9k",
+  "texto": "Te faltan 378 monedas."
+ },
+ {
+  "clave": "26toou76n4m",
+  "texto": "Te faltan 379 monedas."
  },
  {
   "clave": "6coldivhcu",
   "texto": "Te faltan 38 monedas."
  },
  {
+  "clave": "bpipks3yfu",
+  "texto": "Te faltan 380 monedas."
+ },
+ {
+  "clave": "2euuzx8epz5",
+  "texto": "Te faltan 381 monedas."
+ },
+ {
+  "clave": "1zton2211iq",
+  "texto": "Te faltan 382 monedas."
+ },
+ {
+  "clave": "2fq1perj2ki",
+  "texto": "Te faltan 383 monedas."
+ },
+ {
+  "clave": "zhkymyrumh",
+  "texto": "Te faltan 384 monedas."
+ },
+ {
+  "clave": "7b4qypxrb",
+  "texto": "Te faltan 385 monedas."
+ },
+ {
+  "clave": "231177qucz0",
+  "texto": "Te faltan 386 monedas."
+ },
+ {
+  "clave": "1id87tw0d3e",
+  "texto": "Te faltan 387 monedas."
+ },
+ {
+  "clave": "10ogky35i7s",
+  "texto": "Te faltan 388 monedas."
+ },
+ {
+  "clave": "1tcjf63gfjy",
+  "texto": "Te faltan 389 monedas."
+ },
+ {
   "clave": "11n7cequyil",
   "texto": "Te faltan 39 monedas."
+ },
+ {
+  "clave": "ruwqfrxc9e",
+  "texto": "Te faltan 390 monedas."
+ },
+ {
+  "clave": "jeub90xyz1",
+  "texto": "Te faltan 391 monedas."
+ },
+ {
+  "clave": "je8gfnyeu",
+  "texto": "Te faltan 392 monedas."
+ },
+ {
+  "clave": "1958ii3mthx",
+  "texto": "Te faltan 393 monedas."
+ },
+ {
+  "clave": "1u1oryvp5rj",
+  "texto": "Te faltan 394 monedas."
+ },
+ {
+  "clave": "xuw27ybd96",
+  "texto": "Te faltan 395 monedas."
+ },
+ {
+  "clave": "sefgeg9e1c",
+  "texto": "Te faltan 396 monedas."
+ },
+ {
+  "clave": "1w2jkfnqzdl",
+  "texto": "Te faltan 397 monedas."
+ },
+ {
+  "clave": "lefeqjr6ro",
+  "texto": "Te faltan 398 monedas."
+ },
+ {
+  "clave": "p09gq37un2",
+  "texto": "Te faltan 399 monedas."
  },
  {
   "clave": "29waioambob",
@@ -1774,6 +3774,10 @@
  {
   "clave": "mzvn6a07u1",
   "texto": "Te faltan 40 monedas."
+ },
+ {
+  "clave": "24aei41p612",
+  "texto": "Te faltan 400 monedas."
  },
  {
   "clave": "b6obhvqmw4",
@@ -1996,16 +4000,64 @@
   "texto": "Te faltan 90 monedas."
  },
  {
-  "clave": "2cipww6q1n2",
-  "texto": "Tienda de avatares"
+  "clave": "1d21z7bhm7q",
+  "texto": "Te faltan 91 monedas."
  },
  {
-  "clave": "1bc47k76s26",
-  "texto": "Tigre"
+  "clave": "1fqg78qaskv",
+  "texto": "Te faltan 92 monedas."
  },
  {
-  "clave": "65db7oey4a",
-  "texto": "Tigre, 40 monedas"
+  "clave": "qtlut8inas",
+  "texto": "Te faltan 93 monedas."
+ },
+ {
+  "clave": "1rp0gvjq317",
+  "texto": "Te faltan 94 monedas."
+ },
+ {
+  "clave": "acz3fiezs2",
+  "texto": "Te faltan 95 monedas."
+ },
+ {
+  "clave": "urer9qeoa2",
+  "texto": "Te faltan 96 monedas."
+ },
+ {
+  "clave": "1sjfeb5audz",
+  "texto": "Te faltan 97 monedas."
+ },
+ {
+  "clave": "1wmcqsgybyt",
+  "texto": "Te faltan 98 monedas."
+ },
+ {
+  "clave": "1673qpwoq04",
+  "texto": "Te faltan 99 monedas."
+ },
+ {
+  "clave": "1vne95x4idn",
+  "texto": "Tiara"
+ },
+ {
+  "clave": "xk1y7aapjh",
+  "texto": "Tiara, 80 monedas"
+ },
+ {
+  "clave": "15oddyk25et",
+  "texto": "Tiburoncito"
+ },
+ {
+  "clave": "1jfj1viextw",
+  "texto": "Tiburoncito, 150 monedas"
+ },
+ {
+  "clave": "1qc5uwhhgf6",
+  "texto": "Tienda"
+ },
+ {
+  "clave": "fntv20whg4",
+  "texto": "Toca algo para probártelo."
  },
  {
   "clave": "1h901ysizfs",
@@ -2058,6 +4110,10 @@
  {
   "clave": "sq0fr9yzx4",
   "texto": "Toca el dibujo que escuchaste."
+ },
+ {
+  "clave": "53ld6aws2h",
+  "texto": "Toca el pasto para caminar."
  },
  {
   "clave": "3937cx096v",
@@ -2132,12 +4188,48 @@
   "texto": "Toca la letra que suena aaaa."
  },
  {
+  "clave": "1iu3vglnbxt",
+  "texto": "Toca la letra que suena b."
+ },
+ {
+  "clave": "1kqkx4qhqec",
+  "texto": "Toca la letra que suena d."
+ },
+ {
+  "clave": "15jc4ywb878",
+  "texto": "Toca la letra que suena doble ve."
+ },
+ {
   "clave": "1dhd9e4k3ts",
   "texto": "Toca la letra que suena eeee."
  },
  {
+  "clave": "1rbt21spjo3",
+  "texto": "Toca la letra que suena ffff."
+ },
+ {
+  "clave": "1q8c05086a0",
+  "texto": "Toca la letra que suena g."
+ },
+ {
+  "clave": "13koawnxhg",
+  "texto": "Toca la letra que suena hache."
+ },
+ {
   "clave": "269n27y32zw",
   "texto": "Toca la letra que suena iiii."
+ },
+ {
+  "clave": "fi1l21ans5",
+  "texto": "Toca la letra que suena jjjj."
+ },
+ {
+  "clave": "13gm3uqwo7",
+  "texto": "Toca la letra que suena k."
+ },
+ {
+  "clave": "1ah7c3j0sff",
+  "texto": "Toca la letra que suena ks."
  },
  {
   "clave": "2e4q0cp3zsw",
@@ -2148,12 +4240,20 @@
   "texto": "Toca la letra que suena mmmm."
  },
  {
+  "clave": "1ntibqccwgf",
+  "texto": "Toca la letra que suena nnnn."
+ },
+ {
   "clave": "17h9mmaev0i",
   "texto": "Toca la letra que suena oooo."
  },
  {
   "clave": "196moiygurz",
   "texto": "Toca la letra que suena p."
+ },
+ {
+  "clave": "25krb9ro0hd",
+  "texto": "Toca la letra que suena rrrr."
  },
  {
   "clave": "2171tyyp088",
@@ -2168,8 +4268,176 @@
   "texto": "Toca la letra que suena uuuu."
  },
  {
+  "clave": "25bku61ee27",
+  "texto": "Toca la letra que suena yyyy."
+ },
+ {
+  "clave": "1986whpz3be",
+  "texto": "Toca la letra que suena ññññ."
+ },
+ {
   "clave": "1k8rtjcckdy",
   "texto": "Toca la letra y escucha su sonido."
+ },
+ {
+  "clave": "1b234hjozrt",
+  "texto": "Toca la sílaba ba."
+ },
+ {
+  "clave": "l66lzybtp1",
+  "texto": "Toca la sílaba be."
+ },
+ {
+  "clave": "28rl3fngouz",
+  "texto": "Toca la sílaba bi."
+ },
+ {
+  "clave": "2cdoxts1qjm",
+  "texto": "Toca la sílaba bo."
+ },
+ {
+  "clave": "1iujimwd7tf",
+  "texto": "Toca la sílaba bu."
+ },
+ {
+  "clave": "1poz3tszv8g",
+  "texto": "Toca la sílaba ca."
+ },
+ {
+  "clave": "ju2uls9w0q",
+  "texto": "Toca la sílaba ce."
+ },
+ {
+  "clave": "u02ie1fh11",
+  "texto": "Toca la sílaba ci."
+ },
+ {
+  "clave": "12u64v86p8p",
+  "texto": "Toca la sílaba co."
+ },
+ {
+  "clave": "20bj0drbuax",
+  "texto": "Toca la sílaba cu."
+ },
+ {
+  "clave": "1gt4ewqqnmp",
+  "texto": "Toca la sílaba da."
+ },
+ {
+  "clave": "2j28z9ntd0",
+  "texto": "Toca la sílaba de."
+ },
+ {
+  "clave": "1wp8qovebbp",
+  "texto": "Toca la sílaba di."
+ },
+ {
+  "clave": "q078cw14sl",
+  "texto": "Toca la sílaba do."
+ },
+ {
+  "clave": "p2yuglqwxi",
+  "texto": "Toca la sílaba du."
+ },
+ {
+  "clave": "2b34sg4joed",
+  "texto": "Toca la sílaba fa."
+ },
+ {
+  "clave": "15a0hu8z6fj",
+  "texto": "Toca la sílaba fe."
+ },
+ {
+  "clave": "1njgdkz6mg5",
+  "texto": "Toca la sílaba fi."
+ },
+ {
+  "clave": "vcf37i7v4y",
+  "texto": "Toca la sílaba fo."
+ },
+ {
+  "clave": "1a2j1c7g82u",
+  "texto": "Toca la sílaba fu."
+ },
+ {
+  "clave": "t5xt6qqnfd",
+  "texto": "Toca la sílaba ga."
+ },
+ {
+  "clave": "20ngxo806z9",
+  "texto": "Toca la sílaba ge."
+ },
+ {
+  "clave": "28wm4ksqfz1",
+  "texto": "Toca la sílaba gi."
+ },
+ {
+  "clave": "rpoy6kd684",
+  "texto": "Toca la sílaba go."
+ },
+ {
+  "clave": "2etvqssp9r9",
+  "texto": "Toca la sílaba gu."
+ },
+ {
+  "clave": "xtzcb8k96r",
+  "texto": "Toca la sílaba ha."
+ },
+ {
+  "clave": "27ol7m2bsjd",
+  "texto": "Toca la sílaba he."
+ },
+ {
+  "clave": "p4x24x12z3",
+  "texto": "Toca la sílaba hi."
+ },
+ {
+  "clave": "28urczp0o25",
+  "texto": "Toca la sílaba ho."
+ },
+ {
+  "clave": "15q1t1h9yug",
+  "texto": "Toca la sílaba hu."
+ },
+ {
+  "clave": "14k4262he2b",
+  "texto": "Toca la sílaba ja."
+ },
+ {
+  "clave": "1j4x0xga9x5",
+  "texto": "Toca la sílaba je."
+ },
+ {
+  "clave": "1cuwnfrb8oo",
+  "texto": "Toca la sílaba ji."
+ },
+ {
+  "clave": "yy5wck29rd",
+  "texto": "Toca la sílaba jo."
+ },
+ {
+  "clave": "26dvh5z2w9z",
+  "texto": "Toca la sílaba ju."
+ },
+ {
+  "clave": "1n5jvwmm517",
+  "texto": "Toca la sílaba ka."
+ },
+ {
+  "clave": "1wkourbephk",
+  "texto": "Toca la sílaba ke."
+ },
+ {
+  "clave": "2ael6bzzwfh",
+  "texto": "Toca la sílaba ki."
+ },
+ {
+  "clave": "2ibgix9vpg",
+  "texto": "Toca la sílaba ko."
+ },
+ {
+  "clave": "ez3vrbxtwi",
+  "texto": "Toca la sílaba ku."
  },
  {
   "clave": "x4lobnsfrb",
@@ -2212,6 +4480,26 @@
   "texto": "Toca la sílaba mu."
  },
  {
+  "clave": "pwoce3px5l",
+  "texto": "Toca la sílaba na."
+ },
+ {
+  "clave": "8ukj68s0dh",
+  "texto": "Toca la sílaba ne."
+ },
+ {
+  "clave": "1diraptm66s",
+  "texto": "Toca la sílaba ni."
+ },
+ {
+  "clave": "hr5qau6xq2",
+  "texto": "Toca la sílaba no."
+ },
+ {
+  "clave": "cknkw3h6qw",
+  "texto": "Toca la sílaba nu."
+ },
+ {
   "clave": "24egdyorsfw",
   "texto": "Toca la sílaba pa."
  },
@@ -2230,6 +4518,34 @@
  {
   "clave": "24b07j0cgbi",
   "texto": "Toca la sílaba pu."
+ },
+ {
+  "clave": "7a4m3tv7g0",
+  "texto": "Toca la sílaba que."
+ },
+ {
+  "clave": "1lk4k1mq2hc",
+  "texto": "Toca la sílaba qui."
+ },
+ {
+  "clave": "1u1k6gsxudt",
+  "texto": "Toca la sílaba ra."
+ },
+ {
+  "clave": "dekaatexq",
+  "texto": "Toca la sílaba re."
+ },
+ {
+  "clave": "7dyd0a3h28",
+  "texto": "Toca la sílaba ri."
+ },
+ {
+  "clave": "uiokgm9qb4",
+  "texto": "Toca la sílaba ro."
+ },
+ {
+  "clave": "1edi65ie0nx",
+  "texto": "Toca la sílaba ru."
  },
  {
   "clave": "1z14fwc3s3",
@@ -2252,6 +4568,146 @@
   "texto": "Toca la sílaba su."
  },
  {
+  "clave": "17e4x8oeapt",
+  "texto": "Toca la sílaba ta."
+ },
+ {
+  "clave": "27cp6ythbbj",
+  "texto": "Toca la sílaba te."
+ },
+ {
+  "clave": "tayvegewbs",
+  "texto": "Toca la sílaba ti."
+ },
+ {
+  "clave": "3va19x9xdr",
+  "texto": "Toca la sílaba to."
+ },
+ {
+  "clave": "28lfal0wsg8",
+  "texto": "Toca la sílaba tu."
+ },
+ {
+  "clave": "1sj9dv2v25d",
+  "texto": "Toca la sílaba va."
+ },
+ {
+  "clave": "3h3k6sugdb",
+  "texto": "Toca la sílaba ve."
+ },
+ {
+  "clave": "1nxbl6rtiru",
+  "texto": "Toca la sílaba vi."
+ },
+ {
+  "clave": "1w8cvqo138v",
+  "texto": "Toca la sílaba vo."
+ },
+ {
+  "clave": "27uln1wzazw",
+  "texto": "Toca la sílaba vu."
+ },
+ {
+  "clave": "1uqcst4vy36",
+  "texto": "Toca la sílaba wa."
+ },
+ {
+  "clave": "2c00zli21e9",
+  "texto": "Toca la sílaba we."
+ },
+ {
+  "clave": "mbqoz5lvj5",
+  "texto": "Toca la sílaba wi."
+ },
+ {
+  "clave": "r4ud4hu2aa",
+  "texto": "Toca la sílaba wo."
+ },
+ {
+  "clave": "1vwet4ds6ty",
+  "texto": "Toca la sílaba wu."
+ },
+ {
+  "clave": "uqdrzv26uv",
+  "texto": "Toca la sílaba xa."
+ },
+ {
+  "clave": "wpmdz9jlw4",
+  "texto": "Toca la sílaba xe."
+ },
+ {
+  "clave": "1hdqi8lrxn0",
+  "texto": "Toca la sílaba xi."
+ },
+ {
+  "clave": "249khd63vby",
+  "texto": "Toca la sílaba xo."
+ },
+ {
+  "clave": "1x0tvt8kjqy",
+  "texto": "Toca la sílaba xu."
+ },
+ {
+  "clave": "17afbbeemka",
+  "texto": "Toca la sílaba ya."
+ },
+ {
+  "clave": "v6qlgyyriz",
+  "texto": "Toca la sílaba ye."
+ },
+ {
+  "clave": "12qkl257wlr",
+  "texto": "Toca la sílaba yi."
+ },
+ {
+  "clave": "z4wuz3hrdi",
+  "texto": "Toca la sílaba yo."
+ },
+ {
+  "clave": "cyw6oty6gi",
+  "texto": "Toca la sílaba yu."
+ },
+ {
+  "clave": "fhxu386vef",
+  "texto": "Toca la sílaba za."
+ },
+ {
+  "clave": "1wbavz2vqtm",
+  "texto": "Toca la sílaba ze."
+ },
+ {
+  "clave": "1rd1izdbc41",
+  "texto": "Toca la sílaba zi."
+ },
+ {
+  "clave": "n5setk7bli",
+  "texto": "Toca la sílaba zo."
+ },
+ {
+  "clave": "akwedmwiqe",
+  "texto": "Toca la sílaba zu."
+ },
+ {
+  "clave": "jwnrhdvi30",
+  "texto": "Toca la sílaba ña."
+ },
+ {
+  "clave": "8zsjooum24",
+  "texto": "Toca la sílaba ñe."
+ },
+ {
+  "clave": "1btzi34amue",
+  "texto": "Toca la sílaba ñi."
+ },
+ {
+  "clave": "cvc6u3o48y",
+  "texto": "Toca la sílaba ño."
+ },
+ {
+  "clave": "4q3q27kpzs",
+  "texto": "Toca la sílaba ñu."
+ },
+ {
   "clave": "yt6rebr6oi",
   "texto": "Toca las palmas para contar las sílabas."
  },
@@ -2268,16 +4724,72 @@
   "texto": "Toca tu foto."
  },
  {
-  "clave": "268xntch1oa",
-  "texto": "Toca un avatar para ponértelo."
+  "clave": "1koo1817jkx",
+  "texto": "Traje de astronauta"
  },
  {
-  "clave": "to8fypgfa1",
-  "texto": "Toca un dibujo para saludar a tus amigos."
+  "clave": "yfot7q9y3v",
+  "texto": "Traje de astronauta, 400 monedas"
+ },
+ {
+  "clave": "44vo46xss9",
+  "texto": "Traje de escenario"
+ },
+ {
+  "clave": "1kqlc3xfkq7",
+  "texto": "Traje de escenario, 250 monedas"
+ },
+ {
+  "clave": "k9yb41rpqq",
+  "texto": "Traje de héroe"
+ },
+ {
+  "clave": "230776u7ol3",
+  "texto": "Traje de héroe, 250 monedas"
+ },
+ {
+  "clave": "28cykb0hyct",
+  "texto": "Traje de piloto"
+ },
+ {
+  "clave": "26t4u6j391f",
+  "texto": "Traje de piloto, 250 monedas"
+ },
+ {
+  "clave": "1ad2cfgkzm3",
+  "texto": "Traje de pirata"
+ },
+ {
+  "clave": "rg5rdvbdwx",
+  "texto": "Traje de pirata, 250 monedas"
+ },
+ {
+  "clave": "l1fe6w95j3",
+  "texto": "Traje ninja"
+ },
+ {
+  "clave": "si5u04uvh3",
+  "texto": "Traje ninja, 250 monedas"
+ },
+ {
+  "clave": "10cuo4457n8",
+  "texto": "Trajes"
  },
  {
   "clave": "1yeti1ane2m",
   "texto": "Tranquilo"
+ },
+ {
+  "clave": "1pwdx7amljq",
+  "texto": "Trenza"
+ },
+ {
+  "clave": "1jsfi1ptd4i",
+  "texto": "Trenza de reina"
+ },
+ {
+  "clave": "1uepb5reegi",
+  "texto": "Trenza de reina, 150 monedas"
  },
  {
   "clave": "smcradj8iw",
@@ -2300,12 +4812,92 @@
   "texto": "Vamos a intentarlo otra vez."
  },
  {
+  "clave": "2fbg2ak4gpy",
+  "texto": "Varita"
+ },
+ {
+  "clave": "1b43qs794lg",
+  "texto": "Varita, 80 monedas"
+ },
+ {
+  "clave": "1r0jpyb70b5",
+  "texto": "Vehículos"
+ },
+ {
   "clave": "25ehft1aed7",
   "texto": "Verde"
  },
  {
+  "clave": "1e2yxbgw6cb",
+  "texto": "Vestido de estrellas"
+ },
+ {
+  "clave": "qroejrgs5s",
+  "texto": "Vestido de estrellas, 250 monedas"
+ },
+ {
+  "clave": "bcs1jxaovt",
+  "texto": "Vestido de princesa"
+ },
+ {
+  "clave": "1o3f42q2zd0",
+  "texto": "Vestido de princesa, 250 monedas"
+ },
+ {
+  "clave": "lur64bgraw",
+  "texto": "Visor de robot"
+ },
+ {
+  "clave": "b8v4s9tdxf",
+  "texto": "Visor de robot, 150 monedas"
+ },
+ {
   "clave": "okyyn4b1nn",
   "texto": "Volver a los juegos"
+ },
+ {
+  "clave": "vi9ljhl2p4",
+  "texto": "Volver al parque"
+ },
+ {
+  "clave": "25fam2ryh69",
+  "texto": "Yo"
+ },
+ {
+  "clave": "tokjkzwc6p",
+  "texto": "Zapatillas cohete"
+ },
+ {
+  "clave": "1wa6y891dt2",
+  "texto": "Zapatillas cohete, 250 monedas"
+ },
+ {
+  "clave": "1jpx9533ytp",
+  "texto": "Zapatillas rojas"
+ },
+ {
+  "clave": "248rx4yvsrp",
+  "texto": "Zapatillas rojas, 40 monedas"
+ },
+ {
+  "clave": "2fw3h20e3lb",
+  "texto": "Zapatos"
+ },
+ {
+  "clave": "v822tt7jdz",
+  "texto": "Zapatos de cristal"
+ },
+ {
+  "clave": "22kf4g4n88o",
+  "texto": "Zapatos de cristal, 150 monedas"
+ },
+ {
+  "clave": "en46qetegn",
+  "texto": "Zapatos de fútbol"
+ },
+ {
+  "clave": "jmd9xkaqji",
+  "texto": "Zapatos de fútbol, 40 monedas"
  },
  {
   "clave": "262p94epp1d",
@@ -2436,12 +5028,48 @@
   "texto": "b"
  },
  {
+  "clave": "1rhjainnsbw",
+  "texto": "b."
+ },
+ {
+  "clave": "ephlycpmy1",
+  "texto": "ba"
+ },
+ {
+  "clave": "1317m9fn5cq",
+  "texto": "ba."
+ },
+ {
+  "clave": "26zj8mfz3oa",
+  "texto": "baaaa…"
+ },
+ {
   "clave": "khrgrdsaa7",
   "texto": "be"
  },
  {
+  "clave": "25ulb81g9z3",
+  "texto": "be."
+ },
+ {
+  "clave": "1v4t7hmjwba",
+  "texto": "beeee…"
+ },
+ {
   "clave": "229si7wlveh",
   "texto": "be…"
+ },
+ {
+  "clave": "tvfj6a77k7",
+  "texto": "bi"
+ },
+ {
+  "clave": "1u08tsb69i3",
+  "texto": "bi."
+ },
+ {
+  "clave": "1cpsyqze7t7",
+  "texto": "biiii…"
  },
  {
   "clave": "19jtmty0pu1",
@@ -2466,6 +5094,22 @@
  {
   "clave": "218eph66b3d",
   "texto": "bol:"
+ },
+ {
+  "clave": "1ny0wyyg71a",
+  "texto": "boooo…"
+ },
+ {
+  "clave": "1l3mnd80wgt",
+  "texto": "bu"
+ },
+ {
+  "clave": "pvikykoyrq",
+  "texto": "bu."
+ },
+ {
+  "clave": "1yohb7eiio6",
+  "texto": "buuuu…"
  },
  {
   "clave": "259fwfz8om",
@@ -2524,6 +5168,14 @@
   "texto": "ca…"
  },
  {
+  "clave": "2b8l7c00bgt",
+  "texto": "ce"
+ },
+ {
+  "clave": "66cn5p2rd",
+  "texto": "ce."
+ },
+ {
   "clave": "26x0mtqh2dj",
   "texto": "che"
  },
@@ -2572,8 +5224,20 @@
   "texto": "cho…"
  },
  {
+  "clave": "oubri4nv99",
+  "texto": "ci"
+ },
+ {
+  "clave": "ayqr9z77o9",
+  "texto": "ci."
+ },
+ {
   "clave": "24fm1ywk29a",
   "texto": "co"
+ },
+ {
+  "clave": "1p01900c7s2",
+  "texto": "co."
  },
  {
   "clave": "vbp86h98bc",
@@ -2612,6 +5276,14 @@
   "texto": "co…"
  },
  {
+  "clave": "rq4jtg9n7d",
+  "texto": "cu"
+ },
+ {
+  "clave": "v7nzdiosyb",
+  "texto": "cu."
+ },
+ {
   "clave": "14qyzfnxmu8",
   "texto": "cuatro sílabas."
  },
@@ -2620,8 +5292,20 @@
   "texto": "d"
  },
  {
+  "clave": "270t0myaig",
+  "texto": "d."
+ },
+ {
   "clave": "749yvcqh7o",
   "texto": "da"
+ },
+ {
+  "clave": "5puu3t9gqy",
+  "texto": "da."
+ },
+ {
+  "clave": "1eucjeltigr",
+  "texto": "daaaa…"
  },
  {
   "clave": "1ahp04izhfr",
@@ -2652,6 +5336,30 @@
   "texto": "da…"
  },
  {
+  "clave": "1sdwxdn0wa9",
+  "texto": "de"
+ },
+ {
+  "clave": "9xmiawpuqr",
+  "texto": "de."
+ },
+ {
+  "clave": "18f67zx0ynb",
+  "texto": "deeee…"
+ },
+ {
+  "clave": "2fyr6i3ucar",
+  "texto": "di"
+ },
+ {
+  "clave": "od2jy98471",
+  "texto": "di."
+ },
+ {
+  "clave": "14xm7mfncsn",
+  "texto": "diiii…"
+ },
+ {
   "clave": "17zuicj2gp1",
   "texto": "do"
  },
@@ -2670,6 +5378,30 @@
  {
   "clave": "1l086330y20",
   "texto": "do:"
+ },
+ {
+  "clave": "1bs9cpenr24",
+  "texto": "doble ve"
+ },
+ {
+  "clave": "24fnp7asbbg",
+  "texto": "doble ve."
+ },
+ {
+  "clave": "fb5wrlwqg7",
+  "texto": "doooo…"
+ },
+ {
+  "clave": "2epwh7oyxe0",
+  "texto": "du"
+ },
+ {
+  "clave": "1mk7tbazdt5",
+  "texto": "du."
+ },
+ {
+  "clave": "1cgq79v3a2y",
+  "texto": "duuuu…"
  },
  {
   "clave": "11wla5dj7e3",
@@ -2812,12 +5544,64 @@
   "texto": "f"
  },
  {
+  "clave": "xsqz7ndw19",
+  "texto": "fa"
+ },
+ {
+  "clave": "1faz7o0hc42",
+  "texto": "fa."
+ },
+ {
   "clave": "hu1lf4yeu3",
   "texto": "fan"
  },
  {
   "clave": "21qwkv1516g",
   "texto": "fan…"
+ },
+ {
+  "clave": "p9op94m3kr",
+  "texto": "fe"
+ },
+ {
+  "clave": "1twjblbkxtd",
+  "texto": "fe."
+ },
+ {
+  "clave": "sh2emn60hh",
+  "texto": "ffff"
+ },
+ {
+  "clave": "22q9ey0ocj9",
+  "texto": "ffff."
+ },
+ {
+  "clave": "oc2x9ehhm6",
+  "texto": "ffffaaaa…"
+ },
+ {
+  "clave": "yxu6x2qry1",
+  "texto": "ffffeeee…"
+ },
+ {
+  "clave": "153e8hsb4d2",
+  "texto": "ffffiiii…"
+ },
+ {
+  "clave": "p2le2i2794",
+  "texto": "ffffoooo…"
+ },
+ {
+  "clave": "wrw3wy0zkp",
+  "texto": "ffffuuuu…"
+ },
+ {
+  "clave": "165y1yfmgrq",
+  "texto": "fi"
+ },
+ {
+  "clave": "1d0qw40u8wq",
+  "texto": "fi."
  },
  {
   "clave": "1xee0gtr19m",
@@ -2856,6 +5640,22 @@
   "texto": "flo…"
  },
  {
+  "clave": "23gy6c95ftr",
+  "texto": "fo"
+ },
+ {
+  "clave": "ofpn2d2sng",
+  "texto": "fo."
+ },
+ {
+  "clave": "e22990186x",
+  "texto": "fu"
+ },
+ {
+  "clave": "118vn8h7j9h",
+  "texto": "fu."
+ },
+ {
   "clave": "229rzr02tmi",
   "texto": "fá"
  },
@@ -2870,6 +5670,10 @@
  {
   "clave": "2gfet4owiyz",
   "texto": "g"
+ },
+ {
+  "clave": "p8inp35gmv",
+  "texto": "g."
  },
  {
   "clave": "1x8h1y4hqmm",
@@ -2890,6 +5694,10 @@
  {
   "clave": "17q2tbux4cw",
   "texto": "ga:"
+ },
+ {
+  "clave": "166hzprbfej",
+  "texto": "gaaaa…"
  },
  {
   "clave": "29ypg21yrq6",
@@ -2964,6 +5772,22 @@
   "texto": "ga…"
  },
  {
+  "clave": "wh74j5qquw",
+  "texto": "ge"
+ },
+ {
+  "clave": "1eok2dw9hmp",
+  "texto": "ge."
+ },
+ {
+  "clave": "6zqexkggnj",
+  "texto": "gi"
+ },
+ {
+  "clave": "1vv5bx4bdov",
+  "texto": "gi."
+ },
+ {
   "clave": "1xr4z0ygp0q",
   "texto": "gle"
  },
@@ -2972,12 +5796,56 @@
   "texto": "gle…"
  },
  {
+  "clave": "1qglbu08a75",
+  "texto": "go"
+ },
+ {
+  "clave": "1k1gkgk01qf",
+  "texto": "go."
+ },
+ {
+  "clave": "lidlq6x2hg",
+  "texto": "goooo…"
+ },
+ {
+  "clave": "1bshmqdrqvu",
+  "texto": "gu"
+ },
+ {
+  "clave": "14mwtw3c74j",
+  "texto": "gu."
+ },
+ {
+  "clave": "rhfoanlwo4",
+  "texto": "guuuu…"
+ },
+ {
   "clave": "13bkqrc25ti",
   "texto": "h"
  },
  {
+  "clave": "7fpfktqzzr",
+  "texto": "ha"
+ },
+ {
+  "clave": "10oizh8l01b",
+  "texto": "ha."
+ },
+ {
+  "clave": "qqc9xj2em5",
+  "texto": "hache"
+ },
+ {
+  "clave": "qcz08gyum2",
+  "texto": "hache."
+ },
+ {
   "clave": "1agiqc9zszi",
   "texto": "he"
+ },
+ {
+  "clave": "25cw3c0xxg6",
+  "texto": "he."
  },
  {
   "clave": "bcgxij06dj",
@@ -3008,12 +5876,32 @@
   "texto": "he…"
  },
  {
+  "clave": "16alibazjg7",
+  "texto": "hi"
+ },
+ {
+  "clave": "2atdd10hwjx",
+  "texto": "hi."
+ },
+ {
   "clave": "29tq9ppnr6c",
   "texto": "ho"
  },
  {
+  "clave": "1n87yd3tes",
+  "texto": "ho."
+ },
+ {
   "clave": "22bwga7emf4",
   "texto": "ho…"
+ },
+ {
+  "clave": "pnmu3uf8kc",
+  "texto": "hu"
+ },
+ {
+  "clave": "24hwdaezynw",
+  "texto": "hu."
  },
  {
   "clave": "2ah1ik0fwzy",
@@ -3152,6 +6040,50 @@
   "texto": "ja:"
  },
  {
+  "clave": "d9lb8ii8qn",
+  "texto": "je"
+ },
+ {
+  "clave": "158echa5ocv",
+  "texto": "je."
+ },
+ {
+  "clave": "24jt93fz8oj",
+  "texto": "ji"
+ },
+ {
+  "clave": "itr7cdzit",
+  "texto": "ji."
+ },
+ {
+  "clave": "1c2yaos58mo",
+  "texto": "jjjj"
+ },
+ {
+  "clave": "1bnlwadiwae",
+  "texto": "jjjj."
+ },
+ {
+  "clave": "1vshwo80ie1",
+  "texto": "jjjjaaaa…"
+ },
+ {
+  "clave": "2edgoj3952b",
+  "texto": "jjjjeeee…"
+ },
+ {
+  "clave": "2d69uf3ae1u",
+  "texto": "jjjjiiii…"
+ },
+ {
+  "clave": "1mmti6qj77l",
+  "texto": "jjjjoooo…"
+ },
+ {
+  "clave": "21z9mxq217j",
+  "texto": "jjjjuuuu…"
+ },
+ {
   "clave": "2dp1uykr4up",
   "texto": "jo"
  },
@@ -3162,6 +6094,90 @@
  {
   "clave": "1iretfvvvn7",
   "texto": "jo:"
+ },
+ {
+  "clave": "2aah4dweadp",
+  "texto": "ju"
+ },
+ {
+  "clave": "1de5u003ef9",
+  "texto": "ju."
+ },
+ {
+  "clave": "12lc5qr19mk",
+  "texto": "k"
+ },
+ {
+  "clave": "1vsyyzs7xlm",
+  "texto": "k."
+ },
+ {
+  "clave": "1lgr1cmvqhl",
+  "texto": "ka"
+ },
+ {
+  "clave": "v907cargit",
+  "texto": "ka."
+ },
+ {
+  "clave": "alnau0a1a1",
+  "texto": "kaaaa…"
+ },
+ {
+  "clave": "24tn8uyg35v",
+  "texto": "ke"
+ },
+ {
+  "clave": "13pqeopkopw",
+  "texto": "ke."
+ },
+ {
+  "clave": "1vq4lrybyi8",
+  "texto": "keeee…"
+ },
+ {
+  "clave": "1fnt7tqvb2g",
+  "texto": "ki"
+ },
+ {
+  "clave": "xlfon6bh5b",
+  "texto": "ki."
+ },
+ {
+  "clave": "2eqt1inni5g",
+  "texto": "kiiii…"
+ },
+ {
+  "clave": "2epjwalc7dt",
+  "texto": "ko"
+ },
+ {
+  "clave": "2givrgt0rub",
+  "texto": "ko."
+ },
+ {
+  "clave": "1j2yrzpoa7v",
+  "texto": "koooo…"
+ },
+ {
+  "clave": "1pq55swr9kj",
+  "texto": "ks"
+ },
+ {
+  "clave": "1jtduplyjzh",
+  "texto": "ks."
+ },
+ {
+  "clave": "a4dqpmzbtd",
+  "texto": "ku"
+ },
+ {
+  "clave": "1cah5n9zsk2",
+  "texto": "ku."
+ },
+ {
+  "clave": "1w9lxwhby7q",
+  "texto": "kuuuu…"
  },
  {
   "clave": "jrd5xa1ah9",
@@ -4480,12 +7496,20 @@
   "texto": "ne"
  },
  {
+  "clave": "1ol42lxrvmq",
+  "texto": "ne."
+ },
+ {
   "clave": "28aah0c6ozl",
   "texto": "ne…"
  },
  {
   "clave": "25a2qbkvyp",
   "texto": "ni"
+ },
+ {
+  "clave": "13nppv5axwb",
+  "texto": "ni."
  },
  {
   "clave": "1tnepxnm74w",
@@ -4624,6 +7648,34 @@
   "texto": "ni…"
  },
  {
+  "clave": "1w65j7rblfl",
+  "texto": "nnnn"
+ },
+ {
+  "clave": "euvjbh0kil",
+  "texto": "nnnn."
+ },
+ {
+  "clave": "1epr5bpn3b6",
+  "texto": "nnnnaaaa…"
+ },
+ {
+  "clave": "2co37o12t2m",
+  "texto": "nnnneeee…"
+ },
+ {
+  "clave": "1s97jx4ucgv",
+  "texto": "nnnniiii…"
+ },
+ {
+  "clave": "ki82trhz6d",
+  "texto": "nnnnoooo…"
+ },
+ {
+  "clave": "1mho3q7bag7",
+  "texto": "nnnnuuuu…"
+ },
+ {
   "clave": "5lqm3x6p6i",
   "texto": "no"
  },
@@ -4662,6 +7714,14 @@
  {
   "clave": "28uzb99f2fy",
   "texto": "no…"
+ },
+ {
+  "clave": "13pa122s0gh",
+  "texto": "nu"
+ },
+ {
+  "clave": "5kakn2y6em",
+  "texto": "nu."
  },
  {
   "clave": "1ary8j0qx6",
@@ -5640,6 +8700,14 @@
   "texto": "que…"
  },
  {
+  "clave": "1229sllevm0",
+  "texto": "qui"
+ },
+ {
+  "clave": "2fvqt3a2oxa",
+  "texto": "qui."
+ },
+ {
   "clave": "w7tvnd14io",
   "texto": "r"
  },
@@ -5680,6 +8748,10 @@
   "texto": "re"
  },
  {
+  "clave": "1ciwxac0hxb",
+  "texto": "re."
+ },
+ {
   "clave": "1iat3ia1p5v",
   "texto": "res"
  },
@@ -5698,6 +8770,10 @@
  {
   "clave": "1fl9pas07su",
   "texto": "ri"
+ },
+ {
+  "clave": "1cxqr3yzuet",
+  "texto": "ri."
  },
  {
   "clave": "nscj54laok",
@@ -5836,6 +8912,14 @@
   "texto": "ri…"
  },
  {
+  "clave": "2895kb4pela",
+  "texto": "ro"
+ },
+ {
+  "clave": "glg8r57w0b",
+  "texto": "ro."
+ },
+ {
   "clave": "adp6dd29o5",
   "texto": "rro"
  },
@@ -5846,6 +8930,42 @@
  {
   "clave": "1v5wr0l9mkt",
   "texto": "rro:"
+ },
+ {
+  "clave": "1rak7708esk",
+  "texto": "rrrr"
+ },
+ {
+  "clave": "21m0i7733lz",
+  "texto": "rrrr."
+ },
+ {
+  "clave": "14hxohn6j94",
+  "texto": "rrrraaaa…"
+ },
+ {
+  "clave": "tnaicy6fy0",
+  "texto": "rrrreeee…"
+ },
+ {
+  "clave": "1i0ki9td7qs",
+  "texto": "rrrriiii…"
+ },
+ {
+  "clave": "1rqzkk0qev7",
+  "texto": "rrrroooo…"
+ },
+ {
+  "clave": "1cr2wihp988",
+  "texto": "rrrruuuu…"
+ },
+ {
+  "clave": "2cidtl1qzoo",
+  "texto": "ru"
+ },
+ {
+  "clave": "1dpmirido0u",
+  "texto": "ru."
  },
  {
   "clave": "1x48pc11x9f",
@@ -6576,6 +9696,10 @@
   "texto": "ta:"
  },
  {
+  "clave": "17vm5d79ydz",
+  "texto": "taaaa…"
+ },
+ {
   "clave": "yyn39fd2qo",
   "texto": "taza"
  },
@@ -6740,6 +9864,22 @@
   "texto": "te:"
  },
  {
+  "clave": "2ar2jib9bf2",
+  "texto": "teeee…"
+ },
+ {
+  "clave": "inpu3f0ivw",
+  "texto": "ti"
+ },
+ {
+  "clave": "unkr9zwxj7",
+  "texto": "ti."
+ },
+ {
+  "clave": "v9l6ftv9d6",
+  "texto": "tiiii…"
+ },
+ {
   "clave": "7ujwhr7h24",
   "texto": "to"
  },
@@ -6796,6 +9936,10 @@
   "texto": "tomate…"
  },
  {
+  "clave": "mwroclclnl",
+  "texto": "toooo…"
+ },
+ {
   "clave": "s7sxkyc5jc",
   "texto": "tor"
  },
@@ -6842,6 +9986,14 @@
  {
   "clave": "elkwiq9qep",
   "texto": "tu"
+ },
+ {
+  "clave": "141p4g8vz48",
+  "texto": "tu."
+ },
+ {
+  "clave": "cixzvuq3yi",
+  "texto": "tuuuu…"
  },
  {
   "clave": "1u5pa784ydq",
@@ -6976,6 +10128,14 @@
   "texto": "v"
  },
  {
+  "clave": "1cqn0to10en",
+  "texto": "va"
+ },
+ {
+  "clave": "1agnhjw5mmh",
+  "texto": "va."
+ },
+ {
   "clave": "2bdj5paskl8",
   "texto": "vas"
  },
@@ -6986,6 +10146,22 @@
  {
   "clave": "1w4318m2czf",
   "texto": "vas:"
+ },
+ {
+  "clave": "1j86ib9apqo",
+  "texto": "ve"
+ },
+ {
+  "clave": "1bes8ich7id",
+  "texto": "ve."
+ },
+ {
+  "clave": "js5wy54huc",
+  "texto": "vi"
+ },
+ {
+  "clave": "d2r5a1pjfv",
+  "texto": "vi."
  },
  {
   "clave": "1i8v9j31wkp",
@@ -7000,6 +10176,102 @@
   "texto": "vión:"
  },
  {
+  "clave": "1mr759s309e",
+  "texto": "vo"
+ },
+ {
+  "clave": "sia2p74lkb",
+  "texto": "vo."
+ },
+ {
+  "clave": "15i6kp5et4j",
+  "texto": "vu"
+ },
+ {
+  "clave": "1q207njf10y",
+  "texto": "vu."
+ },
+ {
+  "clave": "1xfilq2p5pi",
+  "texto": "wa"
+ },
+ {
+  "clave": "2enju4lxraf",
+  "texto": "wa."
+ },
+ {
+  "clave": "1xma9l6076c",
+  "texto": "we"
+ },
+ {
+  "clave": "a21mysgb0t",
+  "texto": "we."
+ },
+ {
+  "clave": "cl7pzbq7r9",
+  "texto": "wi"
+ },
+ {
+  "clave": "1pvrs7eno08",
+  "texto": "wi."
+ },
+ {
+  "clave": "cq9ea81td7",
+  "texto": "wo"
+ },
+ {
+  "clave": "276tmem0l2h",
+  "texto": "wo."
+ },
+ {
+  "clave": "hetcrvwfs5",
+  "texto": "wu"
+ },
+ {
+  "clave": "begi5jp6wj",
+  "texto": "wu."
+ },
+ {
+  "clave": "wserjmpbvp",
+  "texto": "xa"
+ },
+ {
+  "clave": "1o9qr86te7o",
+  "texto": "xa."
+ },
+ {
+  "clave": "umu0axtnh7",
+  "texto": "xe"
+ },
+ {
+  "clave": "i037guuk4c",
+  "texto": "xe."
+ },
+ {
+  "clave": "ooo50n5upg",
+  "texto": "xi"
+ },
+ {
+  "clave": "kfsme8ji45",
+  "texto": "xi."
+ },
+ {
+  "clave": "11g1hn7hr0j",
+  "texto": "xo"
+ },
+ {
+  "clave": "bx7crz2zkq",
+  "texto": "xo."
+ },
+ {
+  "clave": "l2ro99fok9",
+  "texto": "xu"
+ },
+ {
+  "clave": "1ko9mjyu8yo",
+  "texto": "xu."
+ },
+ {
   "clave": "y4rkw4y1w",
   "texto": "ya"
  },
@@ -7010,6 +10282,66 @@
  {
   "clave": "1c8yalvd6zh",
   "texto": "ya:"
+ },
+ {
+  "clave": "1khdygqsxm",
+  "texto": "ye"
+ },
+ {
+  "clave": "z1v6bg49b0",
+  "texto": "ye."
+ },
+ {
+  "clave": "hz91kk1aj7",
+  "texto": "yi"
+ },
+ {
+  "clave": "imw4z5jwyh",
+  "texto": "yi."
+ },
+ {
+  "clave": "2evkfwmo9ed",
+  "texto": "yo"
+ },
+ {
+  "clave": "2bpij3n6ivh",
+  "texto": "yo."
+ },
+ {
+  "clave": "1qb9mnsliws",
+  "texto": "yu"
+ },
+ {
+  "clave": "tsum5nziq7",
+  "texto": "yu."
+ },
+ {
+  "clave": "25puydwptsk",
+  "texto": "yyyy"
+ },
+ {
+  "clave": "208n1r1q5b2",
+  "texto": "yyyy."
+ },
+ {
+  "clave": "cu9pdq5z7",
+  "texto": "yyyyaaaa…"
+ },
+ {
+  "clave": "282gcdslirp",
+  "texto": "yyyyeeee…"
+ },
+ {
+  "clave": "28q5t27l1zu",
+  "texto": "yyyyiiii…"
+ },
+ {
+  "clave": "25le39d2ccd",
+  "texto": "yyyyoooo…"
+ },
+ {
+  "clave": "19se4yi7qyy",
+  "texto": "yyyyuuuu…"
  },
  {
   "clave": "2ebodv2t52",
@@ -7082,6 +10414,38 @@
  {
   "clave": "2497ergv986",
   "texto": "za…"
+ },
+ {
+  "clave": "2f9qt0br57z",
+  "texto": "ze"
+ },
+ {
+  "clave": "tril8y7yj9",
+  "texto": "ze."
+ },
+ {
+  "clave": "z5ud1k3ndw",
+  "texto": "zi"
+ },
+ {
+  "clave": "2aosdqsq804",
+  "texto": "zi."
+ },
+ {
+  "clave": "n3t92s2rzw",
+  "texto": "zo"
+ },
+ {
+  "clave": "1ez2m0wlyi6",
+  "texto": "zo."
+ },
+ {
+  "clave": "1g11qtcfcwx",
+  "texto": "zu"
+ },
+ {
+  "clave": "2b29og74n6f",
+  "texto": "zu."
  },
  {
   "clave": "u0bbidv38i",
@@ -7208,40 +10572,8 @@
   "texto": "¡A jugar!"
  },
  {
-  "clave": "2ekrkg46zoz",
-  "texto": "¡Ahora eres un Astronauta!"
- },
- {
-  "clave": "phf2dg3e6j",
-  "texto": "¡Ahora eres un Dragón!"
- },
- {
-  "clave": "3hmi4ixrp0",
-  "texto": "¡Ahora eres un Mago!"
- },
- {
-  "clave": "l04crblwo5",
-  "texto": "¡Ahora eres un Pollito!"
- },
- {
-  "clave": "1ctlypl6ea4",
-  "texto": "¡Ahora eres un Pulpo!"
- },
- {
-  "clave": "27o9nzu9mvz",
-  "texto": "¡Ahora eres un Robot!"
- },
- {
-  "clave": "14q0o53prol",
-  "texto": "¡Ahora eres un Sirena!"
- },
- {
-  "clave": "1my33nwrld6",
-  "texto": "¡Ahora eres un Superhéroe!"
- },
- {
-  "clave": "273sd1k3390",
-  "texto": "¡Ahora eres un Tigre!"
+  "clave": "2czatscsi5k",
+  "texto": "¡Al recreo!"
  },
  {
   "clave": "2fgn034fxgc",
@@ -7274,6 +10606,10 @@
  {
   "clave": "jq32onx0ju",
   "texto": "¡Empezar!"
+ },
+ {
+  "clave": "kd0hrn6gn2",
+  "texto": "¡Es hora de recreo!"
  },
  {
   "clave": "2es2pw2esb7",
@@ -7584,12 +10920,8 @@
   "texto": "¡La tienda!"
  },
  {
-  "clave": "2f6vfbx0yj7",
-  "texto": "¡Listo!"
- },
- {
-  "clave": "dilvopppcx",
-  "texto": "¡Llegaste al patio!"
+  "clave": "171lngfxze",
+  "texto": "¡Llegaste al recreo!"
  },
  {
   "clave": "13j6ozrfav5",
@@ -7640,12 +10972,20 @@
   "texto": "¡PUMA!"
  },
  {
+  "clave": "14ez403g575",
+  "texto": "¡Revienta los globos!"
+ },
+ {
   "clave": "1v6rp6eqczr",
   "texto": "¡SAPO!"
  },
  {
   "clave": "1avoo1a8jha",
   "texto": "¡SOPA!"
+ },
+ {
+  "clave": "1qoqbuy0wg1",
+  "texto": "¡Seguimos!"
  },
  {
   "clave": "1ey0vqzbnkl",
@@ -7682,6 +11022,10 @@
  {
   "clave": "28m9udp5pmo",
   "texto": "¡Vamos!"
+ },
+ {
+  "clave": "1b1drhygpw2",
+  "texto": "¡Ya es tuyo!"
  },
  {
   "clave": "lladm0278a",
@@ -8360,42 +11704,6 @@
   "texto": "¿Jugamos?"
  },
  {
-  "clave": "auh6vf1svs",
-  "texto": "¿Quieres el Astronauta?"
- },
- {
-  "clave": "ss5riyosio",
-  "texto": "¿Quieres el Dragón?"
- },
- {
-  "clave": "1paqwe7ujtd",
-  "texto": "¿Quieres el Mago?"
- },
- {
-  "clave": "ruy8mq1wto",
-  "texto": "¿Quieres el Pollito?"
- },
- {
-  "clave": "f5bqa9k7eq",
-  "texto": "¿Quieres el Pulpo?"
- },
- {
-  "clave": "81xstwcb0i",
-  "texto": "¿Quieres el Robot?"
- },
- {
-  "clave": "1oe5ljacbnz",
-  "texto": "¿Quieres el Sirena?"
- },
- {
-  "clave": "n8er59z094",
-  "texto": "¿Quieres el Superhéroe?"
- },
- {
-  "clave": "2er97fqs10l",
-  "texto": "¿Quieres el Tigre?"
- },
- {
   "clave": "vpqy0qxp0b",
   "texto": "¿Quién eres?"
  },
@@ -8512,12 +11820,76 @@
   "texto": "ñ"
  },
  {
+  "clave": "17spw4bbv32",
+  "texto": "ña"
+ },
+ {
+  "clave": "ned7wvmz01",
+  "texto": "ña."
+ },
+ {
   "clave": "1qs2vzj1py5",
   "texto": "ñe"
  },
  {
+  "clave": "1k93qanggvr",
+  "texto": "ñe."
+ },
+ {
   "clave": "2caueybnjgt",
   "texto": "ñe…"
+ },
+ {
+  "clave": "y3ilmzsshr",
+  "texto": "ñi"
+ },
+ {
+  "clave": "gzle6y1w63",
+  "texto": "ñi."
+ },
+ {
+  "clave": "1ohrfkznt8p",
+  "texto": "ño"
+ },
+ {
+  "clave": "20c934s7gwm",
+  "texto": "ño."
+ },
+ {
+  "clave": "qt1zofa15i",
+  "texto": "ñu"
+ },
+ {
+  "clave": "5vtcnnk9h",
+  "texto": "ñu."
+ },
+ {
+  "clave": "12j18h3e3nr",
+  "texto": "ññññ"
+ },
+ {
+  "clave": "1biz8g3eegj",
+  "texto": "ññññ."
+ },
+ {
+  "clave": "12ynvt8ahzq",
+  "texto": "ññññaaaa…"
+ },
+ {
+  "clave": "2eag7ds6lvf",
+  "texto": "ññññeeee…"
+ },
+ {
+  "clave": "1jvhxevmpd5",
+  "texto": "ññññiiii…"
+ },
+ {
+  "clave": "2b11hf80ftc",
+  "texto": "ññññoooo…"
+ },
+ {
+  "clave": "17r1s13d58v",
+  "texto": "ññññuuuu…"
  },
  {
   "clave": "56l2d8vjoa",
