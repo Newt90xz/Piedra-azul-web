@@ -38,6 +38,11 @@ interface RondaBase {
   item: string
   instruccion: string
   refuerzo?: string
+  // Lo que hay que identificar en esta ronda, a la vista en el título
+  // («¿Cuál es un medio de transporte?»). Sin esto, el título de la actividad.
+  // Solo cuando mostrarlo no delata la respuesta (sin el ícono del tema: el
+  // 🚗 de «transporte» puede ser justo el dibujo correcto).
+  titulo?: string
 }
 
 export type Ronda =

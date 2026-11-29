@@ -185,8 +185,8 @@ export function Partida({
             <span aria-hidden="true">?</span>
           </BotonNino>
         )}
-        {tituloObjetivo ? (
-          <h1 className="line-clamp-2 min-w-0 flex-1 text-center text-[1.15em] leading-tight font-bold text-tinta">{tituloObjetivo}</h1>
+        {ronda.titulo || tituloObjetivo ? (
+          <h1 className="line-clamp-2 min-w-0 flex-1 text-center text-[1.15em] leading-tight font-bold text-tinta">{ronda.titulo ?? tituloObjetivo}</h1>
         ) : (
           <span className="flex-1" />
         )}
