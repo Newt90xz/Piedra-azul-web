@@ -5,9 +5,12 @@ import { palabrasDelTema } from '../../contenido/banco.ts'
 import {
   AREAS,
   CONTENIDOS,
+  ETAPAS,
   bloqueContenido,
   bloquesDePlan,
   contenido,
+  etiquetaPaso,
+  ordenSugerido,
   planDeBloques,
   planDeSala,
   usaTema,
@@ -418,7 +421,7 @@ function Avisos({ datos, ejecutar }: { datos: Datos; ejecutar: Ejecutar }) {
               <b className="text-tinta">{e.nombre}</b> <span className="text-tinta-suave">· {sala.nombre}</span>
               <span className="flex flex-wrap items-center gap-1.5 text-tinta-suave">
                 {paso && <IconoContenido c={paso.contenido} className="size-5 text-xs" />}
-                {paso ? `${paso.contenido.titulo} · ${paso.contenido.pasos[paso.numero - 1]?.titulo ?? `act. ${paso.numero}`}` : 'Actividad actual'} ·{' '}
+                {paso ? `${paso.contenido.titulo} · ${etiquetaPaso(paso.contenido, paso.numero)}` : 'Actividad actual'} ·{' '}
                 <b className="text-[#9a4d00]">{p.repeticiones} intentos</b>
               </span>
             </span>
@@ -684,7 +687,7 @@ function CrearSala({ cursoId, alCrear }: { cursoId: string; alCrear: (nombre: st
   )
 }
 
-function EncabezadoSala({ sala, n, ejecutar, accion }: { sala: Sala; n: number; ejecutar: Ejecutar; accion?: ReactNode }) {
+function EncabezadoSala({ sala, n, ejecutar }: { sala: Sala; n: number; ejecutar: Ejecutar }) {
   const [confirmar, setConfirmar] = useState(false)
   if (confirmar)
     return (
@@ -710,7 +713,6 @@ function EncabezadoSala({ sala, n, ejecutar, accion }: { sala: Sala; n: number; 
           <span aria-hidden="true">{TIPOS[sala.tipo].icono}</span> {TIPOS[sala.tipo].nombre} · {n} {n === 1 ? 'niño' : 'niños'}
         </p>
       </div>
-      {accion}
       <button
         type="button"
         aria-label={`Eliminar ${sala.nombre}`}
@@ -746,19 +748,25 @@ function TarjetaSala({
 
   return (
     <ZonaSoltar destino={sala.id} nombre={sala.nombre} className="grid w-80 content-start gap-4 p-4">
-      <EncabezadoSala
-        sala={sala}
-        n={dentro.length}
-        ejecutar={ejecutar}
-        accion={
-          <Boton variante="suave" className="shrink-0" onClick={() => setEditando(true)}>
-            <Icono nombre="lapiz" /> Plan
-          </Boton>
-        }
-      />
+      <EncabezadoSala sala={sala} n={dentro.length} ejecutar={ejecutar} />
       <TiempoSala sala={sala} ejecutar={ejecutar} />
-      <ResumenPlan sala={sala} pasos={dentro.map((e) => pasoDe(e.id))} alEditar={() => setEditando(true)} />
-      {editando && <EditorPlan sala={sala} conAvance={conAvance} ejecutar={ejecutar} alCerrar={() => setEditando(false)} />}
+      <div className="grid gap-2">
+        <CaminoSala sala={sala} dentro={dentro} pasoDe={pasoDe} alEditar={() => setEditando(true)} />
+        {sala.plan.length > 0 && (
+          <Boton variante="suave" className="min-h-10" onClick={() => setEditando(true)}>
+            <Icono nombre="lapiz" /> Editar plan
+          </Boton>
+        )}
+      </div>
+      {editando && (
+        <EditorPlan
+          sala={sala}
+          destino={datos.salas.find((s) => s.id === sala.siguienteSala)?.nombre}
+          conAvance={conAvance}
+          ejecutar={ejecutar}
+          alCerrar={() => setEditando(false)}
+        />
+      )}
 
       <ListaNinos sala={sala} dentro={dentro} datos={datos} ejecutar={ejecutar} vacia="Arrastra aquí a los niños.">
         {(e) => {
@@ -876,34 +884,43 @@ function AlTerminar({ sala, datos, ejecutar, creandoRecreo, alCrearRecreo }: { s
   )
 }
 
-// El plan de un vistazo: los contenidos como íconos en fila.
 // Cómo se muestra un bloque del plan: un contenido o una actividad configurada.
 function datosBloque(b: BloquePlan) {
   if ('contenido' in b) {
     const c = contenido(b.contenido)
-    const titulos = b.pasos.map((n) => c?.pasos[n - 1]?.titulo ?? `Actividad ${n}`)
     return {
       titulo: c?.titulo ?? b.contenido,
-      detalle: titulos.map((t, k) => `${k + 1}. ${t}`).join('\n'),
+      descripcion: c?.descripcion ?? '',
       icono: c?.icono ?? '❔',
       color: c?.color ?? 'var(--color-fondo)',
       resumen: undefined as string | undefined,
     }
   }
   const j = juegoConfigurable(b.paso.juego)
-  const resumen = j?.resumen(b.paso.parametros ?? j.porDefecto) ?? ''
   return {
     titulo: b.paso.titulo ?? j?.titulo ?? b.paso.juego,
-    detalle: resumen,
+    descripcion: j?.descripcion ?? '',
     icono: j?.icono ?? '❔',
     color: j?.color ?? 'var(--color-fondo)',
-    resumen,
+    resumen: j?.resumen(b.paso.parametros ?? j.porDefecto) ?? '',
   }
 }
 
-// El plan de la sala en palabras: cada contenido o actividad con su nombre, lo
-// que trae y cuántos niños de la sala van en él ahora.
-function ResumenPlan({ sala, pasos, alEditar }: { sala: Sala; pasos: number[]; alEditar: () => void }) {
+// Qué pasos del plan (desde, hasta) corresponden a cada bloque.
+function tramosDe(plan: Sala['plan']) {
+  let desde = 0
+  return bloquesDePlan(plan).map((b) => {
+    const largo = planDeSala(planDeBloques([b])).length
+    const tramo = { b, desde, hasta: desde + largo }
+    desde += largo
+    return tramo
+  })
+}
+
+// El plan de la sala como el camino del niño: una estación por contenido, y
+// sobre cada una los niños que van ahí ahora. Al final, la meta con los que
+// terminaron.
+function CaminoSala({ sala, dentro, pasoDe, alEditar }: { sala: Sala; dentro: Estudiante[]; pasoDe: (id: string) => number; alEditar: () => void }) {
   if (sala.plan.length === 0)
     return (
       <button
@@ -911,46 +928,58 @@ function ResumenPlan({ sala, pasos, alEditar }: { sala: Sala; pasos: number[]; a
         onClick={alEditar}
         className="min-h-11 rounded-xl border-2 border-dashed border-borde px-3 py-2.5 text-sm font-semibold text-tinta-suave hover:border-menta hover:text-menta-oscuro"
       >
-        Sin contenidos · elegir plan
+        Sin actividades · armar el plan
       </button>
     )
-  // Qué pasos del plan (desde, hasta) corresponden a cada bloque.
-  const largos = bloquesDePlan(sala.plan).map((b) => ({
-    b,
-    largo: planDeSala(planDeBloques([b])).length,
-  }))
-  const bloques = largos.map(({ b, largo }, i) => {
-    const desde = largos.slice(0, i).reduce((n, x) => n + x.largo, 0)
-    return { b, desde, hasta: desde + largo }
-  })
+  const tramos = tramosDe(sala.plan)
+  const total = tramos.at(-1)?.hasta ?? 0
   return (
-    <ol className="grid gap-1" aria-label="Plan de la sala">
-      {bloques.map(({ b, desde, hasta }, i) => {
+    <ol className="grid" aria-label="Plan de la sala">
+      {tramos.map(({ b, desde, hasta }, i) => {
         const { titulo, icono, color, resumen } = datosBloque(b)
-        const actividades = 'contenido' in b ? b.pasos.length : 1
-        const aqui = pasos.filter((p) => p >= desde && p < hasta).length
+        const actividades = hasta - desde
+        const exigencia = exigenciaDe(b)
+        const detalle = [
+          resumen || `${actividades} ${actividades === 1 ? 'actividad' : 'actividades'}`,
+          exigencia && EXIGENCIAS[exigencia].nombre,
+          'contenido' in b && b.tema && TEMAS[b.tema].nombre,
+        ].filter(Boolean)
         return (
-          <li key={i} className="flex items-center gap-2 rounded-xl bg-fondo px-2 py-1.5">
-            <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full text-base" style={{ background: color }}>
-              {icono}
-            </span>
-            <span className="min-w-0 flex-1 leading-tight">
-              <span className="block truncate text-sm font-semibold text-tinta">{titulo}</span>
-              <span className="block truncate text-xs text-tinta-suave">
-                {resumen || `${actividades} ${actividades === 1 ? 'actividad' : 'actividades'}`}
-                {exigenciaDe(b) && ` · ${EXIGENCIAS[exigenciaDe(b)!].nombre}`}
-                {'contenido' in b && b.tema && ` · ${TEMAS[b.tema].nombre}`}
-              </span>
-            </span>
-            {aqui > 0 && (
-              <span className="shrink-0 rounded-full bg-menta-fondo px-2 py-0.5 text-xs font-bold text-menta-oscuro">
-                {aqui} {aqui === 1 ? 'niño' : 'niños'}
-              </span>
-            )}
-          </li>
+          <Estacion key={i} icono={icono} color={color} titulo={titulo} detalle={detalle.join(' · ')} ninos={dentro.filter((e) => pasoDe(e.id) >= desde && pasoDe(e.id) < hasta)} />
         )
       })}
+      <Estacion icono="🏁" color="var(--color-fondo)" titulo="Meta" ninos={dentro.filter((e) => pasoDe(e.id) >= total)} ultima />
     </ol>
+  )
+}
+
+// Hasta 4 caras por estación; el resto se cuenta.
+const CARAS_POR_ESTACION = 4
+
+function Estacion({ icono, color, titulo, detalle, ninos, ultima }: { icono: string; color: string; titulo: string; detalle?: string; ninos: Estudiante[]; ultima?: boolean }) {
+  const resto = ninos.length - CARAS_POR_ESTACION
+  return (
+    <li className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] gap-x-2.5">
+      <span className="flex flex-col items-center">
+        <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full ${ultima ? 'size-7 text-sm' : 'size-9 text-lg'}`} style={{ background: color }}>
+          {icono}
+        </span>
+        {!ultima && <span aria-hidden="true" className="min-h-2 flex-1 border-l-[3px] border-dotted border-nino-borde" />}
+      </span>
+      <span className={`min-w-0 self-start leading-tight ${ultima ? 'pt-1' : 'pt-0.5 pb-3'}`}>
+        <span className={`block truncate font-semibold ${ultima ? 'text-xs text-tinta-suave' : 'text-sm text-tinta'}`}>{titulo}</span>
+        {detalle && <span className="block truncate text-xs text-tinta-suave">{detalle}</span>}
+      </span>
+      {ninos.length > 0 && (
+        <span className="flex self-start pt-0.5 -space-x-2" title={ninos.map((e) => e.nombre).join(', ')}>
+          {ninos.slice(0, CARAS_POR_ESTACION).map((e) => (
+            <Avatar key={e.id} estudiante={e} className="size-7 text-sm ring-2 ring-white" />
+          ))}
+          {resto > 0 && <span className="grid size-7 place-items-center rounded-full bg-menta-fondo text-xs font-bold text-menta-oscuro ring-2 ring-white">+{resto}</span>}
+          <span className="sr-only">Aquí: {ninos.map((e) => e.nombre).join(', ')}</span>
+        </span>
+      )}
+    </li>
   )
 }
 
@@ -1021,7 +1050,7 @@ function EstadoAvance({ sala, p }: { sala: Sala; p: ProgresoSala | undefined }) 
   if (plan.length === 0) return <span className="text-xs text-tinta-suave">Sin contenidos</span>
   if (paso >= plan.length) return <span className="text-xs font-semibold text-menta-oscuro">✓ Terminó{sala.siguienteSala ? ' · pasando' : ' · esperando'}</span>
   const actual = plan[paso]
-  const actividad = actual.contenido.pasos[actual.numero - 1]?.titulo ?? `Actividad ${actual.numero}`
+  const actividad = etiquetaPaso(actual.contenido, actual.numero)
   return (
     <span className="grid gap-0.5 text-xs text-tinta-suave">
       <span className="flex items-center gap-1.5 truncate text-tinta">
@@ -1095,17 +1124,20 @@ function IconoContenido({ c, className = 'size-10 text-xl' }: { c: Contenido; cl
   )
 }
 
-// Plan de la sala, en una ventana aparte para que la tarjeta no crezca: en orden,
-// contenidos (cada uno trae sus 3 actividades) y actividades que configura la
-// docente. Guardar un plan nuevo reinicia el avance.
-function EditorPlan({ sala, conAvance, ejecutar, alCerrar }: { sala: Sala; conAvance: number; ejecutar: Ejecutar; alCerrar: () => void }) {
+// Plan de la sala, en una ventana aparte: a la izquierda la biblioteca, por
+// etapas del orden sugerido; a la derecha el plan en orden, como el camino que
+// recorre el niño. Guardar un plan nuevo reinicia el avance.
+function EditorPlan({ sala, destino, conAvance, ejecutar, alCerrar }: { sala: Sala; destino?: string; conAvance: number; ejecutar: Ejecutar; alCerrar: () => void }) {
   const [bloques, setBloques] = useState(() => bloquesDePlan(sala.plan))
+  // Abre en la etapa del último contenido del plan: lo que suele seguir está ahí.
+  const [estante, setEstante] = useState<Estante>(() => {
+    const ultimo = bloques.findLast((b) => 'contenido' in b)
+    const c = ultimo && 'contenido' in ultimo ? contenido(ultimo.contenido) : undefined
+    return c?.area ?? ESTANTES[0]
+  })
   const dialogo = useDialogo<HTMLDivElement>()
   // La actividad que se está configurando: nueva, o una del plan si trae `indice`.
-  const [configurando, setConfigurando] = useState<{
-    juegoId: string
-    indice?: number
-  } | null>(null)
+  const [configurando, setConfigurando] = useState<{ juegoId: string; indice?: number } | null>(null)
 
   useEffect(() => {
     const alTeclear = (e: KeyboardEvent) => e.key === 'Escape' && alCerrar()
@@ -1113,22 +1145,23 @@ function EditorPlan({ sala, conAvance, ejecutar, alCerrar }: { sala: Sala; conAv
     return () => window.removeEventListener('keydown', alTeclear)
   }, [alCerrar])
 
+  const cambiar = (i: number, b: BloquePlan) => setBloques((x) => x.map((y, k) => (k === i ? b : y)))
   const mover = (i: number, d: -1 | 1) =>
     setBloques((c) => {
       const r = [...c]
       ;[r[i], r[i + d]] = [r[i + d], r[i]]
       return r
     })
+  const alternar = (id: string) =>
+    setBloques((x) => (x.some((b) => 'contenido' in b && b.contenido === id) ? x.filter((b) => !('contenido' in b && b.contenido === id)) : [...x, bloqueContenido(id)]))
   const guardar = async () => {
     await ejecutar(() => repo.asignarPlan(sala.id, planDeBloques(bloques)))
     alCerrar()
   }
 
-  const enPlan = (id: string) => bloques.some((b) => 'contenido' in b && b.contenido === id)
-  // Tocar una tarjeta la agrega o la quita. La tarjeta no desaparece de la
-  // lista: si desapareciera, el navegador pierde su ancla y salta el scroll.
-  const alternar = (id: string) =>
-    setBloques((x) => (enPlan(id) ? x.filter((b) => !('contenido' in b && b.contenido === id)) : [...x, bloqueContenido(id)]))
+  const enPlan = new Set(bloques.flatMap((b) => ('contenido' in b ? [b.contenido] : [])))
+  const sugerido = ordenSugerido(bloques)
+  const ordenado = bloques.every((b, i) => b === sugerido[i])
   const editado = configurando?.indice !== undefined ? bloques[configurando.indice] : undefined
 
   return (
@@ -1139,143 +1172,84 @@ function EditorPlan({ sala, conAvance, ejecutar, alCerrar }: { sala: Sala; conAv
         role="dialog"
         aria-modal="true"
         aria-labelledby={`plan-${sala.id}`}
-        className="grid max-h-[90dvh] outline-none w-full max-w-2xl gap-5 overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl"
+        className="grid max-h-[90dvh] w-full max-w-5xl gap-5 overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl outline-none"
       >
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <h2 id={`plan-${sala.id}`} className="text-xl font-bold text-tinta">
               Plan de «{sala.nombre}»
             </h2>
-            <p className="text-sm text-tinta-suave">Elige las actividades y ordénalas con ↑ ↓. En cada una puedes ajustar la dificultad y el tema.</p>
+            <p className="text-sm text-tinta-suave">Toca una ficha de la biblioteca para sumarla al camino.</p>
           </div>
           <button type="button" aria-label="Cerrar" onClick={alCerrar} className="grid size-11 place-items-center rounded-xl text-tinta-suave hover:bg-fondo">
             ✕
           </button>
         </div>
 
-        {bloques.length > 0 && (
-          <ol className="grid gap-2">
-            {bloques.map((b, i) => {
-              const { titulo, detalle, icono, color, resumen } = datosBloque(b)
-              const juegoId = 'paso' in b && juegoConfigurable(b.paso.juego)?.id
-              return (
-                <li key={i} className="flex items-center gap-2 rounded-xl bg-fondo px-2 py-1.5 text-sm" title={detalle}>
-                  <span className="grid size-6 place-items-center rounded-full bg-white text-xs font-bold">{i + 1}</span>
-                  <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full text-lg" style={{ background: color }}>{icono}</span>
-                  <span className="grid min-w-0 flex-1 gap-1 leading-tight">
-                    <b className="block text-tinta">{titulo}</b>
-                    {resumen && <span className="block truncate text-xs text-tinta-suave">{resumen}</span>}
-                    {'contenido' in b && <ElegirPasos bloque={b} alCambiar={(pasos) => setBloques((x) => x.map((y, k) => (k === i ? { ...b, pasos } : y)))} />}
-                    <span className="flex flex-wrap gap-x-3 gap-y-1">
-                      <ElegirDificultad valor={exigenciaDe(b)} alCambiar={(e) => setBloques((x) => x.map((y, k) => (k === i ? conExigencia(b, e) : y)))} />
-                      {'contenido' in b && admiteTema(b) && <ElegirTema valor={b.tema} alCambiar={(t) => setBloques((x) => x.map((y, k) => (k === i ? { ...b, tema: t } : y)))} />}
-                    </span>
-                  </span>
-                  {juegoId && (
-                    <Boton variante="suave" className="min-h-11 min-w-11" aria-label={`Configurar ${titulo}`} onClick={() => setConfigurando({ juegoId, indice: i })}>
-                      <Icono nombre="lapiz" />
-                    </Boton>
-                  )}
-                  <Boton variante="suave" className="min-h-11 min-w-11" aria-label="Subir" disabled={i === 0} onClick={() => mover(i, -1)}>↑</Boton>
-                  <Boton variante="suave" className="min-h-11 min-w-11" aria-label="Bajar" disabled={i === bloques.length - 1} onClick={() => mover(i, 1)}>↓</Boton>
-                  <Boton variante="suave" className="min-h-11 min-w-11" aria-label={`Quitar ${titulo}`} onClick={() => setBloques((x) => x.filter((_, k) => k !== i))}>✕</Boton>
-                </li>
-              )
-            })}
-          </ol>
-        )}
-
-        {configurando ? (
-          <ConfigurarActividad
-            key={`${configurando.juegoId}-${configurando.indice ?? 'nueva'}`}
-            juegoId={configurando.juegoId}
-            inicial={editado && 'paso' in editado ? editado.paso : undefined}
-            alListo={(paso) => {
-              setBloques((x) => (configurando.indice === undefined ? [...x, { paso }] : x.map((b, k) => (k === configurando.indice ? { paso } : b))))
-              setConfigurando(null)
-            }}
-            alCancelar={() => setConfigurando(null)}
-          />
-        ) : (
-          <section aria-label="Actividades configurables">
-            <h3 className="mb-1.5 text-xs font-bold text-tinta-suave">Actividades que configuras tú</h3>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-2">
-              {JUEGOS_CONFIGURABLES.map((j) => (
-                <li key={j.id}>
-                  <button
-                    type="button"
-                    onClick={() => setConfigurando({ juegoId: j.id })}
-                    className="flex h-full w-full items-center gap-2.5 rounded-xl border-2 border-menta bg-menta-fondo/40 px-3 py-2 text-left text-sm text-tinta transition-colors hover:bg-menta-fondo"
-                  >
-                    <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full text-2xl" style={{ background: j.color }}>{j.icono}</span>
-                    <span className="leading-tight">
-                      <b className="block">{j.titulo}</b>
-                      <span className="text-xs text-tinta-suave">{j.eleccion === 'temas' ? 'Elige los temas o usa una plantilla' : 'Elige las letras o usa una plantilla'}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+        <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+          <section aria-labelledby={`biblioteca-${sala.id}`} className="grid gap-3">
+            <h3 id={`biblioteca-${sala.id}`} className="font-bold text-tinta">
+              Biblioteca
+            </h3>
+            {configurando ? (
+              <ConfigurarActividad
+                key={`${configurando.juegoId}-${configurando.indice ?? 'nueva'}`}
+                juegoId={configurando.juegoId}
+                inicial={editado && 'paso' in editado ? editado.paso : undefined}
+                alListo={(paso) => {
+                  setBloques((x) => (configurando.indice === undefined ? [...x, { paso }] : x.map((b, k) => (k === configurando.indice ? { paso } : b))))
+                  setConfigurando(null)
+                }}
+                alCancelar={() => setConfigurando(null)}
+              />
+            ) : (
+              <Biblioteca estante={estante} alElegirEstante={setEstante} enPlan={enPlan} alAlternar={alternar} alConfigurar={(juegoId) => setConfigurando({ juegoId })} />
+            )}
           </section>
-        )}
 
-          <div className="grid gap-2">
-            <h3 className="text-xs font-bold text-tinta-suave">Toca un área para ver sus actividades; toca una para agregarla o quitarla</h3>
-            {/* Por área, desplegable: así la lista no ocupa todo el diálogo. */}
-            {(Object.keys(AREAS) as Area[]).map((area) => {
-              const delArea = CONTENIDOS.filter((c) => c.area === area)
-              if (delArea.length === 0) return null
-              const agregadas = delArea.filter((c) => enPlan(c.id)).length
-              return (
-                <details key={area} className="group rounded-xl border border-borde bg-white open:bg-fondo/40">
-                  <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-bold text-tinta [&::-webkit-details-marker]:hidden">
-                    {AREAS[area].etapa && (
-                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-menta text-xs text-white" title="Lugar en el orden sugerido">
-                        {AREAS[area].etapa}
-                      </span>
-                    )}
-                    <span aria-hidden="true">{AREAS[area].icono}</span>
-                    <span className="min-w-0 flex-1">{AREAS[area].nombre}</span>
-                    <span className="shrink-0 rounded-full bg-menta-fondo px-2 py-0.5 text-xs font-semibold text-menta-oscuro" title="En el plan / total">
-                      {agregadas}/{delArea.length}
-                    </span>
-                    <span aria-hidden="true" className="shrink-0 text-tinta-suave transition-transform group-open:rotate-180">▾</span>
-                  </summary>
-                  <div className="grid gap-2 px-3 pb-3">
-                    <p className="text-xs text-tinta-suave">{AREAS[area].descripcion}</p>
-                    <ul className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-2">
-                      {delArea.map((c) => {
-                        const agregada = enPlan(c.id)
-                        return (
-                          <li key={c.id}>
-                            {/* El resumen va a la vista (en tablet no hay tooltip); la descripción completa, de título. */}
-                            <button
-                              type="button"
-                              aria-pressed={agregada}
-                              title={c.descripcion}
-                              onClick={() => alternar(c.id)}
-                              className={`flex h-full w-full items-center gap-2.5 rounded-xl border-2 px-3 py-2 text-left text-tinta transition-colors ${
-                                agregada ? 'border-menta bg-menta-fondo' : 'border-borde bg-white hover:border-menta hover:bg-menta-fondo/50'
-                              }`}
-                            >
-                              <IconoContenido c={c} className="size-10 text-xl" />
-                              <span className="min-w-0 flex-1 leading-tight">
-                                <b className="block text-sm">{c.titulo}</b>
-                                <span className="mt-0.5 line-clamp-2 block text-xs text-tinta-suave">{c.resumen ?? c.descripcion}</span>
-                                <span className="mt-1 block text-xs font-semibold text-menta-oscuro">
-                                  {agregada ? '✓ En el plan · toca para quitar' : `${c.pasos.length} ${c.pasos.length === 1 ? 'actividad' : 'actividades'}`}
-                                </span>
-                              </span>
-                            </button>
-                          </li>
-                        )
-                      })}
-                    </ul>
-                  </div>
-                </details>
-              )
-            })}
-          </div>
+          <section aria-labelledby={`camino-${sala.id}`} className="grid gap-3 rounded-2xl bg-fondo p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 id={`camino-${sala.id}`} className="flex-1 font-bold text-tinta">
+                El camino <span className="font-normal text-tinta-suave">({planDeSala(planDeBloques(bloques)).length} actividades)</span>
+              </h3>
+              {bloques.length > 1 &&
+                (ordenado ? (
+                  <span className="text-xs font-semibold text-menta-oscuro" title="El orden que sugirió el equipo PIE: las etapas 1 a 5">
+                    ✓ Sigue el orden sugerido
+                  </span>
+                ) : (
+                  <Boton variante="suave" className="min-h-9 text-xs" title="El orden que sugirió el equipo PIE: las etapas 1 a 5" onClick={() => setBloques(sugerido)}>
+                    Ordenar como se sugiere
+                  </Boton>
+                ))}
+            </div>
+            {bloques.length === 0 ? (
+              <p className="rounded-2xl border-2 border-dashed border-borde bg-white px-4 py-8 text-center text-sm text-tinta-suave">Aún no hay actividades. Elige una en la biblioteca.</p>
+            ) : (
+              <ol className="grid">
+                {bloques.map((b, i) => (
+                  <EstacionPlan
+                    key={'contenido' in b ? b.contenido : `paso-${i}`}
+                    bloque={b}
+                    numero={i + 1}
+                    primera={i === 0}
+                    ultima={i === bloques.length - 1}
+                    alCambiar={(nuevo) => cambiar(i, nuevo)}
+                    alMover={(d) => mover(i, d)}
+                    alQuitar={() => setBloques((x) => x.filter((_, k) => k !== i))}
+                    alConfigurar={'paso' in b && juegoConfigurable(b.paso.juego) ? () => setConfigurando({ juegoId: b.paso.juego, indice: i }) : undefined}
+                  />
+                ))}
+                <li className="flex items-center gap-2.5 pt-1 text-xs font-semibold text-tinta-suave">
+                  <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center text-xl">
+                    🏁
+                  </span>
+                  {destino ? `Al terminar pasan a ${destino}` : 'Al terminar esperan a la docente'}
+                </li>
+              </ol>
+            )}
+          </section>
+        </div>
 
         {conAvance > 0 && (
           <p className="rounded-xl bg-[#fdf1e4] px-3 py-2 text-sm font-semibold text-[#9a4d00]">
@@ -1295,6 +1269,187 @@ function EditorPlan({ sala, conAvance, ejecutar, alCerrar }: { sala: Sala; conAv
   )
 }
 
+// Estantes de la biblioteca: las etapas del orden sugerido (equipo PIE,
+// contenido/contenidos.ts: AREAS), lo que se suma cuando se quiera y las
+// actividades que configura la docente.
+type Estante = Area | 'configurables'
+const ESTANTES: Estante[] = [...ETAPAS, ...(Object.keys(AREAS) as Area[]).filter((a) => !AREAS[a].etapa), 'configurables']
+
+// Fichas con solo su nombre; su resumen, a la vista con «i» (en tablet no hay tooltip).
+function Biblioteca({
+  estante,
+  alElegirEstante,
+  enPlan,
+  alAlternar,
+  alConfigurar,
+}: {
+  estante: Estante
+  alElegirEstante: (e: Estante) => void
+  enPlan: Set<string>
+  alAlternar: (contenidoId: string) => void
+  alConfigurar: (juegoId: string) => void
+}) {
+  const [abierta, setAbierta] = useState<string | null>(null)
+  const configurables = estante === 'configurables'
+  const fichas = configurables
+    ? JUEGOS_CONFIGURABLES.map((j) => ({ id: j.id, titulo: j.titulo, icono: j.icono, color: j.color, resumen: undefined as string | undefined, descripcion: j.descripcion }))
+    : CONTENIDOS.filter((c) => c.area === estante)
+
+  return (
+    <div className="grid gap-3">
+      <div role="group" aria-label="Etapas" className="flex flex-wrap gap-1.5">
+        {ESTANTES.map((e) => {
+          const elegido = e === estante
+          const etapa = e !== 'configurables' && AREAS[e].etapa
+          const delEstante = e === 'configurables' ? [] : CONTENIDOS.filter((c) => c.area === e)
+          const puestas = delEstante.filter((c) => enPlan.has(c.id)).length
+          return (
+            <button
+              key={e}
+              type="button"
+              aria-pressed={elegido}
+              onClick={() => {
+                alElegirEstante(e)
+                setAbierta(null)
+              }}
+              className={`flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
+                elegido ? 'border-marino bg-marino text-white' : 'border-borde bg-white text-tinta hover:border-menta'
+              }`}
+            >
+              {etapa && <span className={`grid size-4.5 place-items-center rounded-full text-[10px] ${elegido ? 'bg-white text-marino' : 'bg-menta text-white'}`}>{etapa}</span>}
+              {e === 'configurables' ? 'Las configuras tú' : AREAS[e].corto}
+              {puestas > 0 && (
+                <span className={`rounded-full px-1.5 text-[10px] ${elegido ? 'bg-white/20' : 'bg-menta-fondo text-menta-oscuro'}`} title="En el plan / total">
+                  {puestas}/{delEstante.length}
+                  <span className="sr-only"> en el plan</span>
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+      <p className="text-xs text-tinta-suave">{configurables ? 'Tú eliges las letras o los temas. Se pueden poner varias veces.' : AREAS[estante].descripcion}</p>
+      <ul className="grid gap-1.5">
+        {fichas.map((f) => {
+          const puesta = !configurables && enPlan.has(f.id)
+          return (
+            <li key={f.id} className={`rounded-xl border transition-colors ${puesta ? 'border-menta bg-menta-fondo' : 'border-borde bg-white'}`}>
+              <div className="flex items-center">
+                <button
+                  type="button"
+                  aria-pressed={configurables ? undefined : puesta}
+                  onClick={() => (configurables ? alConfigurar(f.id) : alAlternar(f.id))}
+                  className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-l-xl py-1.5 pr-1 pl-2 text-left hover:bg-menta-fondo/60"
+                >
+                  <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full text-lg" style={{ background: f.color }}>
+                    {f.icono}
+                  </span>
+                  <b className="min-w-0 flex-1 text-sm text-tinta">{f.titulo}</b>
+                  <span aria-hidden="true" className={`grid size-7 shrink-0 place-items-center rounded-full ${puesta ? 'bg-menta text-white' : 'bg-fondo text-tinta-suave'}`}>
+                    <Icono nombre={puesta ? 'check' : configurables ? 'lapiz' : 'mas'} className="size-4" />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-expanded={abierta === f.id}
+                  aria-label={`De qué trata ${f.titulo}`}
+                  onClick={() => setAbierta(abierta === f.id ? null : f.id)}
+                  className="grid size-11 shrink-0 place-items-center rounded-r-xl text-tinta-suave hover:text-tinta"
+                >
+                  <span aria-hidden="true" className="grid size-5 place-items-center rounded-full border-2 border-current font-serif text-[11px] font-bold italic">
+                    i
+                  </span>
+                </button>
+              </div>
+              {abierta === f.id && <p className="px-3 pb-2.5 text-xs text-tinta-suave">{f.resumen ?? f.descripcion}</p>}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+// Un contenido (o actividad configurada) en el camino del plan, con sus
+// actividades y, plegados, la dificultad y el tema.
+function EstacionPlan({
+  bloque,
+  numero,
+  primera,
+  ultima,
+  alCambiar,
+  alMover,
+  alQuitar,
+  alConfigurar,
+}: {
+  bloque: BloquePlan
+  numero: number
+  primera: boolean
+  ultima: boolean
+  alCambiar: (b: BloquePlan) => void
+  alMover: (d: -1 | 1) => void
+  alQuitar: () => void
+  alConfigurar?: () => void
+}) {
+  const [ajustando, setAjustando] = useState(false)
+  const { titulo, icono, color, resumen } = datosBloque(bloque)
+  const exigencia = exigenciaDe(bloque)
+  const conTema = 'contenido' in bloque && admiteTema(bloque)
+  const ajustes = [EXIGENCIAS[exigencia ?? 'intermedio'].nombre, conTema && ('contenido' in bloque && bloque.tema ? TEMAS[bloque.tema].nombre : 'Todas las palabras')].filter(Boolean).join(' · ')
+  const claseMini = 'grid size-9 shrink-0 place-items-center rounded-lg text-tinta-suave hover:bg-white hover:text-tinta disabled:opacity-30 disabled:hover:bg-transparent'
+
+  return (
+    <li className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2.5">
+      <span className="flex flex-col items-center">
+        <span aria-hidden="true" className="relative grid size-11 shrink-0 place-items-center rounded-full border-2 border-white text-xl" style={{ background: color }}>
+          {icono}
+          <span className="absolute -top-1 -left-1 grid size-5 place-items-center rounded-full bg-marino text-[10px] font-bold text-white">{numero}</span>
+        </span>
+        <span aria-hidden="true" className={`min-h-3 flex-1 border-l-[3px] border-dotted border-nino-borde ${ultima ? 'max-h-6' : ''}`} />
+      </span>
+      <div className="grid min-w-0 gap-1.5 pb-4">
+        <div className="flex items-center gap-0.5">
+          <b className="min-w-0 flex-1 truncate text-sm text-tinta" title={titulo}>
+            {titulo}
+          </b>
+          {alConfigurar && (
+            <button type="button" className={claseMini} aria-label={`Configurar ${titulo}`} onClick={alConfigurar}>
+              <Icono nombre="lapiz" className="size-4" />
+            </button>
+          )}
+          <button type="button" className={claseMini} aria-label={`Subir ${titulo}`} disabled={primera} onClick={() => alMover(-1)}>
+            ↑
+          </button>
+          <button type="button" className={claseMini} aria-label={`Bajar ${titulo}`} disabled={ultima} onClick={() => alMover(1)}>
+            ↓
+          </button>
+          <button type="button" className={`${claseMini} hover:text-[#b42318]`} aria-label={`Quitar ${titulo}`} onClick={alQuitar}>
+            ✕
+          </button>
+        </div>
+        {'contenido' in bloque ? <ElegirPasos bloque={bloque} alCambiar={(pasos) => alCambiar({ ...bloque, pasos })} /> : resumen && <span className="text-xs text-tinta-suave">{resumen}</span>}
+        <div>
+          <button
+            type="button"
+            aria-expanded={ajustando}
+            aria-label={`Dificultad y tema de ${titulo}: ${ajustes}`}
+            onClick={() => setAjustando((x) => !x)}
+            className="inline-flex min-h-8 items-center gap-1 rounded-full border border-borde bg-white px-2.5 text-xs font-semibold text-tinta-suave hover:text-tinta"
+          >
+            {ajustes}
+            <Icono nombre="derecha" className={`size-3.5 transition-transform ${ajustando ? '-rotate-90' : 'rotate-90'}`} />
+          </button>
+          {ajustando && (
+            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1.5 rounded-xl bg-white p-2">
+              <ElegirDificultad valor={exigencia} alCambiar={(e) => alCambiar(conExigencia(bloque, e))} />
+              {'contenido' in bloque && conTema && <ElegirTema valor={bloque.tema} alCambiar={(t) => alCambiar({ ...bloque, tema: t })} />}
+            </div>
+          )}
+        </div>
+      </div>
+    </li>
+  )
+}
 
 // Las actividades de un contenido, en el orden en que se juegan. Tocar una
 // encendida la quita; tocar una apagada la agrega al final. Así «Escucha y toca»
@@ -1313,16 +1468,16 @@ function ElegirPasos({ bloque, alCambiar }: { bloque: { contenido: string; pasos
           type="button"
           aria-pressed={encendida}
           disabled={unica}
-          title={unica ? 'Debe quedar al menos una actividad' : encendida ? 'Quitar esta actividad' : 'Agregarla al final'}
+          title={`${c.pasos[n - 1].titulo}. ${unica ? 'Debe quedar al menos una actividad.' : encendida ? 'Toca para quitarla.' : 'Toca para agregarla al final.'}`}
           onClick={() => alCambiar(encendida ? bloque.pasos.filter((x) => x !== n) : [...bloque.pasos, n])}
-          className={`flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed ${
+          className={`flex min-h-8 items-center gap-1 rounded-full border px-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed ${
             encendida ? 'border-menta bg-white text-tinta hover:bg-menta-fondo' : 'border-dashed border-borde bg-transparent text-tinta-suave line-through hover:text-tinta'
           }`}
         >
           <span aria-hidden="true" className={`grid size-4 place-items-center rounded-full text-[10px] ${encendida ? 'bg-menta text-white' : 'bg-borde text-white'}`}>
             {encendida ? orden + 1 : '+'}
           </span>
-          {c.pasos[n - 1].titulo}
+          {etiquetaPaso(c, n)}
         </button>
       </li>
     )

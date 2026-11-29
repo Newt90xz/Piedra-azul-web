@@ -56,6 +56,8 @@ export type Area = 'oraciones' | 'silabas' | 'rimas' | 'letras' | 'palabras' | '
 
 interface DatosArea {
   nombre: string
+  // En las pestañas del catálogo de la docente.
+  corto: string
   icono: string
   descripcion: string
   // Lugar en la progresión sugerida; sin etapa, va al final.
@@ -66,19 +68,21 @@ export const AREAS: Record<Area, DatosArea> = {
   oraciones: {
     etapa: 1,
     nombre: 'Conciencia léxica',
+    corto: 'Oraciones',
     icono: '💬',
     descripcion: 'Las oraciones están formadas por palabras: identificarlas, contarlas y encontrar la que falta.',
   },
-  silabas: { etapa: 2, nombre: 'Conciencia silábica', icono: '👏', descripcion: 'Las palabras están formadas por sílabas: contarlas y compararlas.' },
-  rimas: { etapa: 3, nombre: 'Conciencia intrasilábica (rimas)', icono: '🐱', descripcion: 'Una parte de la sílaba: cómo terminan las palabras.' },
-  letras: { etapa: 4, nombre: 'Conciencia fonémica', icono: '🔤', descripcion: 'Los sonidos de las letras: primero las vocales, después las consonantes.' },
-  palabras: { etapa: 5, nombre: 'Formo palabras', icono: '🧩', descripcion: 'Juntar sílabas para formar y completar palabras.' },
+  silabas: { etapa: 2, nombre: 'Conciencia silábica', corto: 'Sílabas', icono: '👏', descripcion: 'Las palabras están formadas por sílabas: contarlas y compararlas.' },
+  rimas: { etapa: 3, nombre: 'Conciencia intrasilábica (rimas)', corto: 'Rimas', icono: '🐱', descripcion: 'Una parte de la sílaba: cómo terminan las palabras.' },
+  letras: { etapa: 4, nombre: 'Conciencia fonémica', corto: 'Fonemas', icono: '🔤', descripcion: 'Los sonidos de las letras: primero las vocales, después las consonantes.' },
+  palabras: { etapa: 5, nombre: 'Formo palabras', corto: 'Formar', icono: '🧩', descripcion: 'Juntar sílabas para formar y completar palabras.' },
   vocabulario: {
     nombre: 'Vocabulario (léxico)',
+    corto: 'Vocabulario',
     icono: '📚',
     descripcion: 'El léxico: palabras agrupadas por categorías (frutas, profesiones, oficios…). No es lo mismo que la conciencia léxica.',
   },
-  escritura: { nombre: 'Escritura', icono: '✏️', descripcion: 'Escribir letras y palabras, siempre en mayúscula.' },
+  escritura: { nombre: 'Escritura', corto: 'Escritura', icono: '✏️', descripcion: 'Escribir letras y palabras, siempre en mayúscula.' },
 }
 
 // Las áreas con etapa, en orden: lo que se muestra como «orden sugerido».
@@ -87,7 +91,10 @@ export const ETAPAS = (Object.keys(AREAS) as Area[]).filter((a) => AREAS[a].etap
 export type CodigoOA = keyof typeof OA
 
 interface Paso {
+  // Lo dice la voz al niño en su camino: completo.
   titulo: string
+  // Para la docente, en las fichas del plan: dos o tres palabras.
+  corto?: string
   // Con el tema que eligió la docente para el contenido y el nivel de dificultad.
   generar: (c?: Contexto) => Ronda[]
   // Arma sus rondas con palabras del banco: se puede filtrar por tema.
@@ -297,9 +304,9 @@ function contenidoSilabas(consonante: (typeof CONSONANTES_SILABAS)[number]): Con
     categoria: 'silabas',
     ...NOMBRE_SILABAS[consonante],
     pasos: [
-      { titulo: 'Escucha y toca la sílaba', generar: (c) => escucharSilaba(consonante, c) },
-      { titulo: '¿Con qué sílaba empieza?', generar: (c) => silabaDeLaImagen(consonante, c), conTema: true },
-      { titulo: 'Busca la imagen de la sílaba', generar: (c) => imagenDeLaSilaba(consonante, c), conTema: true },
+      { titulo: 'Escucha y toca la sílaba', corto: 'Escucha y toca', generar: (c) => escucharSilaba(consonante, c) },
+      { titulo: '¿Con qué sílaba empieza?', corto: '¿Con qué sílaba?', generar: (c) => silabaDeLaImagen(consonante, c), conTema: true },
+      { titulo: 'Busca la imagen de la sílaba', corto: 'Busca la imagen', generar: (c) => imagenDeLaSilaba(consonante, c), conTema: true },
     ],
     ordenPorDefecto: [2, 3, 1],
   }
@@ -597,7 +604,7 @@ export const CONTENIDOS: Contenido[] = [
   {
     id: 'conciencia-lexica',
     oa: ['OA 3'],
-    titulo: 'Las oraciones tienen palabras',
+    titulo: 'Palabras en la oración',
     area: 'oraciones',
     descripcion: 'Conciencia léxica: las oraciones están formadas por palabras. Contar las palabras de una oración viéndolas, encontrar la palabra que falta y, al final, contarlas solo de oído.',
     resumen: 'Contar palabras y encontrar la que falta.',
@@ -606,13 +613,13 @@ export const CONTENIDOS: Contenido[] = [
     color: 'var(--color-nino-lila)',
     pasos: [
       {
-        titulo: 'Cuenta las palabras de la oración',
+        titulo: 'Cuenta las palabras de la oración', corto: 'Cuenta mirando',
         generar: cuentaLasPalabras,
         instrucciones: 'Escucha la oración. Toca cada palabra para contarla y después toca el número.',
       },
-      { titulo: '¿Qué palabra falta?', generar: laPalabraQueFalta, instrucciones: 'Escucha la oración y toca la palabra que falta.' },
+      { titulo: '¿Qué palabra falta?', corto: '¿Qué falta?', generar: laPalabraQueFalta, instrucciones: 'Escucha la oración y toca la palabra que falta.' },
       {
-        titulo: 'Escucha y cuenta las palabras',
+        titulo: 'Escucha y cuenta las palabras', corto: 'Cuenta de oído',
         generar: escuchaYCuenta,
         instrucciones: 'Escucha la oración sin mirar las palabras. Aplaude una vez por cada palabra y después toca el número.',
       },
@@ -621,7 +628,7 @@ export const CONTENIDOS: Contenido[] = [
   {
     id: 'largas-cortas',
     oa: ['OA 3'],
-    titulo: 'Palabras largas y cortas',
+    titulo: 'Largas y cortas',
     area: 'silabas',
     descripcion: 'Comparar palabras por su cantidad de sílabas: cuál es más larga, cuál más corta y la más larga entre varias.',
     resumen: 'Comparar palabras por sus sílabas.',
@@ -629,15 +636,15 @@ export const CONTENIDOS: Contenido[] = [
     icono: '🐘',
     color: 'var(--color-nino-azul)',
     pasos: [
-      { titulo: '¿Cuál es más larga?', generar: (c) => compararLargo(true, c), conTema: true },
-      { titulo: '¿Cuál es más corta?', generar: (c) => compararLargo(false, c), conTema: true },
-      { titulo: 'Encuentra la palabra más larga', generar: laMasLarga, conTema: true },
+      { titulo: '¿Cuál es más larga?', corto: '¿Más larga?', generar: (c) => compararLargo(true, c), conTema: true },
+      { titulo: '¿Cuál es más corta?', corto: '¿Más corta?', generar: (c) => compararLargo(false, c), conTema: true },
+      { titulo: 'Encuentra la palabra más larga', corto: 'La más larga', generar: laMasLarga, conTema: true },
     ],
   },
   {
     id: 'rimas',
     oa: ['OA 3'],
-    titulo: 'Rimas: ¿cuál termina igual?',
+    titulo: 'Rimas',
     area: 'rimas',
     descripcion: 'Identificar la sílaba final de palabras conocidas (GATO / PATO): buscar la que rima, encontrar la que no rima y, al final, decidir solo de oído si dos palabras terminan igual.',
     resumen: 'Encontrar palabras que terminan igual.',
@@ -645,10 +652,10 @@ export const CONTENIDOS: Contenido[] = [
     icono: '🐱',
     color: 'var(--color-nino-menta)',
     pasos: [
-      { titulo: 'Encuentra la que termina igual', generar: encuentraLaRima, conTema: true },
-      { titulo: '¿Cuál no termina igual?', generar: cualNoRima, conTema: true, instrucciones: 'Escucha las palabras y toca la que no termina igual que las otras.' },
+      { titulo: 'Encuentra la que termina igual', corto: 'Termina igual', generar: encuentraLaRima, conTema: true },
+      { titulo: '¿Cuál no termina igual?', corto: '¿Cuál no?', generar: cualNoRima, conTema: true, instrucciones: 'Escucha las palabras y toca la que no termina igual que las otras.' },
       {
-        titulo: '¿Terminan igual?',
+        titulo: '¿Terminan igual?', corto: 'De oído',
         generar: terminanIgual,
         conTema: true,
         instrucciones: 'Escucha dos palabras. Si terminan igual toca el pulgar arriba; si no, el pulgar abajo.',
@@ -658,7 +665,7 @@ export const CONTENIDOS: Contenido[] = [
   {
     id: 'vocales',
     oa: ['OA 7', 'OA 3'],
-    titulo: 'Las vocales',
+    titulo: 'Vocales',
     area: 'letras',
     descripcion: 'Vocales A, E, I, O, U: con qué vocal empieza un dibujo, buscar dibujos por su vocal y, al final, reconocerlas solo de oído.',
     resumen: 'Reconocer A, E, I, O, U.',
@@ -666,9 +673,9 @@ export const CONTENIDOS: Contenido[] = [
     icono: '🐝',
     color: 'var(--color-nino-amarillo)',
     pasos: [
-      { titulo: 'Escucha y toca la vocal', generar: escucharVocal },
-      { titulo: '¿Con qué vocal empieza?', generar: vocalInicial, conTema: true },
-      { titulo: 'Busca el dibujo de la vocal', generar: imagenConVocal, conTema: true },
+      { titulo: 'Escucha y toca la vocal', corto: 'Escucha y toca', generar: escucharVocal },
+      { titulo: '¿Con qué vocal empieza?', corto: '¿Con qué vocal?', generar: vocalInicial, conTema: true },
+      { titulo: 'Busca el dibujo de la vocal', corto: 'Busca el dibujo', generar: imagenConVocal, conTema: true },
     ],
     ordenPorDefecto: [2, 3, 1],
   },
@@ -683,15 +690,15 @@ export const CONTENIDOS: Contenido[] = [
     icono: '👂',
     color: 'var(--color-nino-azul)',
     pasos: [
-      { titulo: '¿Qué palabra escuchaste?', generar: palabraEscuchada, conTema: true, instrucciones: 'Escucha la palabra y toca su dibujo.' },
+      { titulo: '¿Qué palabra escuchaste?', corto: '¿Qué escuchaste?', generar: palabraEscuchada, conTema: true, instrucciones: 'Escucha la palabra y toca su dibujo.' },
       {
-        titulo: '¿Empiezan con el mismo sonido?',
+        titulo: '¿Empiezan con el mismo sonido?', corto: '¿Mismo sonido?',
         generar: empiezanIgual,
         conTema: true,
         instrucciones: 'Escucha dos palabras. Si empiezan igual toca el pulgar arriba; si no, el pulgar abajo.',
       },
       {
-        titulo: 'Busca el dibujo que empieza igual',
+        titulo: 'Busca el dibujo que empieza igual', corto: 'Empieza igual',
         generar: mismoSonidoInicial,
         conTema: true,
         instrucciones: 'Escucha la palabra y toca el dibujo que empieza con el mismo sonido.',
@@ -711,16 +718,16 @@ export const CONTENIDOS: Contenido[] = [
     icono: '🎈',
     color: 'var(--color-nino-lila)',
     pasos: [
-      { titulo: 'Arma la palabra con sílabas', generar: () => constructorDePalabras() },
-      { titulo: 'Revienta los globos y forma la palabra', generar: () => globosDePalabras() },
-      { titulo: 'Completa la sílaba que falta', generar: (c) => completaLaSilaba(c?.nivel) },
+      { titulo: 'Arma la palabra con sílabas', corto: 'Arma la palabra', generar: () => constructorDePalabras() },
+      { titulo: 'Revienta los globos y forma la palabra', corto: 'Revienta globos', generar: () => globosDePalabras() },
+      { titulo: 'Completa la sílaba que falta', corto: 'Completa la sílaba', generar: (c) => completaLaSilaba(c?.nivel) },
     ],
     ordenPorDefecto: [3, 1, 2],
   },
   {
     id: 'categorias',
     oa: ['OA 4'],
-    titulo: 'Categorías: frutas, profesiones y oficios',
+    titulo: 'Categorías',
     area: 'vocabulario',
     descripcion: 'Léxico por categorías: buscar el que es una fruta, una profesión o un oficio, marcar todos los de una categoría y encontrar el que no va. Si eliges un tema, se trabaja solo esa categoría.',
     resumen: 'Agrupar dibujos por categoría.',
@@ -728,14 +735,14 @@ export const CONTENIDOS: Contenido[] = [
     icono: '🧺',
     color: 'var(--color-nino-amarillo)',
     pasos: [
-      { titulo: '¿Cuál es…?', generar: (c) => cualEs(categoriasDe(c), c?.nivel), conTema: true },
+      { titulo: '¿Cuál es…?', corto: '¿Cuál es…?', generar: (c) => cualEs(categoriasDe(c), c?.nivel), conTema: true },
       {
-        titulo: 'Marca todos los de la categoría',
+        titulo: 'Marca todos los de la categoría', corto: 'Marca todos',
         generar: (c) => marcaLaCategoria(categoriasDe(c)),
         conTema: true,
         instrucciones: 'Toca cada tarjeta para escucharla. Marca con una X los dibujos de la categoría y toca el visto bueno.',
       },
-      { titulo: '¿Cuál no va?', generar: (c) => cualNoVa(categoriasDe(c), c?.nivel), conTema: true },
+      { titulo: '¿Cuál no va?', corto: '¿Cuál no va?', generar: (c) => cualNoVa(categoriasDe(c), c?.nivel), conTema: true },
     ],
   },
   {
@@ -749,7 +756,7 @@ export const CONTENIDOS: Contenido[] = [
     icono: '🗣️',
     color: 'var(--color-nino-lila)',
     pasos: [
-      { titulo: 'Marca las palabras del dibujo', generar: palabrasDelDibujo, conTema: true },
+      { titulo: 'Marca las palabras del dibujo', corto: 'Marca las palabras', generar: palabrasDelDibujo, conTema: true },
     ],
   },
   {
@@ -763,9 +770,9 @@ export const CONTENIDOS: Contenido[] = [
     icono: '✏️',
     color: 'var(--color-nino-amarillo)',
     pasos: [
-      { titulo: 'Escribe la vocal con que empieza', generar: escribeVocal, conTema: true, instrucciones: 'Mira el dibujo y escribe la vocal con que empieza.' },
-      { titulo: 'Escribe la sílaba con que empieza', generar: escribeSilaba, conTema: true, instrucciones: 'Mira el dibujo y escribe la sílaba con que empieza.' },
-      { titulo: 'Escribe la palabra', generar: () => escribePalabra(), instrucciones: 'Mira el dibujo y escribe la palabra completa, letra por letra.' },
+      { titulo: 'Escribe la vocal con que empieza', corto: 'La vocal', generar: escribeVocal, conTema: true, instrucciones: 'Mira el dibujo y escribe la vocal con que empieza.' },
+      { titulo: 'Escribe la sílaba con que empieza', corto: 'La sílaba', generar: escribeSilaba, conTema: true, instrucciones: 'Mira el dibujo y escribe la sílaba con que empieza.' },
+      { titulo: 'Escribe la palabra', corto: 'La palabra', generar: () => escribePalabra(), instrucciones: 'Mira el dibujo y escribe la palabra completa, letra por letra.' },
     ],
   },
 
@@ -774,6 +781,9 @@ export const CONTENIDOS: Contenido[] = [
 export function contenido(id: string) {
   return CONTENIDOS.find((c) => c.id === id)
 }
+
+// Nombre corto de una actividad (número `n` del contenido), para la docente.
+export const etiquetaPaso = (c: Contenido, n: number) => c.pasos[n - 1]?.corto ?? c.pasos[n - 1]?.titulo ?? `Actividad ${n}`
 
 // Si alguna de esas actividades del contenido se puede filtrar por tema (las
 // que arman palabras con la lista fija de «Formo palabras», no).
