@@ -943,6 +943,7 @@ function CaminoSala({ sala, dentro, pasoDe, alEditar }: { sala: Sala; dentro: Es
           resumen || `${actividades} ${actividades === 1 ? 'actividad' : 'actividades'}`,
           exigencia && EXIGENCIAS[exigencia].nombre,
           'contenido' in b && b.tema && TEMAS[b.tema].nombre,
+          sinPalabraDe(b) && 'Sin palabra',
         ].filter(Boolean)
         return (
           <Estacion key={i} icono={icono} color={color} titulo={titulo} detalle={detalle.join(' · ')} ninos={dentro.filter((e) => pasoDe(e.id) >= desde && pasoDe(e.id) < hasta)} />
@@ -1229,7 +1230,8 @@ function EditorPlan({ sala, destino, conAvance, ejecutar, alCerrar }: { sala: Sa
               <ol className="grid">
                 {bloques.map((b, i) => (
                   <EstacionPlan
-                    key={'contenido' in b ? b.contenido : `paso-${i}`}
+                    // Un contenido puede quedar en dos bloques (con otra dificultad o sin palabra): la posición desempata.
+                    key={`${'contenido' in b ? b.contenido : 'paso'}-${i}`}
                     bloque={b}
                     numero={i + 1}
                     primera={i === 0}
@@ -1395,7 +1397,14 @@ function EstacionPlan({
   const { titulo, icono, color, resumen } = datosBloque(bloque)
   const exigencia = exigenciaDe(bloque)
   const conTema = 'contenido' in bloque && admiteTema(bloque)
-  const ajustes = [EXIGENCIAS[exigencia ?? 'intermedio'].nombre, conTema && ('contenido' in bloque && bloque.tema ? TEMAS[bloque.tema].nombre : 'Todas las palabras')].filter(Boolean).join(' · ')
+  const conDibujos = usaDibujos(bloque)
+  const ajustes = [
+    EXIGENCIAS[exigencia ?? 'intermedio'].nombre,
+    conTema && ('contenido' in bloque && bloque.tema ? TEMAS[bloque.tema].nombre : 'Todos los temas'),
+    conDibujos && (sinPalabraDe(bloque) ? 'Sin palabra' : 'Con palabra'),
+  ]
+    .filter(Boolean)
+    .join(' · ')
   const claseMini = 'grid size-9 shrink-0 place-items-center rounded-lg text-tinta-suave hover:bg-white hover:text-tinta disabled:opacity-30 disabled:hover:bg-transparent'
 
   return (
@@ -1443,6 +1452,7 @@ function EstacionPlan({
             <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1.5 rounded-xl bg-white p-2">
               <ElegirDificultad valor={exigencia} alCambiar={(e) => alCambiar(conExigencia(bloque, e))} />
               {'contenido' in bloque && conTema && <ElegirTema valor={bloque.tema} alCambiar={(t) => alCambiar({ ...bloque, tema: t })} />}
+              {conDibujos && <ElegirPalabra sinPalabra={sinPalabraDe(bloque)} alCambiar={(sin) => alCambiar(conSinPalabra(bloque, sin))} />}
             </div>
           )}
         </div>
@@ -1497,6 +1507,39 @@ const admiteTema = (b: { contenido: string; pasos: number[] }) => {
   return Boolean(c && usaTema(c, b.pasos))
 }
 const conExigencia = (b: BloquePlan, exigencia?: Exigencia): BloquePlan => ('paso' in b ? { paso: { ...b.paso, exigencia } } : { ...b, exigencia })
+
+// Palabra bajo el dibujo de las tarjetas de pictograma. No aplica donde no hay
+// dibujos para elegir: escribir (la palabra es la respuesta) y las letras.
+const sinPalabraDe = (b: BloquePlan) => Boolean('paso' in b ? b.paso.sinPalabra : b.sinPalabra)
+const usaDibujos = (b: BloquePlan) => ('paso' in b ? b.paso.juego !== 'escucha-letra' : contenido(b.contenido)?.area !== 'escritura')
+const conSinPalabra = (b: BloquePlan, sin: boolean): BloquePlan => {
+  const valor = sin ? { sinPalabra: true as const } : {}
+  if ('paso' in b) {
+    const { sinPalabra: _, ...paso } = b.paso
+    return { paso: { ...paso, ...valor } }
+  }
+  const { sinPalabra: _, ...resto } = b
+  return { ...resto, ...valor }
+}
+
+function ElegirPalabra({ sinPalabra, alCambiar }: { sinPalabra: boolean; alCambiar: (sin: boolean) => void }) {
+  return (
+    <label
+      className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-tinta-suave"
+      title="Las tarjetas de pictograma muestran la palabra bajo el dibujo. Sin ella es más difícil: la palabra sale solo como ayuda después de un error."
+    >
+      Palabra bajo el dibujo
+      <select
+        value={sinPalabra ? 'sin' : ''}
+        onChange={(e) => alCambiar(e.target.value === 'sin')}
+        className="min-h-9 rounded-lg border border-borde bg-white px-2 text-xs font-semibold text-tinta"
+      >
+        <option value="">Con palabra</option>
+        <option value="sin">Sin palabra (más difícil)</option>
+      </select>
+    </label>
+  )
+}
 
 function ElegirDificultad({ valor, alCambiar }: { valor?: Exigencia; alCambiar: (e?: Exigencia) => void }) {
   return (

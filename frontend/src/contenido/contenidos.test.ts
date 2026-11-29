@@ -111,6 +111,8 @@ describe('una sola respuesta correcta', () => {
     }
   })
 
+  const finEscrito = (id: string) => quitarTildes(palabraDe(id).silabas.at(-1)!)
+
   it('rimas: la que termina sonando igual es la correcta (cereza rima con mesa); en «¿Cuál no termina igual?», la única distinta', () => {
     const rimas = contenido('rimas')!
     for (const e of NIVELES) {
@@ -120,6 +122,8 @@ describe('una sola respuesta correcta', () => {
           const fin = sonido(r.item.slice(1))
           expect(r.opciones.filter((o) => finDe(o.id) === fin).map((o) => o.id)).toEqual([r.correctaId])
           expect(r.estimulo.imagen?.alt).not.toBe(palabraDe(r.correctaId).texto)
+          // Y se escribe igual: ERIZO no es la rima de PAYASO.
+          expect(finEscrito(r.correctaId)).toBe(finEscrito(PALABRAS.find((w) => w.texto === r.estimulo.imagen?.alt)!.id))
         }
         for (const r of rimas.pasos[1].generar({ nivel }).map(elegir)) {
           const fin = sonido(r.item.slice(1))
@@ -129,6 +133,7 @@ describe('una sola respuesta correcta', () => {
         for (const r of rimas.pasos[2].generar({ nivel }).map(elegir)) {
           const [a, b] = r.estimulo.audio!.split('… ').map((t) => PALABRAS.find((w) => w.texto === t)!.id)
           expect(r.correctaId).toBe(finDe(a) === finDe(b) ? 'si' : 'no')
+          if (r.correctaId === 'si') expect(finEscrito(a)).toBe(finEscrito(b))
         }
       }
     }

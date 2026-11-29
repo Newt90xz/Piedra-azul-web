@@ -45,6 +45,15 @@ describe('dificultad por sala', () => {
     expect(bloquesDePlan(plan)).toEqual(bloques)
     expect(planDeSala(plan).map((p) => p.exigencia)).toEqual(['avanzado', 'avanzado', undefined])
   })
+
+  it('«sin palabra» se guarda en el plan, separa los bloques y llega a la partida', () => {
+    const bloques = [{ contenido: 'rimas', pasos: [1, 2], sinPalabra: true as const }, { contenido: 'rimas', pasos: [3] }]
+    const plan = planDeBloques(bloques)
+    expect(plan).toEqual([{ juego: 'rimas-1', sinPalabra: true }, { juego: 'rimas-2', sinPalabra: true }, { juego: 'rimas-3' }])
+    expect(bloquesDePlan(plan)).toEqual(bloques)
+    expect(planDeSala(plan).map((p) => p.sinPalabra)).toEqual([true, true, undefined])
+    expect(planDeSala([{ juego: 'cual-es', sinPalabra: true }])[0].sinPalabra).toBe(true)
+  })
 })
 
 describe('para pasar de actividad', () => {

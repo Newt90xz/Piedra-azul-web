@@ -81,6 +81,7 @@ export default function Secuencia({ sala }: { sala: SalaTrabajo }) {
         icono={actual.contenido.icono}
         contexto={contextoDePaso(actual, sala)}
         desafio={desafio}
+        palabra={!actual.sinPalabra}
       />
     )
   }

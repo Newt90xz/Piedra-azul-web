@@ -177,6 +177,9 @@ export interface PasoSala {
   // Solo actividades de contenido: tema de las palabras que eligió la docente
   // (se prefieren las de ese tema y se completa con otras si no alcanzan).
   tema?: Tema
+  // Sin la palabra bajo el dibujo (más difícil): sale solo como ayuda tras un
+  // error. Sin esto, las tarjetas de pictograma muestran su palabra.
+  sinPalabra?: true
 }
 
 // Una configuración guardada para reutilizarla (RF-15). Al agregarla a un plan se

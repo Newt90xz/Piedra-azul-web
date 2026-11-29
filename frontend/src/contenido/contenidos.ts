@@ -374,7 +374,10 @@ function laMasLarga(c: Contexto = {}): Ronda[] {
 // ---------- Rimas: sonido final (OA 3) ----------
 
 // Otra palabra que termina igual y no se confunde con ella (flor / flores).
-const rimaCon = (w: Palabra) => (x: Palabra) => !parecidos(x.id, w.id) && finalSuena(x) === finalSuena(w)
+// Riman si su última sílaba suena igual y además se escribe igual: ERIZO no rima
+// con PAYASO (ZO / SO) para un niño que está aprendiendo las letras. Como suenan
+// igual, tampoco salen de distractor (solo se usan las que suenan distinto).
+const rimaCon = (w: Palabra) => (x: Palabra) => !parecidos(x.id, w.id) && finalSuena(x) === finalSuena(w) && silabaFinal(x) === silabaFinal(w)
 // Con cuántas palabras rima cada una (se cuenta una vez: se consulta mucho).
 const RIMAS = new Map(BANCO.map((w) => [w.id, BANCO.filter(rimaCon(w)).length]))
 // Con al menos `n` palabras que riman con ella.
@@ -806,6 +809,8 @@ export interface PasoPlan {
   exigencia?: Exigencia
   // Tema de las palabras que eligió la docente (solo actividades de contenido).
   tema?: Tema
+  // Tarjetas de pictograma sin su palabra (más difícil).
+  sinPalabra?: true
 }
 
 // Los contenidos, desplegados en los pasos que se guardan en la sala.
@@ -836,6 +841,7 @@ export function planDeSala(plan: PasoSala[]): PasoPlan[] {
           instrucciones: paso.instrucciones,
           exigencia: p.exigencia,
           ...(p.tema && paso.conTema && { tema: p.tema }),
+          ...(p.sinPalabra && { sinPalabra: true }),
         },
       ]
     }
@@ -864,6 +870,7 @@ export function planDeSala(plan: PasoSala[]): PasoPlan[] {
         instrucciones: j.instrucciones,
         parametros,
         exigencia: p.exigencia,
+        ...(p.sinPalabra && { sinPalabra: true }),
       },
     ]
   })
@@ -875,7 +882,7 @@ export const planDe = (contenidos: string[]) => planDeSala(pasosDeContenidos(con
 // orden: así puede no empezar por «Escucha» o saltarla) o una actividad configurada.
 // `exigencia`: la dificultad fijada para todo el contenido (las configurables la llevan en su paso).
 // `tema`: el tema de las palabras del contenido (contenido/temas.ts).
-export type BloquePlan = { contenido: string; pasos: number[]; exigencia?: Exigencia; tema?: Tema } | { paso: PasoSala }
+export type BloquePlan = { contenido: string; pasos: number[]; exigencia?: Exigencia; tema?: Tema; sinPalabra?: true } | { paso: PasoSala }
 
 export function bloqueContenido(id: string): BloquePlan {
   const c = contenido(id)
@@ -925,16 +932,39 @@ export function bloquesDePlan(plan: PasoSala[]): BloquePlan[] {
     }
     const n = Number(c.numero)
     const ultimo = bloques.at(-1)
-    const sigue = ultimo && 'contenido' in ultimo && ultimo.contenido === c.contenido.id && !ultimo.pasos.includes(n) && ultimo.exigencia === p.exigencia && ultimo.tema === p.tema
+    const sigue =
+      ultimo &&
+      'contenido' in ultimo &&
+      ultimo.contenido === c.contenido.id &&
+      !ultimo.pasos.includes(n) &&
+      ultimo.exigencia === p.exigencia &&
+      ultimo.tema === p.tema &&
+      ultimo.sinPalabra === p.sinPalabra
     if (sigue) ultimo.pasos.push(n)
-    else bloques.push({ contenido: c.contenido.id, pasos: [n], ...(p.exigencia && { exigencia: p.exigencia }), ...(p.tema && { tema: p.tema }) })
+    else
+      bloques.push({
+        contenido: c.contenido.id,
+        pasos: [n],
+        ...(p.exigencia && { exigencia: p.exigencia }),
+        ...(p.tema && { tema: p.tema }),
+        ...(p.sinPalabra && { sinPalabra: true }),
+      })
   }
   return bloques
 }
 
 export const planDeBloques = (bloques: BloquePlan[]): PasoSala[] =>
   bloques.flatMap((b) =>
-    'paso' in b ? [b.paso] : b.pasos.map((n): PasoSala => ({ juego: `${b.contenido}-${n}`, ...(b.exigencia && { exigencia: b.exigencia }), ...(b.tema && { tema: b.tema }) })),
+    'paso' in b
+      ? [b.paso]
+      : b.pasos.map(
+          (n): PasoSala => ({
+            juego: `${b.contenido}-${n}`,
+            ...(b.exigencia && { exigencia: b.exigencia }),
+            ...(b.tema && { tema: b.tema }),
+            ...(b.sinPalabra && { sinPalabra: true }),
+          }),
+        ),
   )
 
 // Pasos seguidos de un mismo contenido: lo que el niño ve como una caja en su camino.
