@@ -293,15 +293,15 @@ export default function Salas() {
           <SinSala ninos={sinSala} datos={datos} />
           <div className="grid gap-6">
             {rutas.map((r) => (
-              <section key={r.salas[0].id} aria-label={`Ruta de ${r.salas[0].nombre}`} className="flex flex-wrap items-stretch gap-x-2 gap-y-4">
+              <section key={r.salas[0].id} aria-label={`Ruta de ${r.salas[0].nombre}`} className="flex flex-wrap items-start gap-x-2 gap-y-4">
                 {r.salas.map((s, i) => (
-                  <div key={s.id} className="flex items-stretch gap-2">
+                  <div key={s.id} className="flex items-start gap-2">
                     {i > 0 && <Flecha />}
                     {tarjeta(s)}
                   </div>
                 ))}
                 {creandoRecreo === r.salas.at(-1)?.id && (
-                  <div className="flex items-stretch gap-2">
+                  <div className="flex items-start gap-2">
                     <Flecha />
                     <EsqueletoRecreo />
                   </div>
@@ -320,7 +320,7 @@ export default function Salas() {
             {sueltas.length > 0 && (
               <section aria-labelledby="titulo-sueltas" className="grid gap-3">
                 <h2 id="titulo-sueltas" className="text-sm font-bold text-tinta-suave">Recreos sin conectar</h2>
-                <div className="flex flex-wrap items-stretch gap-4">{sueltas.map(tarjeta)}</div>
+                <div className="flex flex-wrap items-start gap-4">{sueltas.map(tarjeta)}</div>
               </section>
             )}
             <CrearSala cursoId={cursoId} alCrear={(nombre, tipo) => ejecutar(() => repo.crearSala(cursoId, nombre, tipo))} />
@@ -362,7 +362,7 @@ function cambiosEntre(antes: Datos, datos: Datos) {
 // La tarjeta del recreo mientras se crea: mismo tamaño, para que nada salte al llegar.
 function EsqueletoRecreo() {
   return (
-    <div role="status" aria-label="Creando el recreo" className={`${claseTarjeta} grid w-80 animate-pulse content-start gap-4 p-4`}>
+    <div role="status" aria-label="Creando el recreo" className={`${claseTarjeta} grid w-[22rem] animate-pulse content-start gap-3 p-4`}>
       <div className="grid gap-2">
         <span className="h-5 w-32 rounded-lg bg-borde" />
         <span className="h-3 w-24 rounded-lg bg-borde/70" />
@@ -382,7 +382,7 @@ function EsqueletoRecreo() {
 
 function Flecha() {
   return (
-    <span aria-hidden="true" className="grid w-7 shrink-0 place-items-center text-2xl font-bold text-menta-oscuro">
+    <span aria-hidden="true" className="grid w-7 shrink-0 place-items-center self-center text-2xl font-bold text-menta-oscuro">
       →
     </span>
   )
@@ -747,7 +747,7 @@ function TarjetaSala({
   const conAvance = dentro.filter((e) => pasoDe(e.id) > 0).length
 
   return (
-    <ZonaSoltar destino={sala.id} nombre={sala.nombre} className="grid w-80 content-start gap-4 p-4">
+    <ZonaSoltar destino={sala.id} nombre={sala.nombre} className="grid w-[22rem] content-start gap-3 p-4">
       <EncabezadoSala sala={sala} n={dentro.length} ejecutar={ejecutar} />
       <TiempoSala sala={sala} ejecutar={ejecutar} />
       <div className="grid gap-2">
@@ -781,6 +781,10 @@ function TarjetaSala({
 
 const MINUTOS_SALA = [5, 10, 15, 20, 30, 45, 60]
 
+// Selector chico para las filas de ajustes de la tarjeta (etiqueta a la izquierda).
+const claseSelectChico =
+  'min-h-9 min-w-0 flex-1 rounded-lg border border-borde bg-white px-2 py-1 text-sm font-semibold text-tinta focus:border-menta focus:outline-none focus:ring-2 focus:ring-menta/30'
+
 // Cuánto dura abierta la sala. Al vencer, el servidor saca a todos a la espera
 // (ver migración 20261124120000) y la sala queda otra vez sin límite.
 function TiempoSala({ sala, ejecutar }: { sala: Sala; ejecutar: Ejecutar }) {
@@ -797,11 +801,11 @@ function TiempoSala({ sala, ejecutar }: { sala: Sala; ejecutar: Ejecutar }) {
 
   if (cierra === null)
     return (
-      <label className="grid gap-1 text-xs font-bold text-tinta-suave">
-        <span>
-          <span aria-hidden="true">⏱</span> Tiempo de la sala
+      <label className="flex items-center gap-2 text-xs font-bold text-tinta-suave">
+        <span className="shrink-0">
+          <span aria-hidden="true">⏱</span> Tiempo
         </span>
-        <select value="" onChange={(e) => e.target.value && programar(Number(e.target.value))} className={claseEntrada}>
+        <select value="" onChange={(e) => e.target.value && programar(Number(e.target.value))} className={claseSelectChico}>
           <option value="">Sin límite</option>
           {MINUTOS_SALA.map((m) => (
             <option key={m} value={m}>
@@ -843,14 +847,14 @@ function TiempoSala({ sala, ejecutar }: { sala: Sala; ejecutar: Ejecutar }) {
 function AlTerminar({ sala, datos, ejecutar, creandoRecreo, alCrearRecreo }: { sala: Sala; datos: Datos; ejecutar: Ejecutar; creandoRecreo: boolean; alCrearRecreo: () => void }) {
   const opciones = datos.salas.filter((s) => !hariaCirculo(datos.salas, sala.id, s.id))
   return (
-    <div className="mt-auto grid gap-1.5 border-t border-borde pt-3">
-      <label className="grid gap-1 text-xs font-bold text-tinta-suave">
-        Al terminar pasan a
+    <div className="grid gap-1.5 border-t border-borde pt-3">
+      <label className="flex items-center gap-2 text-xs font-bold text-tinta-suave">
+        <span className="shrink-0">Al terminar →</span>
         <select
           value={sala.siguienteSala ?? ''}
           disabled={creandoRecreo}
           onChange={(e) => void ejecutar(() => repo.conectarSalas(sala.id, e.target.value || null))}
-          className={claseEntrada}
+          className={claseSelectChico}
         >
           <option value="">Nadie: esperan a la docente</option>
           {opciones.map((s) => (
@@ -1051,13 +1055,10 @@ function EstadoAvance({ sala, p }: { sala: Sala; p: ProgresoSala | undefined }) 
   if (plan.length === 0) return <span className="text-xs text-tinta-suave">Sin contenidos</span>
   if (paso >= plan.length) return <span className="text-xs font-semibold text-menta-oscuro">✓ Terminó{sala.siguienteSala ? ' · pasando' : ' · esperando'}</span>
   const actual = plan[paso]
-  const actividad = etiquetaPaso(actual.contenido, actual.numero)
+  const actividad = `${actual.contenido.titulo} · ${etiquetaPaso(actual.contenido, actual.numero)}`
+  // La actividad va en el título: en la tarjeta ya se ve su carita sobre el camino.
   return (
-    <span className="grid gap-0.5 text-xs text-tinta-suave">
-      <span className="flex items-center gap-1.5 truncate text-tinta">
-        <span aria-hidden="true">{actual.contenido.icono}</span>
-        <span className="truncate">{actividad}</span>
-      </span>
+    <span className="grid gap-0.5 text-xs text-tinta-suave" title={actividad}>
       <span className="flex flex-wrap items-center gap-1.5">
         <span className="inline-block h-1.5 w-12 overflow-hidden rounded-full bg-white" aria-hidden="true">
           <span className="block h-full rounded-full bg-menta" style={{ width: `${(paso / plan.length) * 100}%` }} />
@@ -1588,7 +1589,7 @@ function TarjetaRecreo({ sala, dentro, datos, ejecutar }: { sala: Sala; dentro: 
   const actividad = ACTIVIDADES_RECREO[sala.actividad]
   const origenes = datos.salas.filter((s) => s.siguienteSala === sala.id).length
   return (
-    <ZonaSoltar destino={sala.id} nombre={sala.nombre} className="grid w-80 content-start gap-4 p-4">
+    <ZonaSoltar destino={sala.id} nombre={sala.nombre} className="grid w-[22rem] content-start gap-3 p-4">
       <EncabezadoSala sala={sala} n={dentro.length} ejecutar={ejecutar} />
       <TiempoSala sala={sala} ejecutar={ejecutar} />
       <fieldset>
