@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type { BancoRemoto } from '../contenido/banco.ts'
+import { nuevoId } from '../lib/id.ts'
 import { contenidosDePlan, pasosDeContenidos } from '../contenido/contenidos.ts'
 import type {
   ActividadRecreo,
@@ -429,7 +430,7 @@ export const repositorioSupabase: Repositorio = {
     sinError(await supabase.from('salas').update({ nombre: capitalizar(nombre.trim()) }).eq('id', id))
   },
   async asignarPlan(salaId, plan) {
-    const datos = { contenidos: contenidosDePlan(plan), asignacion: crypto.randomUUID() }
+    const datos = { contenidos: contenidosDePlan(plan), asignacion: nuevoId() }
     const { error } = await supabase.from('salas').update({ ...datos, plan: plan as unknown as Json }).eq('id', salaId)
     if (!error) return
     if (error.code !== 'PGRST204') throw new Error(error.message)

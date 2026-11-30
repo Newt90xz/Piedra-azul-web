@@ -1,0 +1,75 @@
+# Leer para Todos en un solo equipo del colegio. Los demás dispositivos (tabletas,
+# PCs de los niños, PC de la docente) solo abren la dirección en el navegador.
+#
+#   Copiar .env.example a .env, completarlo y ejecutar:  docker compose up -d --build
+#   (o usar iniciar.bat / iniciar.sh, que hacen lo mismo)
+#
+# Los resultados de las actividades se guardan en Supabase (en internet): cada
+# navegador los envía directamente. Este equipo sirve la app y genera la voz.
+
+name: leer-para-todos
+
+services:
+  web:
+    build:
+      context: .
+      target: web
+      args:
+        VITE_SUPABASE_URL: ${SUPABASE_URL:-}
+        VITE_SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+        VITE_DEMO: ${MODO_DEMO:-no}
+    image: leer-para-todos/web
+    restart: unless-stopped
+    environment:
+      SITIO: ${SITIO:-:80}
+    ports:
+      - "${PUERTO_HTTP:-80}:80"
+      - "${PUERTO_HTTPS:-443}:443"
+    volumes:
+      - caddy-datos:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: .
+      target: api
+    image: leer-para-todos/api
+    restart: unless-stopped
+    environment:
+      FRONTEND_ORIGIN: ${ORIGEN_PUBLICO:-*}
+    volumes:
+      - cache-voz:/datos/cache-voz
+    depends_on:
+      - voz
+
+  voz:
+    build: despliegue/voz
+    image: leer-para-todos/voz
+    restart: unless-stopped
+    environment:
+      VOZ_ARCHIVO: ${VOZ_ARCHIVO:-}
+      # Solo hace falta para usar una voz clonada (ver frontend/scripts/voz/README.md).
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - modelos-voz:/modelos
+      - ./despliegue/voz:/voces:ro
+
+  # Opcional: publica la app en internet sin abrir puertos del router.
+  # Se activa con:  docker compose --profile tunel up -d
+  tunel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - web
+
+volumes:
+  caddy-datos:
+  caddy-config:
+  cache-voz:
+  modelos-voz:

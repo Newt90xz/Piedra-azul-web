@@ -16,6 +16,12 @@ pnpm dev:frontend   # solo frontend, http://localhost:5173
 pnpm test           # pruebas (Vitest)
 ```
 
+## Instalar en un colegio (Docker)
+
+Para dejar la app funcionando en un equipo del colegio (proxy inverso, HTTPS y voz incluidos):
+copiar `.env.example` a `.env`, completarlo y ejecutar `iniciar.bat` (o `docker compose up -d --build`).
+Guia completa en [despliegue/README.md](despliegue/README.md).
+
 ## Estructura
 
 Monorepo con workspaces de pnpm:

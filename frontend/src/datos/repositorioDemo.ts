@@ -1,4 +1,5 @@
 import { contenidosDePlan, pasosDeContenidos } from '../contenido/contenidos.ts'
+import { nuevoId } from '../lib/id.ts'
 import { PERSONAJES_BASE, personajeDesdeBase } from '../contenido/personaje.ts'
 import { articulo } from '../contenido/tienda.ts'
 import type {
@@ -46,7 +47,7 @@ interface Estado {
 const SESION_VIGENTE_MS = 10 * 60_000
 const vigente = (c: Conectado) => Date.now() - new Date(c.vistoEn).getTime() < SESION_VIGENTE_MS
 
-const id = () => crypto.randomUUID()
+const id = () => nuevoId()
 const haceDias = (d: number, h = 10) => {
   const f = new Date()
   f.setDate(f.getDate() - d)
