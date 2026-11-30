@@ -72,6 +72,13 @@ describe('actividades de vocabulario', () => {
     for (const r of rondas) expect(temaDe(r.correctaId)).toBe(temaPreguntado(r))
   })
 
+  it('el título de cada ronda dice qué hay que buscar (cambia con el tema) y no delata la respuesta', () => {
+    for (const r of [...cualEs(['frutas', 'transporte']), ...cualNoVa(['frutas', 'transporte'])].map(elegir)) {
+      expect(r.titulo).toBe(r.instruccion)
+      for (const o of r.opciones) expect(r.titulo).not.toContain(o.imagen!.emoji)
+    }
+  })
+
   it('en la dificultad más baja «¿Cuál no va?» deja al menos dos del tema y la que no va', () => {
     for (let n = 0; n < VECES; n++) {
       const rondas = partidaConExigencia((nivel) => cualNoVa(['frutas'], nivel), 'inicial').map(elegir)

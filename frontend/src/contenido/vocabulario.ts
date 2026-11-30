@@ -81,6 +81,7 @@ export function cualEs(temas: readonly string[], nivel?: NivelExigencia): Ronda[
       opciones: mezclar([correcta, ...otras]).map(opcion),
       correctaId: correcta.id,
       instruccion: `¿Cuál es ${uno}?`,
+      titulo: `¿Cuál es ${uno}?`,
       pista: `¡Casi! Busca ${uno}. ¡Otra vez!`,
       refuerzo: `¡Sí! ${correcta.texto} es ${uno}.`,
     }
@@ -104,6 +105,7 @@ export function cualNoVa(temas: readonly string[], nivel?: NivelExigencia): Rond
       // En la dificultad más baja quedan dos del tema y la que no va.
       minOpciones: 3,
       instruccion: `¿Cuál no es ${uno}?`,
+      titulo: `¿Cuál no es ${uno}?`,
       pista: `¡Casi! Busca el dibujo que no es ${uno}. ¡Otra vez!`,
       refuerzo: `¡Sí! ${intrusa.texto} no es ${uno}.`,
     }

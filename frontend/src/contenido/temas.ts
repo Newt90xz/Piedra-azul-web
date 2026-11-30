@@ -96,7 +96,7 @@ export const PARECIDOS = [
   ['nino', 'nina', 'guagua'],
   ['mama', 'abuela'],
   ['flor', 'flores'],
-  ['coneja', 'raton'],
+  ['conejo', 'raton'],
   ['perro', 'lobo'],
   ['puma', 'leon'],
   ['arbol', 'pino'],

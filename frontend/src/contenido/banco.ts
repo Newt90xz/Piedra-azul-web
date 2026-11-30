@@ -31,7 +31,7 @@ export const PALABRAS: Palabra[] = [
     p('sapo', ['sa', 'po'], '🐸'),
     p('tortuga', ['tor', 'tu', 'ga'], '🐢'),
     p('gato', ['ga', 'to'], '🐱'),
-    p('coneja', ['co', 'ne', 'ja'], '🐰'),
+    p('conejo', ['co', 'ne', 'jo'], '🐰'),
     p('pollito', ['po', 'lli', 'to'], '🐥'),
     p('ratón', ['ra', 'tón'], '🐭'),
     p('lobo', ['lo', 'bo'], '🐺'),
