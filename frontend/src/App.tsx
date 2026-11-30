@@ -5,6 +5,7 @@ import Entrada from './paginas/alumno/Entrada.tsx'
 import Emocion from './paginas/aula/Emocion.tsx'
 import MiInicio from './paginas/aula/MiInicio.tsx'
 import AvanceCurso from './paginas/docente/AvanceCurso.tsx'
+import TarjetasClaves from './paginas/docente/Claves.tsx'
 import Entrar from './paginas/docente/Entrar.tsx'
 import Estudiantes from './paginas/docente/Estudiantes.tsx'
 import FichaEstudiante, { NuevoEstudiante } from './paginas/docente/FichaEstudiante.tsx'
@@ -26,6 +27,7 @@ export default function App() {
             <Route path="estudiantes" element={<Estudiantes />} />
             <Route path="estudiantes/nuevo" element={<NuevoEstudiante />} />
             <Route path="estudiantes/:id" element={<FichaEstudiante />} />
+            <Route path="claves" element={<TarjetasClaves />} />
             <Route path="avance" element={<AvanceCurso />} />
             <Route path="salas" element={<Salas />} />
           </Route>

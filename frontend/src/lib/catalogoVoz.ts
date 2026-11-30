@@ -1,5 +1,6 @@
 import { COMO_SE_JUEGA, JUEGOS, type Ronda } from '../contenido/actividades.ts'
 import { PALABRAS } from '../contenido/banco.ts'
+import { EMOJIS_CLAVE } from '../contenido/claves.ts'
 import { CONTENIDOS } from '../contenido/contenidos.ts'
 import { COLORES, GROSORES, LETRAS as LETRAS_DIBUJO } from '../contenido/dibujo.ts'
 import { MONEDAS_PARTIDA } from '../contenido/exigencia.ts'
@@ -241,7 +242,7 @@ export function frasesDeLaApp(fuentes: Fuente[], opciones: OpcionesCatalogo = {}
   agregar('datos', ...Array.from({ length: MAX_FALTAN_CON_NUMERO + 1 }, (_, i) => faltanMonedas(i + 1)))
   agregar('datos', ...PIELES.map((_, i) => FRASES.colorDePiel(i)), ...COLORES_PELO.map((c) => c.nombre), ...EXPRESIONES.map((e) => e.nombre))
   agregar('datos', ...COLORES.map((c) => c.nombre), ...GROSORES.map((g) => g.nombre), ...LETRAS_DIBUJO.map(FRASES.letraParaRepasar))
-  agregar('datos', ...JUEGOS_PARQUE.map((j) => j.voz), ...PICTOS_MENSAJE.map((p) => p.voz))
+  agregar('datos', ...JUEGOS_PARQUE.map((j) => j.voz), ...PICTOS_MENSAJE.map((p) => p.voz), ...EMOJIS_CLAVE.map((e) => e.nombre))
 
   // Premios: todas las monedas que se pueden ganar en una partida.
   for (let n = MONEDAS_PARTIDA.min; n <= MONEDAS_PARTIDA.max; n++) {

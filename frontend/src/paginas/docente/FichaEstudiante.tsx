@@ -9,6 +9,7 @@ import { useConsulta } from '../../lib/useConsulta.ts'
 import { Avatar } from '../../ui/Avatar.tsx'
 import { Antetitulo, AvisoError, Boton, BotonEnlace, Encabezado, Tarjeta, claseEntrada } from '../../ui/aula.tsx'
 import { BotonInforme } from './BotonInforme.tsx'
+import { SeccionClave } from './Claves.tsx'
 import { DetalleItem } from './DetalleItem.tsx'
 import { FormEstudiante } from './FormEstudiante.tsx'
 
@@ -103,6 +104,7 @@ export default function FichaEstudiante() {
       {pestana === 'avance' && <Avance estudianteId={id} />}
       {pestana === 'perfil' && (
         <>
+          <SeccionClave estudianteId={id} nombre={estudiante.nombre} />
           <FormEstudiante
             inicial={estudiante}
             cursoId={cursoId}

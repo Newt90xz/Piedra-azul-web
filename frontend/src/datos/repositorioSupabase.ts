@@ -5,6 +5,7 @@ import { contenidosDePlan, pasosDeContenidos } from '../contenido/contenidos.ts'
 import type {
   ActividadRecreo,
   Ajustes,
+  ClaveAlumno,
   Conectado,
   Curso,
   Docente,
@@ -497,6 +498,24 @@ export const repositorioSupabase: Repositorio = {
     )
     return filas.map((f): Conectado => ({ estudianteId: f.estudiante_id, desde: f.iniciada_en, vistoEn: f.visto_en }))
   },
+  async clavesCurso(cursoId) {
+    const filas = sinError(
+      await supabase
+        .from('claves_alumno')
+        .select('estudiante_id, clave, generada_en, bloqueada_hasta, estudiantes!inner(curso_id)')
+        .eq('estudiantes.curso_id', cursoId),
+    )
+    return filas.map(
+      (f): ClaveAlumno => ({ estudianteId: f.estudiante_id, clave: f.clave, generadaEn: f.generada_en, bloqueadaHasta: f.bloqueada_hasta }),
+    )
+  },
+  async regenerarClave(estudianteId) {
+    const clave = sinError(await supabase.rpc('regenerar_clave_alumno', { p_estudiante: estudianteId }))
+    return { estudianteId, clave, generadaEn: new Date().toISOString(), bloqueadaHasta: null }
+  },
+  async desbloquearClave(estudianteId) {
+    sinError(await supabase.rpc('desbloquear_clave_alumno', { p_estudiante: estudianteId }))
+  },
   async cerrarDispositivo(estudianteId) {
     sinError(await supabase.from('sesiones_alumno').delete().eq('estudiante_id', estudianteId))
   },
@@ -564,8 +583,11 @@ export const repositorioSupabase: Repositorio = {
       }),
     )
   },
-  async entrarComoAlumno(estudianteId) {
-    const token = sinError(await supabase.rpc('entrar_alumno', { p_estudiante: estudianteId }))
+  async entrarComoAlumno(estudianteId, clave) {
+    // null: clave incorrecta (la base no lanza error para no deshacer la cuenta de fallos).
+    const { data: token, error } = await supabase.rpc('entrar_alumno', { p_estudiante: estudianteId, p_clave: clave })
+    if (error) throw Object.assign(new Error(error.message), { code: error.code })
+    if (!token) throw new Error('clave_incorrecta')
     guardarCredencial({ estudianteId, token })
   },
   alumnoDelDispositivo() {

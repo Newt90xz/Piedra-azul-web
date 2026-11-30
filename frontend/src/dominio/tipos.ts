@@ -228,6 +228,16 @@ export interface PerfilAlumno {
 }
 
 // Dispositivo de alumno con sesión abierta (en espera o en una sala).
+// Clave de emojis con que el niño entra a su perfil (contenido/claves.ts).
+export interface ClaveAlumno {
+  estudianteId: string
+  // Ids de EMOJIS_CLAVE, en orden.
+  clave: string[]
+  generadaEn: string
+  // Tras 3 errores seguidos el perfil no deja entrar hasta esta hora (o hasta que la docente lo desbloquee).
+  bloqueadaHasta: string | null
+}
+
 export interface Conectado {
   estudianteId: string
   desde: string

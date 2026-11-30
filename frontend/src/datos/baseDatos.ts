@@ -273,6 +273,20 @@ export type Database = {
           },
         ]
       }
+      claves_alumno: {
+        Row: { bloqueada_hasta: string | null; clave: string[]; estudiante_id: string; fallos: number; generada_en: string }
+        Insert: { bloqueada_hasta?: string | null; clave: string[]; estudiante_id: string; fallos?: number; generada_en?: string }
+        Update: { bloqueada_hasta?: string | null; clave?: string[]; estudiante_id?: string; fallos?: number; generada_en?: string }
+        Relationships: [
+          {
+            foreignKeyName: 'claves_alumno_estudiante_id_fkey'
+            columns: ['estudiante_id']
+            isOneToOne: true
+            referencedRelation: 'estudiantes'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       sesiones_alumno: {
         Row: { estudiante_id: string; iniciada_en: string; token_hash: string; visto_en: string }
         Insert: { estudiante_id: string; iniciada_en?: string; token_hash: string; visto_en?: string }
@@ -433,7 +447,9 @@ export type Database = {
       cerrar_salas_vencidas: { Args: Record<PropertyKey, never>; Returns: undefined }
       programar_cierre_sala: { Args: { p_sala: string; p_minutos: number | null }; Returns: undefined }
       comprar_articulo: { Args: { p_articulo: string; p_estudiante: string; p_token: string }; Returns: undefined }
-      entrar_alumno: { Args: { p_estudiante: string }; Returns: string }
+      entrar_alumno: { Args: { p_clave: string[]; p_estudiante: string }; Returns: string | null }
+      regenerar_clave_alumno: { Args: { p_estudiante: string }; Returns: string[] }
+      desbloquear_clave_alumno: { Args: { p_estudiante: string }; Returns: undefined }
       enviar_mensaje: { Args: { p_estudiante: string; p_picto: string; p_token: string }; Returns: undefined }
       guardar_resultado_sala: {
         Args: {
