@@ -212,6 +212,56 @@ export function escuchaLaLetra(ids: readonly string[] = ALFABETO.map((l) => l.id
   })
 }
 
+// Sílabas directas (consonante + vocal) de las consonantes y vocales elegidas, tal
+// como se escriben. La Q solo forma QUE y QUI. `sonido`: las que suenan igual lo
+// comparten (BA/VA, CE/SE/ZE, GE/JE, CA/KA) y nunca son opciones de una misma ronda.
+export interface Silaba {
+  id: string
+  consonante: string
+  vocal: string
+  sonido: string
+}
+
+const esVocal = (id: string) => VOCALES.some((v) => v === id)
+export const CONSONANTES_ALFABETO = ALFABETO.filter((l) => !esVocal(l.id)).map((l) => l.id)
+
+export function silabasDe(consonantes: readonly string[], vocales: readonly string[]): Silaba[] {
+  return ALFABETO.filter((c) => !esVocal(c.id) && consonantes.includes(c.id)).flatMap((c) =>
+    VOCALES.filter((v) => vocales.includes(v)).flatMap((v): Silaba[] => {
+      const suave = v === 'e' || v === 'i'
+      if (c.id === 'q') return suave ? [{ id: `qu${v}`, consonante: c.id, vocal: v, sonido: `k${v}` }] : []
+      const cambia = suave && (c.id === 'c' || c.id === 'g')
+      const sonido = c.id === 'h' ? v : cambia ? (c.id === 'c' ? 's' : 'j') + v : c.sonido + v
+      return [{ id: c.id + v, consonante: c.id, vocal: v, sonido }]
+    }),
+  )
+}
+
+// Actividad configurable: suena una sílaba y se toca cuál es, entre las que salen
+// de las consonantes y vocales que eligió la docente.
+export function escuchaLaSilaba(consonantes: readonly string[] = CONSONANTES_ALFABETO, vocales: readonly string[] = VOCALES): Ronda[] {
+  const silabas = silabasDe(consonantes, vocales)
+  if (silabas.length === 0) return []
+  const turnos = Array.from({ length: Math.ceil(RONDAS_ESCUCHA_LETRA / silabas.length) }, () => mezclar(silabas)).flat().slice(0, RONDAS_ESCUCHA_LETRA)
+  return turnos.map((s) => {
+    const otras = mezclar(silabas.filter((x) => x.sonido !== s.sonido))
+    // Primero una con la misma consonante y una con la misma vocal: así no basta
+    // con oír solo la vocal o solo la consonante.
+    const candidatas = [otras.find((x) => x.consonante === s.consonante), otras.find((x) => x.vocal === s.vocal), ...otras].filter((x) => x !== undefined)
+    const distractores = candidatas.filter((x, i) => candidatas.findIndex((y) => y.sonido === x.sonido) === i).slice(0, MAX_OPCIONES - 1)
+    return {
+      tipo: 'elegir',
+      item: MAYUS(s.id),
+      estimulo: { audio: s.id },
+      opciones: mezclar([s, ...distractores]).map((x) => ({ id: x.id, texto: MAYUS(x.id), audio: x.id })),
+      correctaId: s.id,
+      instruccion: `Toca la sílaba ${s.id}.`,
+      pista: `¡Casi! Escucha otra vez: ${s.id}.`,
+      refuerzo: `¡Muy bien! ${MAYUS(s.id)}.`,
+    }
+  })
+}
+
 // ---------- Palabras ----------
 
 const nivel3 = () => PALABRAS_NIVEL_3.map(palabra)

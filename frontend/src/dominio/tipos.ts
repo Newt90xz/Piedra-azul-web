@@ -89,8 +89,12 @@ export interface Palabra {
 export interface Letra {
   id: string
   grafema: string
-  // RF-04: lo que suena es el fonema, nunca el nombre de la letra.
+  // RF-04: lo que suena al decir la letra sola, alargado para que se oiga bien
+  // («mmmm»; las que no se pueden alargar llevan una e: «beeee»).
   fonema: string
+  // La consonante pura, para unirla con una vocal («p» + «aaaa» → «paaaa»).
+  // Sin esto se usa `fonema` (las que se alargan solas: «mmmm» + «aaaa»).
+  union?: string
   ejemplos: string[]
   apoyoArticulatorio: string
 }
@@ -158,7 +162,8 @@ export interface Observacion {
 // Salas: la docente las crea y asigna a cada niño (el niño no elige sala).
 // Una sala de trabajo tiene un plan: contenidos MINEDUC en orden (cada uno con 3
 // actividades). Al terminarlo, el niño pasa solo a la sala conectada: otra de
-// trabajo o un recreo, donde se hace la actividad que elige la docente.
+// trabajo o un recreo: el patio con zonas de juegos (contenido/parque.ts). La
+// actividad del recreo queda en la base por compatibilidad; ahora siempre es 'parque'.
 export type TipoSala = 'trabajo' | 'recreo'
 export type ActividadRecreo = 'parque' | 'dibujo' | 'globos' | 'juegos'
 
@@ -225,9 +230,21 @@ export interface PerfilAlumno {
   color: string
   // Ya entró desde otro dispositivo: no se puede tomar hasta que salga o la docente lo libere.
   ocupado: boolean
+  // Su curso pide la clave de emojis para entrar (la docente lo activa por curso).
+  pideClave: boolean
 }
 
 // Dispositivo de alumno con sesión abierta (en espera o en una sala).
+// Clave de emojis con que el niño entra a su perfil (contenido/claves.ts).
+export interface ClaveAlumno {
+  estudianteId: string
+  // Ids de EMOJIS_CLAVE, en orden.
+  clave: string[]
+  generadaEn: string
+  // Tras 3 errores seguidos el perfil no deja entrar hasta esta hora (o hasta que la docente lo desbloquee).
+  bloqueadaHasta: string | null
+}
+
 export interface Conectado {
   estudianteId: string
   desde: string
@@ -290,16 +307,24 @@ export interface PosicionParque {
   ficha: string
   x: number
   y: number
+  // El juego en que está ('dibujo', 'globos', 'tienda'): se ve parado junto a él.
+  juego?: string | null
 }
 
 export interface AvisosParque {
   // Quiénes están conectados y a dónde van.
   alMoverse: (posiciones: PosicionParque[]) => void
   alDecir: (ficha: string, picto: string) => void
+  // Su dibujo, en chico (imagen data:), para mostrarlo en un caballete; null si lo borró.
+  alPintar?: (ficha: string, imagen: string | null) => void
 }
 
 export interface ConexionParque {
   mover: (x: number, y: number) => void
   decir: (picto: string) => void
+  // En qué juego está ahora (null: caminando por el patio).
+  jugar: (juego: string | null) => void
+  // Comparte su dibujo con la zona. Quien llega después lo recibe igual.
+  pintar: (imagen: string | null) => void
   cerrar: () => void
 }

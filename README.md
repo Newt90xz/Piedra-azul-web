@@ -16,6 +16,20 @@ pnpm dev:frontend   # solo frontend, http://localhost:5173
 pnpm test           # pruebas (Vitest)
 ```
 
+## Instalar en un colegio (Docker)
+
+Para dejar la app funcionando en un equipo del colegio (proxy inverso, HTTPS y voz incluidos):
+copiar `.env.example` a `.env`, completarlo y ejecutar `iniciar.bat` (o `docker compose up -d --build`).
+Guia completa en [despliegue/README.md](despliegue/README.md).
+
+## Clave de entrada de los niños
+
+Cada curso decide si sus niños deben tocar una clave de 3 emojis al entrar (además de su foto),
+para que nadie entre al perfil de un compañero. Viene **apagada**: la docente la activa en
+*Estudiantes → Claves de entrada*, donde también imprime las tarjetas. Mientras ningún curso la
+active, todo funciona como antes, también en ramas sin este cambio. La migración que la agrega es
+`supabase/migrations/20261130120000_claves_emoji.sql`.
+
 ## Estructura
 
 Monorepo con workspaces de pnpm:

@@ -4,7 +4,7 @@ import { useSesion } from '../../app/Sesion.tsx'
 import { repo } from '../../datos/index.ts'
 import type { Curso } from '../../dominio/tipos.ts'
 import { useConsulta } from '../../lib/useConsulta.ts'
-import { AvisoError, Boton, claseEntrada, useDialogo } from '../../ui/aula.tsx'
+import { AvisoError, Boton, Desplegable, claseEntrada, claseItemMenu, useDialogo } from '../../ui/aula.tsx'
 import { Icono, type NombreIcono } from '../../ui/Icono.tsx'
 import PrimerCurso from './PrimerCurso.tsx'
 
@@ -30,8 +30,8 @@ export default function LayoutDocente() {
   }
 
   return (
-    <div className="flex min-h-dvh bg-fondo">
-      <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col bg-marino px-4 py-7 text-white max-md:w-20 max-md:px-2">
+    <div className="flex min-h-dvh bg-fondo print:bg-white">
+      <aside className="print:hidden sticky top-0 flex h-dvh w-60 shrink-0 flex-col bg-marino px-4 py-7 text-white max-md:w-20 max-md:px-2">
         <p className="mb-10 flex items-center gap-3 px-2 text-xl leading-tight font-bold">
           <span className="grid size-9 place-items-center rounded-xl bg-menta">
             <Icono nombre="asterisco" className="size-5" />
@@ -54,15 +54,18 @@ export default function LayoutDocente() {
               <span className="max-md:sr-only">{m.texto}</span>
             </NavLink>
           ))}
-          <button onClick={cerrar} className="flex items-center gap-3 rounded-xl px-3 py-3 text-left text-[15px] font-semibold text-white/85 hover:bg-white/10">
+        </nav>
+        {/* Al pie y separado de la navegación: así no se toca sin querer. */}
+        <div className="mt-auto border-t border-white/15 pt-4">
+          <button onClick={cerrar} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[15px] font-semibold text-white/85 hover:bg-white/10">
             <Icono nombre="salir" />
             <span className="max-md:sr-only">Cerrar sesión</span>
           </button>
-        </nav>
+        </div>
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="flex flex-wrap items-center gap-4 border-b border-borde bg-white px-8 py-4 max-md:px-4">
+        <header className="print:hidden flex flex-wrap items-center gap-4 border-b border-borde bg-white px-8 py-4 max-md:px-4">
           <SelectorCurso />
           <span className="flex-1" />
           <span className="flex items-center gap-2 text-sm font-semibold text-tinta">
@@ -70,7 +73,8 @@ export default function LayoutDocente() {
             {docente.nombre}
           </span>
         </header>
-        <main className="mx-auto max-w-6xl px-8 py-8 max-md:px-4">
+        {/* Salas es una vista en vivo tipo tablero: usa todo el ancho. Las demás, a ancho de lectura. */}
+        <main className={`mx-auto ${ubicacion.pathname.startsWith('/docente/salas') ? 'max-w-none' : 'max-w-6xl'} px-8 py-8 max-md:px-4 print:max-w-none print:p-0`}>
           {/* Las páginas solo se montan con un curso real elegido. */}
           {errorCursos ? (
             <AvisoError alReintentar={recargarCursos} />
@@ -179,16 +183,51 @@ function SelectorCurso() {
           <option value={NUEVO}>+ Nuevo curso…</option>
         </select>
       </label>
+      {/* Eliminar el curso va dentro de un menú, no a la mano junto al selector. */}
       {actual && (
-        <button
-          type="button"
-          aria-label={`Eliminar el curso ${actual.nombre}`}
-          title="Eliminar este curso"
-          onClick={() => setEliminando(true)}
-          className="grid size-8 place-items-center rounded-lg text-tinta-suave hover:bg-red-50 hover:text-[#b42318]"
+        <Desplegable
+          boton={({ abierto, alternar }) => (
+            <button
+              type="button"
+              aria-label="Ajustes del curso"
+              title="Ajustes del curso"
+              aria-haspopup="menu"
+              aria-expanded={abierto}
+              onClick={alternar}
+              className={`grid size-10 place-items-center rounded-lg text-tinta-suave hover:bg-fondo hover:text-tinta ${abierto ? 'bg-celeste-fondo text-tinta' : ''}`}
+            >
+              <Icono nombre="ajustes" className="size-5" />
+            </button>
+          )}
         >
-          <Icono nombre="basura" className="size-4" />
-        </button>
+          {(cerrarMenu) => (
+            <>
+              <button
+                type="button"
+                role="menuitem"
+                className={claseItemMenu}
+                onClick={() => {
+                  cerrarMenu()
+                  setCreando(true)
+                }}
+              >
+                <Icono nombre="mas" className="size-4" /> Nuevo curso
+              </button>
+              <span aria-hidden="true" className="mx-1.5 my-1 h-px bg-borde" />
+              <button
+                type="button"
+                role="menuitem"
+                className={`${claseItemMenu} text-[#b42318]`}
+                onClick={() => {
+                  cerrarMenu()
+                  setEliminando(true)
+                }}
+              >
+                <Icono nombre="basura" className="size-4" /> Eliminar este curso…
+              </button>
+            </>
+          )}
+        </Desplegable>
       )}
       {eliminando && actual && <EliminarCurso curso={actual} alCerrar={() => setEliminando(false)} />}
     </span>

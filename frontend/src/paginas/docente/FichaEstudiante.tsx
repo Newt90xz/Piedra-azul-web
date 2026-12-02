@@ -9,6 +9,7 @@ import { useConsulta } from '../../lib/useConsulta.ts'
 import { Avatar } from '../../ui/Avatar.tsx'
 import { Antetitulo, AvisoError, Boton, BotonEnlace, Encabezado, Tarjeta, claseEntrada } from '../../ui/aula.tsx'
 import { BotonInforme } from './BotonInforme.tsx'
+import { SeccionClave } from './Claves.tsx'
 import { DetalleItem } from './DetalleItem.tsx'
 import { FormEstudiante } from './FormEstudiante.tsx'
 
@@ -45,9 +46,9 @@ export default function FichaEstudiante() {
   const [falloSala, setFalloSala] = useState(false)
   const { datos: estudiante, error, recargar } = useConsulta(() => repo.obtenerEstudiante(id), [id])
   const { datos: sala, recargar: recargarSala } = useConsulta(async () => {
-    const miembro = (await repo.listarMiembros(cursoId)).find((m) => m.estudianteId === id)
-    if (!miembro) return null
-    return (await repo.listarSalas(cursoId)).find((x) => x.id === miembro.salaId) ?? null
+    const [miembros, salas] = await Promise.all([repo.listarMiembros(cursoId), repo.listarSalas(cursoId)])
+    const miembro = miembros.find((m) => m.estudianteId === id)
+    return (miembro && salas.find((x) => x.id === miembro.salaId)) ?? null
   }, [id, cursoId])
 
   if (error && !estudiante) return <AvisoError alReintentar={recargar} />
@@ -103,6 +104,7 @@ export default function FichaEstudiante() {
       {pestana === 'avance' && <Avance estudianteId={id} />}
       {pestana === 'perfil' && (
         <>
+          <SeccionClave estudianteId={id} nombre={estudiante.nombre} />
           <FormEstudiante
             inicial={estudiante}
             cursoId={cursoId}
@@ -126,10 +128,10 @@ function Avance({ estudianteId }: { estudianteId: string }) {
   // Ítem abierto («categoria|item»): muestra con qué se confundió y sus últimas rondas.
   const [abierto, setAbierto] = useState<string | null>(null)
   const { datos, error, recargar } = useConsulta(
-    async () => ({
-      resultados: await repo.listarResultados({ estudianteId }),
-      emociones: await repo.listarEmociones(estudianteId),
-    }),
+    async () => {
+      const [resultados, emociones] = await Promise.all([repo.listarResultados({ estudianteId }), repo.listarEmociones(estudianteId)])
+      return { resultados, emociones }
+    },
     [estudianteId],
   )
   if (error) return <AvisoError alReintentar={recargar} />

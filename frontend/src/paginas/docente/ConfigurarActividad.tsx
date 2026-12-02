@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ALFABETO, palabrasDelTema } from '../../contenido/banco.ts'
-import { PLANTILLAS_SISTEMA, TODAS_LAS_LETRAS, VOCALES_ALFABETO, juegoConfigurable, letrasDe, temasDe } from '../../contenido/plantillas.ts'
+import { CONSONANTES_ALFABETO, silabasDe } from '../../contenido/actividades.ts'
+import { PLANTILLAS_SISTEMA, TODAS_LAS_LETRAS, VOCALES_ALFABETO, juegoConfigurable, letrasDe, listaDe, temasDe } from '../../contenido/plantillas.ts'
 import { TEMAS, type Tema } from '../../contenido/temas.ts'
 import { temasPreguntables } from '../../contenido/vocabulario.ts'
 import { repo } from '../../datos/index.ts'
@@ -22,6 +23,7 @@ export function ConfigurarActividad({ juegoId, inicial, alListo, alCancelar }: {
 
   const plantillas = [...PLANTILLAS_SISTEMA, ...(propias ?? [])].filter((p) => p.juegoId === juegoId)
   const problema = juego.validar(parametros)
+  const poner = (clave: string, lista: string[]) => setParametros((x) => ({ ...x, [clave]: lista }))
 
   const usar = (p: PlantillaActividad) => {
     setParametros(p.parametros)
@@ -78,6 +80,8 @@ export function ConfigurarActividad({ juegoId, inicial, alListo, alCancelar }: {
 
       {juego.eleccion === 'temas' ? (
         <ElegirTemas temas={temasDe(parametros)} alCambiar={(temas) => setParametros({ temas })} />
+      ) : juego.eleccion === 'silabas' ? (
+        <ElegirSilabas consonantes={listaDe(parametros, 'consonantes')} vocales={listaDe(parametros, 'vocales')} alCambiar={poner} />
       ) : (
         <ElegirLetras letras={letrasDe(parametros)} alCambiar={(letras) => setParametros({ letras })} />
       )}
@@ -91,7 +95,7 @@ export function ConfigurarActividad({ juegoId, inicial, alListo, alCancelar }: {
       <div className="flex flex-wrap items-center gap-2">
         <label className="min-w-48 flex-1 text-sm font-semibold text-tinta">
           <span className="sr-only">Nombre de esta configuración</span>
-          <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={40} placeholder="Nombre, ej.: Letras de la semana" className={claseEntrada} />
+          <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={40} placeholder={`Nombre, ej.: ${juego.ejemploNombre}`} className={claseEntrada} />
         </label>
         <Boton variante="secundario" disabled={!nombre.trim() || !!problema} onClick={() => void guardar()}>
           Guardar como plantilla
@@ -150,6 +154,66 @@ function ElegirLetras({ letras, alCambiar }: { letras: string[]; alCambiar: (let
         })}
       </div>
     </fieldset>
+  )
+}
+
+// Letras para marcar, con atajos («Todas», «Ninguna»…).
+function Grilla({ titulo, letras, elegidas, alCambiar, atajos }: { titulo: string; letras: string[]; elegidas: string[]; alCambiar: (l: string[]) => void; atajos: { nombre: string; letras: string[] }[] }) {
+  const visibles = ALFABETO.filter((l) => letras.includes(l.id))
+  return (
+    <fieldset>
+      <legend className="mb-1.5 text-xs font-bold text-tinta-suave">
+        {titulo} ({visibles.filter((l) => elegidas.includes(l.id)).length} de {visibles.length})
+      </legend>
+      <div className="mb-2 flex flex-wrap gap-1.5">
+        {atajos.map((a) => (
+          <Boton key={a.nombre} variante="suave" onClick={() => alCambiar(a.letras)}>
+            {a.nombre}
+          </Boton>
+        ))}
+      </div>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1.5">
+        {visibles.map((l) => {
+          const activa = elegidas.includes(l.id)
+          return (
+            <button
+              key={l.id}
+              type="button"
+              aria-pressed={activa}
+              aria-label={`Letra ${l.grafema}`}
+              onClick={() => alCambiar(activa ? elegidas.filter((x) => x !== l.id) : [...elegidas, l.id])}
+              className={`grid h-11 place-items-center rounded-xl border-2 text-lg font-bold ${activa ? 'border-menta bg-menta text-white' : 'border-borde bg-white text-tinta-suave'}`}
+            >
+              {l.grafema}
+            </button>
+          )
+        })}
+      </div>
+    </fieldset>
+  )
+}
+
+// Consonantes y vocales con las que se arman las sílabas, y cuáles salen.
+function ElegirSilabas({ consonantes, vocales, alCambiar }: { consonantes: string[]; vocales: string[]; alCambiar: (clave: string, lista: string[]) => void }) {
+  const silabas = silabasDe(consonantes, vocales).map((s) => s.id.toUpperCase())
+  return (
+    <>
+      <Grilla
+        titulo="Consonantes"
+        letras={CONSONANTES_ALFABETO}
+        elegidas={consonantes}
+        alCambiar={(l) => alCambiar('consonantes', l)}
+        atajos={[
+          { nombre: 'Todas', letras: CONSONANTES_ALFABETO },
+          { nombre: 'M, P, L, S, T', letras: ['m', 'p', 'l', 's', 't'] },
+          { nombre: 'Ninguna', letras: [] },
+        ]}
+      />
+      <Grilla titulo="Vocales" letras={VOCALES_ALFABETO} elegidas={vocales} alCambiar={(l) => alCambiar('vocales', l)} atajos={[{ nombre: 'Todas', letras: VOCALES_ALFABETO }]} />
+      <p className="text-sm text-tinta-suave">
+        {silabas.length === 0 ? 'Sin sílabas todavía.' : `${silabas.length} sílabas: ${silabas.slice(0, 12).join(', ')}${silabas.length > 12 ? '…' : ''}`}
+      </p>
+    </>
   )
 }
 

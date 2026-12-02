@@ -27,6 +27,8 @@ function escribir(pendientes: ResultadoActividad[]) {
   }
 }
 
+const quitar = (id: string) => escribir(leer().filter((x) => x.id !== id))
+
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 // Rechazos que reenviar no arregla: datos inválidos (22xxx), restricciones como
@@ -38,24 +40,36 @@ function esDefinitivo(e: unknown) {
   return /^2[23]/.test(codigo) || e.message === 'resultado_invalido'
 }
 
+// Resultados que guardarResultadoConRespaldo está enviando: el reenvío no los repite.
+const enviando = new Set<string>()
+
 // Devuelve true si quedó guardado y false si quedó pendiente o se descartó. Nunca rechaza.
 export async function guardarResultadoConRespaldo(r: ResultadoActividad): Promise<boolean> {
-  for (let intento = 0; ; intento++) {
-    try {
-      await repo.guardarResultado(r)
-      return true
-    } catch (e) {
-      if (esDefinitivo(e)) {
-        console.warn('[pendientes] Resultado descartado: el servidor lo rechazó.', e)
-        return false
+  // Se respalda antes del primer intento: si el niño cierra la pestaña o se apaga
+  // el computador durante los reintentos, la partida no se pierde.
+  escribir([...leer().filter((x) => x.id !== r.id), r])
+  enviando.add(r.id)
+  try {
+    for (let intento = 0; ; intento++) {
+      try {
+        await repo.guardarResultado(r)
+        quitar(r.id)
+        return true
+      } catch (e) {
+        if (esDefinitivo(e)) {
+          console.warn('[pendientes] Resultado descartado: el servidor lo rechazó.', e)
+          quitar(r.id)
+          return false
+        }
+        if (intento >= ESPERAS_MS.length) {
+          console.warn('[pendientes] Resultado guardado localmente para reenviar más tarde.', e)
+          return false
+        }
+        await esperar(ESPERAS_MS[intento])
       }
-      if (intento >= ESPERAS_MS.length) {
-        console.warn('[pendientes] Resultado guardado localmente para reenviar más tarde.', e)
-        escribir([...leer().filter((x) => x.id !== r.id), r])
-        return false
-      }
-      await esperar(ESPERAS_MS[intento])
     }
+  } finally {
+    enviando.delete(r.id)
   }
 }
 
@@ -69,6 +83,7 @@ export async function reenviarPendientes(forzar = false) {
   ultimoReenvio = Date.now()
   try {
     for (const r of leer()) {
+      if (enviando.has(r.id)) continue
       try {
         await repo.guardarResultado(r)
       } catch (e) {
@@ -76,9 +91,13 @@ export async function reenviarPendientes(forzar = false) {
         if (!esDefinitivo(e)) continue
         console.warn('[pendientes] Resultado pendiente descartado: el servidor lo rechazó.', e)
       }
-      escribir(leer().filter((x) => x.id !== r.id))
+      quitar(r.id)
     }
   } finally {
     reenviando = false
   }
 }
+
+// En el computador del niño no hay sesión de docente que escuche la vuelta de la
+// red (la escucha app/Sesion.tsx): sin esto esperaría hasta el próximo reenvío.
+if (typeof window !== 'undefined') window.addEventListener('online', () => void reenviarPendientes(true))

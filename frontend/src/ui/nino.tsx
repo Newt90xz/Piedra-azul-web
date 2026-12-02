@@ -153,6 +153,9 @@ export function NinoShell() {
     return () => fijarMudo(true)
   }, [mudo])
 
+  // Con dependencias: sin ellas, cada render reiniciaba el temporizador y con
+  // renders seguidos (animaciones, voz) el refresco se atrasaba o no llegaba.
+  const enSala = Boolean(estado?.sala)
   useEffect(() => {
     if (!conectado) return
     const t = window.setInterval(
@@ -160,10 +163,10 @@ export function NinoShell() {
         void reenviarPendientes()
         recargar()
       },
-      estado?.sala ? REFRESCO_MS : REFRESCO_ESPERA_MS,
+      enSala ? REFRESCO_MS : REFRESCO_ESPERA_MS,
     )
     return () => window.clearInterval(t)
-  })
+  }, [conectado, enSala, recargar])
 
   const salir = async () => {
     await repo.salirComoAlumno().catch(() => {})

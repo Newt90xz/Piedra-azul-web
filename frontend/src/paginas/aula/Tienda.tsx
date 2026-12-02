@@ -225,7 +225,7 @@ export function Tienda({ alCerrar }: { alCerrar?: () => void }) {
           </div>
         ) : (
           alCerrar && (
-            <BotonNino voz="Volver al parque" onClick={alCerrar} className="grid h-20 w-40 shrink-0 place-items-center bg-nino-menta">
+            <BotonNino voz="Volver al patio" onClick={alCerrar} className="grid h-20 w-40 shrink-0 place-items-center bg-nino-menta">
               <span aria-hidden="true" className="text-[1.5em]">🌳</span>
             </BotonNino>
           )

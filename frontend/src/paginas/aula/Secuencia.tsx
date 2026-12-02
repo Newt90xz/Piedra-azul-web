@@ -1,10 +1,10 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Partida, Premio, type FinPartida } from '../../actividades/Partida.tsx'
-import { JUEGOS, type Actividad, type Ronda } from '../../contenido/actividades.ts'
+import type { Ronda } from '../../contenido/actividades.ts'
 import { contextoDePaso, gruposDePlan, planDeSala, type PasoPlan } from '../../contenido/contenidos.ts'
 import { aprobo, metaDe, nivelDe, partidaConExigencia } from '../../contenido/exigencia.ts'
 import { personajePorDefecto } from '../../contenido/personaje.ts'
-import { SALUDO_RECREO_GLOBOS, fraseCamino } from '../../contenido/frases.ts'
+import { fraseCamino } from '../../contenido/frases.ts'
 import { repo } from '../../datos/index.ts'
 import type { EstadoAlumno } from '../../dominio/tipos.ts'
 import { hablar } from '../../lib/audio.ts'
@@ -401,77 +401,6 @@ function PasarDeSala({ recreo, avanceGuardado }: { recreo: boolean; avanceGuarda
         {recreo ? '🌳' : '🚀'}
       </span>
     </main>
-  )
-}
-
-// Juegos del recreo: se juegan las veces que quiera, siempre con rondas nuevas
-// del pool, hasta que la docente lo mueva de sala.
-export function Juegos({ ids }: { ids: string[] }) {
-  const juegos = JUEGOS.filter((j) => ids.includes(j.id))
-  const [jugando, setJugando] = useState<{ juego: Actividad; rondas: Ronda[]; n: number } | null>(null)
-  const [premio, setPremio] = useState<number | null>(null)
-  const solo = juegos.length === 1 ? juegos[0] : null
-
-  const jugar = (juego: Actividad) => {
-    setPremio(null)
-    setJugando((j) => ({ juego, rondas: partidaConExigencia(juego.generar, nivelDe(undefined)), n: (j?.n ?? 0) + 1 }))
-  }
-
-  useEffect(() => {
-    if (!jugando && juegos.length > 1) hablar('¡Elige un juego!')
-  }, [jugando, juegos.length])
-
-  const terminar = useCallback((fin: FinPartida) => setPremio(fin.monedas), [])
-
-  // La docente aún no elige juegos para este recreo.
-  if (juegos.length === 0) return <MiniJuego saludo={SALUDO_RECREO_GLOBOS} />
-
-  if (jugando && premio !== null) {
-    return (
-      <Premio monedas={premio} variante="juego">
-        {!solo && (
-          <BotonNino voz="Volver a los juegos" onClick={() => setJugando(null)} className="grid size-28 place-items-center bg-nino-lila">
-            <Icono nombre="izquierda" className="size-12" />
-          </BotonNino>
-        )}
-        <BotonNino voz="¡Jugar otra vez!" onClick={() => jugar(jugando.juego)} className="grid size-28 place-items-center border-[#e6c84d] bg-nino-amarillo">
-          <span aria-hidden="true" className="text-[1.6em]">🔁</span>
-        </BotonNino>
-      </Premio>
-    )
-  }
-
-  if (jugando) {
-    return (
-      <Partida
-        key={jugando.n}
-        actividadId={jugando.juego.id}
-        rondas={jugando.rondas}
-        alTerminar={terminar}
-        alSalir={solo ? undefined : () => setJugando(null)}
-      />
-    )
-  }
-
-  return (
-    <main className="mx-auto grid h-full max-w-4xl content-center justify-items-center gap-8 px-6 py-6">
-      <div className={`grid w-full gap-6 ${solo ? 'max-w-sm' : 'sm:grid-cols-2'}`}>
-        {juegos.map((j, i) => (
-          <span key={j.id} className="caja-entra" style={{ animationDelay: `${i * RETRASO_CAJA_MS}ms` }}>
-            <TarjetaJuego juego={j} alTocar={() => jugar(j)} />
-          </span>
-        ))}
-      </div>
-    </main>
-  )
-}
-
-function TarjetaJuego({ juego, alTocar }: { juego: Actividad; alTocar: () => void }) {
-  return (
-    <BotonNino voz={juego.titulo} onClick={alTocar} className="grid min-h-[6em] w-full min-w-[8em] place-items-center gap-2 bg-nino-menta p-6">
-      <span aria-hidden="true" className="text-[3em] leading-none">{juego.icono}</span>
-      <span aria-hidden="true" className="text-[1.2em]">▶</span>
-    </BotonNino>
   )
 }
 

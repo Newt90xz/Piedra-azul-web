@@ -1,7 +1,10 @@
 import { contenidosDePlan, pasosDeContenidos } from '../contenido/contenidos.ts'
+import { nuevoId } from '../lib/id.ts'
+import { claveAlAzar } from '../contenido/claves.ts'
 import { PERSONAJES_BASE, personajeDesdeBase } from '../contenido/personaje.ts'
 import { articulo } from '../contenido/tienda.ts'
 import type {
+  ClaveAlumno,
   Conectado,
   Curso,
   Docente,
@@ -46,12 +49,61 @@ interface Estado {
 const SESION_VIGENTE_MS = 10 * 60_000
 const vigente = (c: Conectado) => Date.now() - new Date(c.vistoEn).getTime() < SESION_VIGENTE_MS
 
-const id = () => crypto.randomUUID()
+const id = () => nuevoId()
 const haceDias = (d: number, h = 10) => {
   const f = new Date()
   f.setDate(f.getDate() - d)
   f.setHours(h, 15, 0, 0)
   return f.toISOString()
+}
+
+// Claves de emojis: aparte del estado demo (que tiene versión) y creadas al
+// pedirlas, igual que la base crea la de cada perfil nuevo.
+const CLAVE_CLAVES = 'leer-para-todos/demo-claves'
+type ClaveDemo = ClaveAlumno & { fallos: number }
+
+function leerClaves(): Record<string, ClaveDemo> {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_CLAVES) ?? '{}') as Record<string, ClaveDemo>
+  } catch {
+    return {}
+  }
+}
+
+function guardarClaves(claves: Record<string, ClaveDemo>) {
+  try {
+    localStorage.setItem(CLAVE_CLAVES, JSON.stringify(claves))
+  } catch {
+    // Sin almacenamiento las claves cambian al recargar.
+  }
+}
+
+function claveDemo(estudianteId: string, nueva = false): ClaveDemo {
+  const claves = leerClaves()
+  if (nueva || !claves[estudianteId]) {
+    claves[estudianteId] = { estudianteId, clave: claveAlAzar(), generadaEn: new Date().toISOString(), bloqueadaHasta: null, fallos: 0 }
+    guardarClaves(claves)
+  }
+  return claves[estudianteId]
+}
+
+function cambiarClave(estudianteId: string, cambios: Partial<ClaveDemo>) {
+  const claves = leerClaves()
+  claves[estudianteId] = { ...claveDemo(estudianteId), ...cambios }
+  guardarClaves(claves)
+}
+
+const sinFallos = ({ fallos: _, ...c }: ClaveDemo): ClaveAlumno => c
+
+// Cursos que piden clave (apagado por defecto, como en la base).
+const CLAVE_PIDE = 'leer-para-todos/demo-pide-clave'
+
+function cursosConClave(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_PIDE) ?? '[]') as string[]
+  } catch {
+    return []
+  }
 }
 
 function semilla(): Estado {
@@ -124,7 +176,7 @@ function semilla(): Estado {
       juegos: [],
       asignacion: id(),
     },
-    { id: 'sala-patio', cursoId: 'kinder-a', nombre: 'Parque', tipo: 'recreo', actividad: 'parque', plan: [], contenidos: [], juegos: [], asignacion: id() },
+    { id: 'sala-patio', cursoId: 'kinder-a', nombre: 'Patio', tipo: 'recreo', actividad: 'parque', plan: [], contenidos: [], juegos: [], asignacion: id() },
   ]
   return {
     docentes: [docente],
@@ -290,10 +342,10 @@ export const repositorioDemo: Repositorio = {
       if (est) est.monedas += r.monedas
     })
   },
-  async listarResultados({ estudianteId, cursoId, desde }) {
+  async listarResultados({ estudianteId, cursoId, desde, sinRondas }) {
     const e = leer()
     const ids = cursoId ? new Set(e.estudiantes.filter((x) => x.cursoId === cursoId).map((x) => x.id)) : null
-    return porFecha(
+    const filas = porFecha(
       e.resultados.filter(
         (r) =>
           (!estudianteId || r.estudianteId === estudianteId) &&
@@ -301,6 +353,8 @@ export const repositorioDemo: Repositorio = {
           (!desde || new Date(r.fecha) >= desde),
       ),
     )
+    // Igual que la base: así la demo muestra si una pantalla necesitaba las rondas.
+    return sinRondas ? filas.map((r) => ({ ...r, rondas: [] })) : filas
   },
 
   async agregarObservacion(estudianteId, texto) {
@@ -403,6 +457,28 @@ export const repositorioDemo: Repositorio = {
 
   // La demo guarda todo en un solo navegador: la sesión del «dispositivo» es la
   // credencial local más una fila en `conectados` que la docente puede cerrar.
+  async pideClaveCurso(cursoId) {
+    return cursosConClave().includes(cursoId)
+  },
+  async configurarPideClave(cursoId, pedir) {
+    const otros = cursosConClave().filter((c) => c !== cursoId)
+    try {
+      localStorage.setItem(CLAVE_PIDE, JSON.stringify(pedir ? [...otros, cursoId] : otros))
+    } catch {
+      // Sin almacenamiento el ajuste no se guarda.
+    }
+  },
+  async clavesCurso(cursoId) {
+    return leer()
+      .estudiantes.filter((x) => x.cursoId === cursoId)
+      .map((x) => sinFallos(claveDemo(x.id)))
+  },
+  async regenerarClave(estudianteId) {
+    return sinFallos(claveDemo(estudianteId, true))
+  },
+  async desbloquearClave(estudianteId) {
+    cambiarClave(estudianteId, { fallos: 0, bloqueadaHasta: null })
+  },
   async perfilesAlumnos() {
     const e = leer()
     return e.estudiantes
@@ -410,16 +486,30 @@ export const repositorioDemo: Repositorio = {
       .sort((a, b) => a.nombre.localeCompare(b.nombre))
       .map((x) => {
         const c = e.conectados.find((c) => c.estudianteId === x.id)
-        return { id: x.id, nombre: x.nombre, personaje: x.personaje, color: x.color, ocupado: !!c && vigente(c) }
+        return { id: x.id, nombre: x.nombre, personaje: x.personaje, color: x.color, ocupado: !!c && vigente(c), pideClave: cursosConClave().includes(x.cursoId) }
       })
   },
-  async entrarComoAlumno(estudianteId) {
+  async entrarComoAlumno(estudianteId, clave) {
     const e = leer()
-    if (!e.estudiantes.some((x) => x.id === estudianteId && x.activo)) throw new Error('perfil_invalido')
+    const estudiante = e.estudiantes.find((x) => x.id === estudianteId && x.activo)
+    if (!estudiante) throw new Error('perfil_invalido')
+    // Mismas reglas que entrar_alumno en la base: sin clave solo si su curso no la pide.
+    if (!clave) {
+      if (cursosConClave().includes(estudiante.cursoId)) throw new Error('clave_requerida')
+    } else {
+      const guardada = claveDemo(estudianteId)
+      if (guardada.bloqueadaHasta && new Date(guardada.bloqueadaHasta) > new Date()) throw new Error('perfil_bloqueado')
+      if (guardada.clave.join() !== clave.join()) {
+        const fallos = guardada.fallos + 1
+        cambiarClave(estudianteId, fallos >= 3 ? { fallos: 0, bloqueadaHasta: new Date(Date.now() + 5 * 60_000).toISOString() } : { fallos })
+        throw new Error('clave_incorrecta')
+      }
+    }
     const c = e.conectados.find((x) => x.estudianteId === estudianteId)
     if (c && vigente(c)) throw new Error('perfil_ocupado')
     const ahora = new Date().toISOString()
     mutar((x) => (x.conectados = [...x.conectados.filter((y) => y.estudianteId !== estudianteId), { estudianteId, desde: ahora, vistoEn: ahora }]))
+    if (clave) cambiarClave(estudianteId, { fallos: 0, bloqueadaHasta: null })
     guardarCredencial({ estudianteId, token: 'demo' })
   },
   alumnoDelDispositivo() {
@@ -523,7 +613,7 @@ export const repositorioDemo: Repositorio = {
     const estudianteId = alumnoConectado()
     const e = leer()
     const m = e.miembros.find((x) => x.estudianteId === estudianteId)
-    const sala = m && e.salas.find((s) => s.id === m.salaId && s.tipo === 'recreo' && s.actividad === 'parque')
+    const sala = m && e.salas.find((s) => s.id === m.salaId && s.tipo === 'recreo')
     if (!sala) return { canal: null, miembros: [] }
     const ids = e.miembros.filter((x) => x.salaId === sala.id).map((x) => x.estudianteId)
     return {
@@ -538,28 +628,46 @@ export const repositorioDemo: Repositorio = {
     const VENCE_MS = 3000
     const radio = new BroadcastChannel(`parque-demo/${canal}`)
     const vistos = new Map<string, PosicionParque & { visto: number }>()
-    let posicion = inicio
+    let posicion: { x: number; y: number; juego: string | null } = { ...inicio, juego: null }
+    let lienzo: string | null = null
     const avisar = () =>
-      avisos.alMoverse([...vistos.values()].filter((p) => Date.now() - p.visto < VENCE_MS).map(({ ficha: f, x, y }) => ({ ficha: f, x, y })))
+      avisos.alMoverse([...vistos.values()].filter((p) => Date.now() - p.visto < VENCE_MS).map(({ ficha: f, x, y, juego }) => ({ ficha: f, x, y, juego })))
     const anunciar = () => {
       vistos.set(ficha, { ficha, ...posicion, visto: Date.now() })
       radio.postMessage({ tipo: 'pos', ficha, ...posicion })
       avisar()
     }
-    radio.onmessage = ({ data }: MessageEvent<{ tipo: 'pos'; ficha: string; x: number; y: number } | { tipo: 'picto'; ficha: string; picto: string }>) => {
+    const mandarLienzo = () => radio.postMessage({ tipo: 'lienzo', ficha, imagen: lienzo })
+    type Mensaje =
+      | { tipo: 'pos'; ficha: string; x: number; y: number; juego: string | null }
+      | { tipo: 'picto'; ficha: string; picto: string }
+      | { tipo: 'lienzo'; ficha: string; imagen: string | null }
+      | { tipo: 'pedir-lienzos' }
+    radio.onmessage = ({ data }: MessageEvent<Mensaje>) => {
       if (data.tipo === 'picto') return avisos.alDecir(data.ficha, data.picto)
-      vistos.set(data.ficha, { ficha: data.ficha, x: data.x, y: data.y, visto: Date.now() })
+      if (data.tipo === 'lienzo') return avisos.alPintar?.(data.ficha, data.imagen)
+      if (data.tipo === 'pedir-lienzos') return void (lienzo && mandarLienzo())
+      vistos.set(data.ficha, { ficha: data.ficha, x: data.x, y: data.y, juego: data.juego, visto: Date.now() })
       avisar()
     }
     const latido = window.setInterval(anunciar, 1000)
     anunciar()
+    radio.postMessage({ tipo: 'pedir-lienzos' })
     return {
       mover(x, y) {
-        posicion = { x, y }
+        posicion = { ...posicion, x, y }
+        anunciar()
+      },
+      jugar(juego) {
+        posicion = { ...posicion, juego }
         anunciar()
       },
       decir(picto) {
         radio.postMessage({ tipo: 'picto', ficha, picto })
+      },
+      pintar(imagen) {
+        lienzo = imagen
+        mandarLienzo()
       },
       cerrar() {
         window.clearInterval(latido)
@@ -571,7 +679,7 @@ export const repositorioDemo: Repositorio = {
     const estudianteId = alumnoConectado()
     const e = leer()
     const m = e.miembros.find((x) => x.estudianteId === estudianteId)
-    const sala = m && e.salas.find((s) => s.id === m.salaId && s.tipo === 'recreo' && s.actividad === 'parque')
+    const sala = m && e.salas.find((s) => s.id === m.salaId && s.tipo === 'recreo')
     if (!sala) throw new Error('sin_parque')
     const ultimo = e.mensajes.filter((x) => x.estudianteId === estudianteId).at(-1)
     if (ultimo && Date.now() - new Date(ultimo.enviadoEn).getTime() < 2000) return

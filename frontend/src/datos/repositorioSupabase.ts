@@ -1,9 +1,11 @@
 import { createClient } from '@supabase/supabase-js'
 import type { BancoRemoto } from '../contenido/banco.ts'
+import { nuevoId } from '../lib/id.ts'
 import { contenidosDePlan, pasosDeContenidos } from '../contenido/contenidos.ts'
 import type {
   ActividadRecreo,
   Ajustes,
+  ClaveAlumno,
   Conectado,
   Curso,
   Docente,
@@ -40,7 +42,24 @@ if (!url || !clavePublica) {
   throw new Error('Faltan VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en frontend/.env (ver .env.example).')
 }
 
-const supabase = createClient<Database>(url, clavePublica)
+// Sin límite, una petición que se queda colgada (el wifi se cae a mitad) puede
+// esperar minutos: la pantalla no se refresca (useConsulta no lanza otra carga
+// mientras una sigue en camino) y un resultado no pasa a la cola de pendientes.
+// Con el límite falla como cualquier corte de red y se reintenta.
+const LIMITE_PETICION_MS = 30_000
+function fetchConLimite(entrada: RequestInfo | URL, opciones: RequestInit = {}) {
+  if (typeof AbortSignal.timeout !== 'function') return fetch(entrada, opciones)
+  const limite = AbortSignal.timeout(LIMITE_PETICION_MS)
+  const propia = opciones.signal
+  let signal: AbortSignal = limite
+  if (propia) {
+    // Navegadores sin AbortSignal.any: se respeta la señal de quien llama.
+    signal = typeof AbortSignal.any === 'function' ? AbortSignal.any([propia, limite]) : propia
+  }
+  return fetch(entrada, { ...opciones, signal })
+}
+
+const supabase = createClient<Database>(url, clavePublica, { global: { fetch: fetchConLimite } })
 
 type FilaEstudiante = Database['public']['Tables']['estudiantes']['Row']
 
@@ -50,11 +69,16 @@ const POR_PAGINA = 1000
 // Las columnas nuevas de cada ronda llegan con las migraciones. Si la base todavía
 // no las tiene, los reportes se piden con las que haya en vez de fallar.
 const COLUMNAS_RESULTADO = [
-  '*, rondas_resultado(orden, item, intentos, acertada, error, categoria, tiempo_ms, revelada), estudiantes!inner(curso_id)',
-  '*, rondas_resultado(orden, item, intentos, acertada, error), estudiantes!inner(curso_id)',
-  '*, rondas_resultado(orden, item, intentos, acertada), estudiantes!inner(curso_id)',
+  '*, rondas_resultado(orden, item, intentos, acertada, error, categoria, tiempo_ms, revelada)',
+  '*, rondas_resultado(orden, item, intentos, acertada, error)',
+  '*, rondas_resultado(orden, item, intentos, acertada)',
 ] as const
 let columnasResultado = 0
+// La unión con estudiantes solo hace falta para filtrar por curso: por estudiante,
+// cada fila se ahorraría una consulta a estudiantes (y su RLS).
+const POR_CURSO = ', estudiantes!inner(curso_id)'
+// Sin la migración 20261201130000 la base no tiene ultimas_emociones_curso: se usa la vista, como antes.
+let conUltimasEmocionesCurso = true
 // Sin la migración de métricas, los resultados se guardan sin su foto de la partida.
 let conContexto = true
 
@@ -302,6 +326,14 @@ export const repositorioSupabase: Repositorio = {
     )
   },
   async ultimasEmociones(cursoId) {
+    // La función busca la última de cada niño del curso por índice; la vista
+    // recorre todas las emociones de la docente en cada refresco de Salas.
+    if (conUltimasEmocionesCurso) {
+      const respuesta = await supabase.rpc('ultimas_emociones_curso', { p_curso: cursoId })
+      // PGRST202: la base aún no tiene la función.
+      if (respuesta.error?.code === 'PGRST202') conUltimasEmocionesCurso = false
+      else return sinError(respuesta).map((f) => ({ estudianteId: f.estudiante_id, emocion: f.emocion, fecha: f.fecha }))
+    }
     const filas = sinError(
       await supabase
         .from('ultimas_emociones')
@@ -346,25 +378,27 @@ export const repositorioSupabase: Repositorio = {
     }
     sinError(respuesta)
   },
-  async listarResultados({ estudianteId, cursoId, desde }) {
+  async listarResultados({ estudianteId, cursoId, desde, sinRondas }) {
     // PostgREST corta cada respuesta en POR_PAGINA filas (max-rows del
     // proyecto): sin paginar, el historial quedaría truncado en silencio.
     const resultados: ResultadoActividad[] = []
     for (let pagina = 0; ; pagina++) {
+      // Sin rondas basta `*` (no hay columnas de rondas que puedan faltar).
+      const columnas = (sinRondas ? '*' : COLUMNAS_RESULTADO[columnasResultado]) + (cursoId ? POR_CURSO : '')
       let consulta = supabase
         .from('resultados_actividad')
-        .select(COLUMNAS_RESULTADO[columnasResultado] as (typeof COLUMNAS_RESULTADO)[0])
+        .select(columnas as `${(typeof COLUMNAS_RESULTADO)[0]}${typeof POR_CURSO}`)
         .order('fecha', { ascending: false })
         .order('id')
-        .order('orden', { referencedTable: 'rondas_resultado' })
         .range(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA - 1)
+      if (!sinRondas) consulta = consulta.order('orden', { referencedTable: 'rondas_resultado' })
       if (estudianteId) consulta = consulta.eq('estudiante_id', estudianteId)
       if (cursoId) consulta = consulta.eq('estudiantes.curso_id', cursoId)
       if (desde) consulta = consulta.gte('fecha', desde.toISOString())
       const respuesta = await consulta
       // 42703: columna inexistente. La base aún no tiene esa migración: se repite
       // la página sin esas columnas y se recuerda para las siguientes.
-      if (columnasResultado < COLUMNAS_RESULTADO.length - 1 && respuesta.error?.code === '42703') {
+      if (!sinRondas && columnasResultado < COLUMNAS_RESULTADO.length - 1 && respuesta.error?.code === '42703') {
         columnasResultado++
         pagina--
         continue
@@ -378,7 +412,7 @@ export const repositorioSupabase: Repositorio = {
             actividadId: f.actividad_id,
             fecha: f.fecha,
             duracionMs: f.duracion_ms,
-            rondas: f.rondas_resultado.map(
+            rondas: (f.rondas_resultado ?? []).map(
               ({ item, intentos, acertada, error, categoria, tiempo_ms, revelada }): IntentoRonda => ({
                 item,
                 intentos,
@@ -429,7 +463,7 @@ export const repositorioSupabase: Repositorio = {
     sinError(await supabase.from('salas').update({ nombre: capitalizar(nombre.trim()) }).eq('id', id))
   },
   async asignarPlan(salaId, plan) {
-    const datos = { contenidos: contenidosDePlan(plan), asignacion: crypto.randomUUID() }
+    const datos = { contenidos: contenidosDePlan(plan), asignacion: nuevoId() }
     const { error } = await supabase.from('salas').update({ ...datos, plan: plan as unknown as Json }).eq('id', salaId)
     if (!error) return
     if (error.code !== 'PGRST204') throw new Error(error.message)
@@ -496,6 +530,34 @@ export const repositorioSupabase: Repositorio = {
     )
     return filas.map((f): Conectado => ({ estudianteId: f.estudiante_id, desde: f.iniciada_en, vistoEn: f.visto_en }))
   },
+  async pideClaveCurso(cursoId) {
+    const { data, error } = await supabase.from('cursos').select('pide_clave').eq('id', cursoId).maybeSingle()
+    // 42703: la columna no existe (falta la migración de claves).
+    if (error?.code === '42703') return null
+    if (error) throw Object.assign(new Error(error.message), { code: error.code })
+    return data?.pide_clave ?? false
+  },
+  async configurarPideClave(cursoId, pedir) {
+    sinError(await supabase.from('cursos').update({ pide_clave: pedir }).eq('id', cursoId))
+  },
+  async clavesCurso(cursoId) {
+    const filas = sinError(
+      await supabase
+        .from('claves_alumno')
+        .select('estudiante_id, clave, generada_en, bloqueada_hasta, estudiantes!inner(curso_id)')
+        .eq('estudiantes.curso_id', cursoId),
+    )
+    return filas.map(
+      (f): ClaveAlumno => ({ estudianteId: f.estudiante_id, clave: f.clave, generadaEn: f.generada_en, bloqueadaHasta: f.bloqueada_hasta }),
+    )
+  },
+  async regenerarClave(estudianteId) {
+    const clave = sinError(await supabase.rpc('regenerar_clave_alumno', { p_estudiante: estudianteId }))
+    return { estudianteId, clave, generadaEn: new Date().toISOString(), bloqueadaHasta: null }
+  },
+  async desbloquearClave(estudianteId) {
+    sinError(await supabase.rpc('desbloquear_clave_alumno', { p_estudiante: estudianteId }))
+  },
   async cerrarDispositivo(estudianteId) {
     sinError(await supabase.from('sesiones_alumno').delete().eq('estudiante_id', estudianteId))
   },
@@ -560,11 +622,18 @@ export const repositorioSupabase: Repositorio = {
         personaje: aPersonaje(f.personaje),
         color: f.color,
         ocupado: f.ocupado,
+        pideClave: f.pide_clave ?? false,
       }),
     )
   },
-  async entrarComoAlumno(estudianteId) {
-    const token = sinError(await supabase.rpc('entrar_alumno', { p_estudiante: estudianteId }))
+  async entrarComoAlumno(estudianteId, clave) {
+    // Sin clave: la función de siempre (también en una base sin la migración de claves).
+    // Con clave, null = incorrecta (la base no lanza error para no deshacer la cuenta de fallos).
+    const { data: token, error } = clave
+      ? await supabase.rpc('entrar_alumno', { p_estudiante: estudianteId, p_clave: clave })
+      : await supabase.rpc('entrar_alumno', { p_estudiante: estudianteId })
+    if (error) throw Object.assign(new Error(error.message), { code: error.code })
+    if (!token) throw new Error('clave_incorrecta')
     guardarCredencial({ estudianteId, token })
   },
   alumnoDelDispositivo() {
@@ -619,27 +688,44 @@ export const repositorioSupabase: Repositorio = {
   // llega tarde; nada pasa por la base (RNF-09). El nombre del canal es secreto y
   // lo entrega parque_alumno: los niños no tienen sesión para un canal privado.
   conectarParque(canal, ficha, inicio, avisos) {
-    let posicion = inicio
+    let posicion: { x: number; y: number; juego: string | null } = { ...inicio, juego: null }
+    // El último dibujo propio: se vuelve a mandar cuando alguien llega y lo pide.
+    let lienzo: string | null = null
     const sala = supabase.channel(`parque:${canal}`, { config: { presence: { key: ficha } } })
+    const mandarLienzo = () => void sala.send({ type: 'broadcast', event: 'lienzo', payload: { ficha, imagen: lienzo } })
     sala
       .on('presence', { event: 'sync' }, () => {
-        const estado = sala.presenceState<{ x: number; y: number }>()
+        const estado = sala.presenceState<{ x: number; y: number; juego?: string | null }>()
         avisos.alMoverse(
-          Object.entries(estado).flatMap(([f, [p]]): PosicionParque[] => (p ? [{ ficha: f, x: p.x, y: p.y }] : [])),
+          Object.entries(estado).flatMap(([f, [p]]): PosicionParque[] => (p ? [{ ficha: f, x: p.x, y: p.y, juego: p.juego ?? null }] : [])),
         )
       })
       .on('broadcast', { event: 'picto' }, ({ payload }: { payload: { ficha: string; picto: string } }) => avisos.alDecir(payload.ficha, payload.picto))
+      .on('broadcast', { event: 'lienzo' }, ({ payload }: { payload: { ficha: string; imagen: string | null } }) => avisos.alPintar?.(payload.ficha, payload.imagen))
+      .on('broadcast', { event: 'pedir-lienzos' }, () => {
+        if (lienzo) mandarLienzo()
+      })
       // También al reconectar: el canal olvida la posición de quien se cayó.
       .subscribe((estado) => {
-        if (estado === 'SUBSCRIBED') void sala.track(posicion)
+        if (estado !== 'SUBSCRIBED') return
+        void sala.track(posicion)
+        void sala.send({ type: 'broadcast', event: 'pedir-lienzos', payload: {} })
       })
     return {
       mover(x, y) {
-        posicion = { x, y }
+        posicion = { ...posicion, x, y }
+        void sala.track(posicion)
+      },
+      jugar(juego) {
+        posicion = { ...posicion, juego }
         void sala.track(posicion)
       },
       decir(picto) {
         void sala.send({ type: 'broadcast', event: 'picto', payload: { ficha, picto } })
+      },
+      pintar(imagen) {
+        lienzo = imagen
+        mandarLienzo()
       },
       cerrar() {
         void supabase.removeChannel(sala)

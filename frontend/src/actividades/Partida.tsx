@@ -6,6 +6,7 @@ import { BONO_RACHA, PRACTICA, PUNTAJE, nivelDe, type NivelExigencia } from '../
 import { guardarResultadoConRespaldo } from '../datos/pendientes.ts'
 import type { ContextoPartida, IntentoRonda } from '../dominio/tipos.ts'
 import { callarAlApuntar, detener, efecto, hablar, precargar } from '../lib/audio.ts'
+import { nuevoId } from '../lib/id.ts'
 import { Moneda } from '../ui/Dibujos.tsx'
 import { Icono } from '../ui/Icono.tsx'
 import { BotonNino, useNino } from '../ui/nino.tsx'
@@ -99,7 +100,7 @@ export function Partida({
     terminada.current = true
     const promedio = registro.reduce((s, r) => s + r.estrellas, 0) / Math.max(1, registro.length)
     const fin: FinPartida = {
-      resultadoId: crypto.randomUUID(),
+      resultadoId: nuevoId(),
       // Acertada = al primer intento: al segundo, con las opciones que ya se
       // descartaron, se llega tocando al azar (exigencia.ts: metaDe).
       rondas: registro.map((r) => ({

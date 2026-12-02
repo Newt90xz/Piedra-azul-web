@@ -1,0 +1,26 @@
+# Proxy inverso de la app. SITIO (archivo .env) decide cómo se publica:
+#   :80                  red local o túnel de Cloudflare, sin certificado.
+#   leer.micolegio.cl    dominio propio: Caddy saca el certificado HTTPS solo
+#                        (los puertos 80 y 443 deben llegar a este equipo).
+{$SITIO::80} {
+	encode zstd gzip
+
+	# Voz de la app: el backend la genera y la guarda.
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+
+	handle {
+		root * /srv
+		# Los archivos de /assets llevan un hash en el nombre: nunca cambian.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		# Todo lo demás (index.html en cualquier ruta) se revalida: así una
+		# actualización llega a todas las tabletas al recargar.
+		@pagina not path /assets/*
+		header @pagina Cache-Control "no-cache"
+		# Rutas de React Router (/docente, /alumno, /aula/...).
+		try_files {path} /index.html
+		file_server
+	}
+}

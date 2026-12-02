@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Ronda } from './actividades.ts'
-import { CATEGORIAS, JUEGOS } from './actividades.ts'
+import { CATEGORIAS, CONSONANTES_ALFABETO, JUEGOS, silabasDe } from './actividades.ts'
 import { ALFABETO, PALABRAS, aplicarBanco } from './banco.ts'
 import { bloqueContenido, bloquesDePlan, categoriaDe, contextoDePaso, gruposDePlan, contenidosDePlan, nombreActividad, pasosDeContenidos, planDe, planDeBloques, planDeSala } from './contenidos.ts'
 import { PLANTILLAS_SISTEMA, juegoConfigurable, letrasDe, temasDe } from './plantillas.ts'
@@ -69,7 +69,7 @@ describe('Escucha y toca la letra', () => {
       const j = juegoConfigurable(p.juegoId)!
       expect(j.validar(p.parametros), p.nombre).toBeNull()
       if (j.eleccion === 'letras') expect(letrasDe(p.parametros).length).toBeGreaterThan(1)
-      else expect(temasDe(p.parametros).length).toBeGreaterThan(0)
+      else if (j.eleccion === 'temas') expect(temasDe(p.parametros).length).toBeGreaterThan(0)
       expect(j.generar(p.parametros).length, p.nombre).toBeGreaterThanOrEqual(4)
       // Mismo límite que plantillas_actividad.nombre en la base.
       expect(p.nombre.length).toBeLessThanOrEqual(40)
@@ -81,6 +81,85 @@ describe('Escucha y toca la letra', () => {
     expect(JUEGOS.some((j) => j.id === 'escucha-letra')).toBe(false)
     expect(nombreActividad('escucha-letra')).toBe('Escucha y toca la letra')
     expect(categoriaDe('escucha-letra')).toBe('letras')
+  })
+})
+
+describe('Escucha y toca la sílaba', () => {
+  const silabas = juegoConfigurable('escucha-silaba')!
+  const todas = { consonantes: CONSONANTES_ALFABETO, vocales: ['a', 'e', 'i', 'o', 'u'] }
+  const sonidoSilaba = (id: string) => silabasDe(todas.consonantes, todas.vocales).find((s) => s.id === id)!.sonido
+
+  it('arma las sílabas como se escriben, con sus excepciones', () => {
+    const ids = silabasDe(todas.consonantes, todas.vocales).map((s) => s.id)
+    expect(ids).toHaveLength(107)
+    expect(new Set(ids).size).toBe(107)
+    expect(ids.filter((s) => s.startsWith('q'))).toEqual(['que', 'qui'])
+    expect(sonidoSilaba('ce')).toBe(sonidoSilaba('ze'))
+    expect(sonidoSilaba('ca')).toBe(sonidoSilaba('ka'))
+    expect(sonidoSilaba('que')).toBe(sonidoSilaba('ke'))
+    expect(sonidoSilaba('ge')).toBe(sonidoSilaba('je'))
+    expect(sonidoSilaba('ga')).not.toBe(sonidoSilaba('ja'))
+    expect(sonidoSilaba('ba')).toBe(sonidoSilaba('va'))
+  })
+
+  it('solo usa las sílabas de lo elegido', () => {
+    const permitidas = ['ma', 'mo', 'pa', 'po']
+    for (let i = 0; i < 50; i++) {
+      for (const r of silabas.generar({ consonantes: ['m', 'p'], vocales: ['a', 'o'] }).map(elegir)) {
+        expect(r.opciones.map((o) => o.id)).toContain(r.correctaId)
+        for (const o of r.opciones) expect(permitidas).toContain(o.id)
+      }
+    }
+  })
+
+  it('nunca pone juntas dos sílabas que suenan igual, ni más de 4', () => {
+    for (let i = 0; i < 200; i++) {
+      const rondas = silabas.generar(todas).map(elegir)
+      expect(rondas).toHaveLength(5)
+      for (const r of rondas) {
+        const sonidos = r.opciones.map((o) => sonidoSilaba(o.id))
+        expect(new Set(sonidos).size).toBe(sonidos.length)
+        expect(sonidos.length).toBeLessThanOrEqual(4)
+        expect(r.opciones.map((o) => o.id)).toContain(r.correctaId)
+      }
+    }
+  })
+
+  it('obliga a distinguir la consonante y la vocal', () => {
+    for (let i = 0; i < 100; i++) {
+      for (const r of silabas.generar({ consonantes: ['m', 'p', 'l', 's', 't'], vocales: todas.vocales }).map(elegir)) {
+        const otras = r.opciones.map((o) => o.id).filter((id) => id !== r.correctaId)
+        expect(otras.some((id) => id[0] === r.correctaId[0])).toBe(true)
+        expect(otras.some((id) => id[1] === r.correctaId[1])).toBe(true)
+      }
+    }
+  })
+
+  it('dice la sílaba tal cual, igual que el resto de las actividades', () => {
+    for (const r of silabas.generar({ consonantes: ['m', 'p'], vocales: ['a', 'o'] }).map(elegir)) {
+      expect(r.estimulo.audio).toBe(r.correctaId)
+      expect(r.instruccion).toBe(`Toca la sílaba ${r.correctaId}.`)
+      for (const o of r.opciones) expect(o.audio).toBe(o.id)
+    }
+  })
+
+  it('la pista nunca nombra una letra', () => {
+    for (const r of silabas.generar({ consonantes: ['h', 'w'], vocales: todas.vocales }).map(elegir)) expect(r.pista).not.toMatch(/hache|doble/)
+  })
+
+  it('no acepta configuraciones que no se pueden jugar', () => {
+    expect(silabas.validar({ consonantes: [], vocales: ['a'] })).toBeTruthy()
+    expect(silabas.validar({ consonantes: ['m'], vocales: [] })).toBeTruthy()
+    expect(silabas.validar({ consonantes: ['m'], vocales: ['a'] })).toBeTruthy()
+    expect(silabas.validar({ consonantes: ['q'], vocales: ['a', 'o'] })).toBeTruthy()
+    expect(silabas.validar({ consonantes: ['b', 'v'], vocales: ['a'] })).toMatch(/suenan igual/)
+    expect(silabas.validar({ consonantes: ['m'], vocales: ['a', 'o'] })).toBeNull()
+  })
+
+  it('aparece en los reportes como sílabas', () => {
+    expect(nombreActividad('escucha-silaba')).toBe('Escucha y toca la sílaba')
+    expect(categoriaDe('escucha-silaba')).toBe('silabas')
+    expect(silabas.resumen({ consonantes: ['m', 'p'], vocales: ['a', 'o'] })).toBe('M, P con A, O')
   })
 })
 

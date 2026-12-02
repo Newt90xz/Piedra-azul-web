@@ -101,6 +101,11 @@ body {
   transform: translateY(6px);
   box-shadow: 0 0 0 3px var(--color-contorno), 0 2px 0 3px var(--color-contorno);
 }
+/* Superficie que no se toca como botón (la hoja de dibujo, una bandeja): mismo
+   contorno de caricatura, pero quieta, sin levantarse ni hundirse. */
+.nino .hoja-nino {
+  box-shadow: 0 0 0 3px var(--color-contorno), 0 6px 0 3px rgb(36 52 71 / 0.18);
+}
 /* Tarjeta de pictograma (actividades/rondas.tsx: TarjetaPictograma), como las
    impresas: marco de color, el dibujo arriba y la palabra abajo. Es contenedor
    (cqi = su ancho): el dibujo mide según el ancho de la tarjeta, así todas las
@@ -248,10 +253,14 @@ body {
   line-height: 1;
 }
 /* Minijuego de espera (paginas/alumno/MiniJuego.tsx). */
-/* Por `top` y no por transform: el alto del área cambia con la pantalla. */
+/* El globo parte en `top: 100%` y sube con transform (lo mueve la tarjeta
+   gráfica, sin recalcular la página en cada cuadro). `cqh` es el alto del área,
+   así que el recorrido sigue al tamaño de la pantalla: 100cqh + 8rem es lo mismo
+   que ir de `top: 100%` a `top: -8rem`. */
+.minijuego { container-type: size; }
 @keyframes elevar {
-  from { top: 100%; }
-  to { top: -8rem; }
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(-100cqh - 8rem)); }
 }
 .globo {
   box-shadow: 0 0 0 3px var(--color-contorno), inset -10px -12px 0 rgb(0 0 0 / 0.07);
@@ -314,9 +323,14 @@ body {
 .premio-girar { display: inline-block; animation: latir 1.2s ease-in-out infinite; }
 
 /* Camino del plan (paginas/aula/Secuencia.tsx). */
-@keyframes aqui {
-  0%, 100% { box-shadow: 0 0 0 3px var(--color-contorno), 0 0 0 8px rgb(255 229 138 / 0.9); }
-  50% { box-shadow: 0 0 0 3px var(--color-contorno), 0 0 0 14px rgb(255 229 138 / 0.3); }
+/* El halo late solo con opacidad (animar box-shadow repinta en cada cuadro y
+   cargaba el computador aunque el niño no tocara nada). Dos anillos: el de
+   cerca (hasta 8 px) se aclara y el de lejos (8 a 14 px) aparece. El contorno
+   va en una animación constante para que, con movimiento reducido, quede igual
+   que antes: sin contorno ni halo. El <li> que lo contiene es `isolate`, así el
+   halo queda sobre su fondo y bajo los círculos vecinos. */
+@keyframes aqui-contorno {
+  from, to { box-shadow: 0 0 0 3px var(--color-contorno); }
 }
 .camino-aqui { animation: aqui 1.6s ease-in-out infinite; }
 /* El personaje mientras camina a la siguiente actividad: da saltitos. */
@@ -365,56 +379,6 @@ body {
 }
 .monito-desliza { animation: monito-desliza 0.6s ease-in-out infinite; }
 
-/* Jugando: lo decide el puesto donde está parado, así todos ven lo mismo. */
-/* Columpio y balancín: el niño y las piezas del juego se mueven juntos. Ángulo,
-   duración y retraso los pone Playground (de COLUMPIO y BALANCIN en parque.ts),
-   así todas las piezas de un mismo juego van al mismo compás. */
-@keyframes juega-columpio {
-  from { transform: rotate(calc(-1 * var(--grados))); }
-  to { transform: rotate(var(--grados)); }
-}
-/* El niño gira en torno a la barra: --cuerda es cuánto más arriba que sus pies está. */
-.juega-columpio { transform-origin: 50% calc(100% - var(--cuerda)); animation: juega-columpio 1s ease-in-out infinite alternate; }
-/* Cadenas y asiento: el dibujo tiene la barra en (140, 34) de 420 × 340. */
-.columpio-pieza { transform-origin: 33.333% 10%; }
-.columpio-pieza.mece { animation: juega-columpio 1s ease-in-out infinite alternate; }
-
-/* La tabla gira en el perno: (210, 92) de 420 × 180. */
-@keyframes balancin-tabla {
-  from { transform: rotate(calc(-1 * var(--grados))); }
-  to { transform: rotate(var(--grados)); }
-}
-.balancin-tabla { transform-origin: 50% 51.111%; transform: rotate(var(--reposo)); }
-.balancin-tabla.mece { animation: balancin-tabla 1s ease-in-out infinite alternate; }
-/* El niño sube y baja lo mismo que su punta de la tabla: --brazo es cuánto se
-   aleja del perno, con signo (a la izquierda, negativo). */
-@keyframes juega-balancin {
-  from { transform: translateY(calc(var(--brazo) * sin(-1 * var(--grados)))); }
-  to { transform: translateY(calc(var(--brazo) * sin(var(--grados)))); }
-}
-.juega-balancin { transform: translateY(calc(var(--brazo) * sin(var(--reposo)))); animation: juega-balancin 1s ease-in-out infinite alternate; }
-@keyframes juega-resbalin {
-  0% { transform: translate(-120%, -135%); opacity: 0; }
-  12% { transform: translate(-120%, -135%); opacity: 1; }
-  70% { transform: translate(0, 0); opacity: 1; }
-  100% { transform: translate(0, 0); opacity: 1; }
-}
-.juega-resbalin { animation: juega-resbalin 2.4s cubic-bezier(0.5, 0, 0.8, 0.6) infinite; }
-@keyframes juega-cama {
-  0%, 100% { transform: translateY(0) scale(1.08, 0.92); }
-  12% { transform: translateY(-6%) scale(0.96, 1.05); }
-  50% { transform: translateY(-62%) scale(1); }
-  88% { transform: translateY(-6%) scale(0.96, 1.05); }
-}
-.juega-cama { transform-origin: 50% 100%; animation: juega-cama 0.95s ease-in-out infinite; }
-.juega-cama.juega-puesto-1 { animation-delay: -0.3s; }
-.juega-cama.juega-puesto-2 { animation-delay: -0.6s; }
-@keyframes juega-arenero {
-  from { transform: rotate(-5deg); }
-  to { transform: rotate(5deg) translateY(3%); }
-}
-.juega-arenero { transform-origin: 50% 100%; animation: juega-arenero 0.7s ease-in-out infinite alternate; }
-
 /* Marca de a dónde va y flecha sobre el niño propio. */
 .parque-destino { width: 4cqw; height: 1.8cqw; margin: -0.9cqw 0 0 -2cqw; border: 0.25cqw solid #fff; border-radius: 50%; animation: parque-destino 0.7s ease-out forwards; }
 @keyframes parque-destino {
@@ -427,19 +391,18 @@ body {
 }
 
 /* Íconos de lo que se puede tocar. */
+/* Zona de música: la nota que sale del instrumento y sube. */
+.nota-sube { animation: nota-sube 0.9s ease-out forwards; }
+@keyframes nota-sube {
+  from { transform: translate(-50%, 0) rotate(-8deg); opacity: 1; }
+  to { transform: translate(-50%, -9em) rotate(12deg); opacity: 0; }
+}
 .parque-icono { animation: parque-icono 1.6s ease-in-out infinite alternate; transition: filter 0.15s; }
 .parque-icono:hover, .parque-icono:focus-visible { filter: brightness(1.12); }
 @keyframes parque-icono {
   from { translate: 0 -3%; }
   to { translate: 0 5%; }
 }
-.parque-icono > span { background: #5ba8e6; }
-.parque-icono-tienda > span { background: #f2789a; }
-.parque-icono-columpio > span { background: #4fb783; }
-.parque-icono-resbalin > span { background: #f2a13c; }
-.parque-icono-balancin > span { background: #e8674d; }
-.parque-icono-cama > span { background: #6a6fd6; }
-.parque-icono-arenero > span { background: #c9923f; }
 
 .nino[data-reducir='si'] *,
 .nino[data-reducir='si'] *::before,

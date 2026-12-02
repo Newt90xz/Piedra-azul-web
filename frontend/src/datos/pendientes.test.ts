@@ -77,6 +77,25 @@ describe('guardarResultadoConRespaldo', () => {
     expect(pendientes()).toEqual([])
   })
 
+  it('lo respalda antes del primer intento: cerrar la pestaña a mitad no pierde la partida', async () => {
+    guardarResultado.mockRejectedValue(sinRed())
+    const promesa = guardarResultadoConRespaldo(resultado('a'))
+    expect(pendientes()).toEqual(['a'])
+    await vi.runAllTimersAsync()
+    await promesa
+  })
+
+  it('el reenvío no repite un resultado que aún se está enviando', async () => {
+    guardarResultado.mockRejectedValueOnce(sinRed()).mockResolvedValue()
+    const promesa = guardarResultadoConRespaldo(resultado('a'))
+    await reenviarPendientes(true)
+    expect(guardarResultado).toHaveBeenCalledTimes(1)
+    await vi.runAllTimersAsync()
+    expect(await promesa).toBe(true)
+    expect(guardarResultado).toHaveBeenCalledTimes(2)
+    expect(pendientes()).toEqual([])
+  })
+
   it('sin sala lo deja pendiente: se guarda al volver a una sala o al entrar la docente', async () => {
     guardarResultado.mockRejectedValue(errorDe('sin_sala', 'P0001'))
     await guardar(resultado('a'))

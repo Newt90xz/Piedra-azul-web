@@ -19,6 +19,7 @@ const NOMBRES_APOYO = 3
 // acceso a donde se atiende cada cosa. El menú lateral lleva al resto.
 export default function Panel() {
   const { docente, cursoId } = useSesion()
+  // El panel solo muestra esta semana: no se baja el historial completo del curso.
   const { datos, error, recargar } = useConsulta(async () => {
     const [cursos, estudiantes, semana, salas, miembros, conectados, progreso] = await Promise.all([
       repo.listarCursos(),
@@ -85,7 +86,9 @@ export default function Panel() {
           </Resumen>
           <Resumen icono="grafico" titulo="Esta semana" to="/docente/avance" boton="Ver avance →">
             <b className="text-3xl text-tinta">{datos?.jugaron ?? 0}</b> de {datos?.total ?? 0} jugaron
-            <span className="block text-sm">{datos?.partidas ?? 0} partidas desde el lunes</span>
+            <span className="block text-sm">
+              {datos?.partidas ?? 0} {datos?.partidas === 1 ? 'partida' : 'partidas'} desde el lunes
+            </span>
           </Resumen>
         </div>
       </div>
