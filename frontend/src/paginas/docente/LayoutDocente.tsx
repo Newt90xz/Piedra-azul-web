@@ -30,8 +30,8 @@ export default function LayoutDocente() {
   }
 
   return (
-    <div className="flex min-h-dvh bg-fondo">
-      <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col bg-marino px-4 py-7 text-white max-md:w-20 max-md:px-2">
+    <div className="flex min-h-dvh bg-fondo print:bg-white">
+      <aside className="print:hidden sticky top-0 flex h-dvh w-60 shrink-0 flex-col bg-marino px-4 py-7 text-white max-md:w-20 max-md:px-2">
         <p className="mb-10 flex items-center gap-3 px-2 text-xl leading-tight font-bold">
           <span className="grid size-9 place-items-center rounded-xl bg-menta">
             <Icono nombre="asterisco" className="size-5" />
@@ -62,7 +62,7 @@ export default function LayoutDocente() {
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="flex flex-wrap items-center gap-4 border-b border-borde bg-white px-8 py-4 max-md:px-4">
+        <header className="print:hidden flex flex-wrap items-center gap-4 border-b border-borde bg-white px-8 py-4 max-md:px-4">
           <SelectorCurso />
           <span className="flex-1" />
           <span className="flex items-center gap-2 text-sm font-semibold text-tinta">
@@ -70,7 +70,7 @@ export default function LayoutDocente() {
             {docente.nombre}
           </span>
         </header>
-        <main className="mx-auto max-w-6xl px-8 py-8 max-md:px-4">
+        <main className="mx-auto max-w-6xl px-8 py-8 max-md:px-4 print:max-w-none print:p-0">
           {/* Las páginas solo se montan con un curso real elegido. */}
           {errorCursos ? (
             <AvisoError alReintentar={recargarCursos} />

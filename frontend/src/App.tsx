@@ -18,6 +18,7 @@ const NuevoEstudiante = lazy(() => docente().then((m) => ({ default: m.NuevoEstu
 const LayoutDocente = lazy(() => docente().then((m) => ({ default: m.LayoutDocente })))
 const Panel = lazy(() => docente().then((m) => ({ default: m.Panel })))
 const Salas = lazy(() => docente().then((m) => ({ default: m.Salas })))
+const TarjetasClaves = lazy(() => docente().then((m) => ({ default: m.TarjetasClaves })))
 
 export default function App() {
   return (
@@ -34,6 +35,7 @@ export default function App() {
               <Route path="estudiantes" element={<Estudiantes />} />
               <Route path="estudiantes/nuevo" element={<NuevoEstudiante />} />
               <Route path="estudiantes/:id" element={<FichaEstudiante />} />
+              <Route path="claves" element={<TarjetasClaves />} />
               <Route path="avance" element={<AvanceCurso />} />
               <Route path="salas" element={<Salas />} />
             </Route>

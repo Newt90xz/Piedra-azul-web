@@ -14,3 +14,6 @@ test-results/
 
 # Archivos de bloqueo de Word/Excel
 ~$*
+
+# Supabase CLI: proyecto vinculado y dirección del pooler de la base (no versionar)
+supabase/.temp/

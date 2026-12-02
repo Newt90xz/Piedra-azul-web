@@ -20,9 +20,14 @@ export default function Estudiantes() {
         titulo="Estudiantes"
         descripcion="Abre la ficha de un estudiante para ver su avance o ajustar sus apoyos."
         accion={
-          <BotonEnlace to="/docente/estudiantes/nuevo">
-            <Icono nombre="mas" /> Añadir estudiante
-          </BotonEnlace>
+          <span className="flex flex-wrap gap-2">
+            <BotonEnlace to="/docente/claves" variante="suave">
+              Claves de entrada
+            </BotonEnlace>
+            <BotonEnlace to="/docente/estudiantes/nuevo">
+              <Icono nombre="mas" /> Añadir estudiante
+            </BotonEnlace>
+          </span>
         }
       />
       <label className="relative mb-5 block max-w-sm">

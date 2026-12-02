@@ -11,9 +11,9 @@ export type Database = {
   public: {
     Tables: {
       cursos: {
-        Row: { creado_en: string; docente_id: string; id: string; nombre: string }
-        Insert: { creado_en?: string; docente_id?: string; id?: string; nombre: string }
-        Update: { creado_en?: string; docente_id?: string; id?: string; nombre?: string }
+        Row: { creado_en: string; docente_id: string; id: string; nombre: string; pide_clave: boolean }
+        Insert: { creado_en?: string; docente_id?: string; id?: string; nombre: string; pide_clave?: boolean }
+        Update: { creado_en?: string; docente_id?: string; id?: string; nombre?: string; pide_clave?: boolean }
         Relationships: [
           {
             foreignKeyName: 'cursos_docente_id_fkey'
@@ -273,6 +273,20 @@ export type Database = {
           },
         ]
       }
+      claves_alumno: {
+        Row: { bloqueada_hasta: string | null; clave: string[]; estudiante_id: string; fallos: number; generada_en: string }
+        Insert: { bloqueada_hasta?: string | null; clave: string[]; estudiante_id: string; fallos?: number; generada_en?: string }
+        Update: { bloqueada_hasta?: string | null; clave?: string[]; estudiante_id?: string; fallos?: number; generada_en?: string }
+        Relationships: [
+          {
+            foreignKeyName: 'claves_alumno_estudiante_id_fkey'
+            columns: ['estudiante_id']
+            isOneToOne: true
+            referencedRelation: 'estudiantes'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       sesiones_alumno: {
         Row: { estudiante_id: string; iniciada_en: string; token_hash: string; visto_en: string }
         Insert: { estudiante_id: string; iniciada_en?: string; token_hash: string; visto_en?: string }
@@ -433,7 +447,11 @@ export type Database = {
       cerrar_salas_vencidas: { Args: Record<PropertyKey, never>; Returns: undefined }
       programar_cierre_sala: { Args: { p_sala: string; p_minutos: number | null }; Returns: undefined }
       comprar_articulo: { Args: { p_articulo: string; p_estudiante: string; p_token: string }; Returns: undefined }
-      entrar_alumno: { Args: { p_estudiante: string }; Returns: string }
+      entrar_alumno:
+        | { Args: { p_estudiante: string }; Returns: string }
+        | { Args: { p_clave: string[]; p_estudiante: string }; Returns: string | null }
+      regenerar_clave_alumno: { Args: { p_estudiante: string }; Returns: string[] }
+      desbloquear_clave_alumno: { Args: { p_estudiante: string }; Returns: undefined }
       enviar_mensaje: { Args: { p_estudiante: string; p_picto: string; p_token: string }; Returns: undefined }
       guardar_resultado_sala: {
         Args: {
@@ -457,7 +475,8 @@ export type Database = {
       }
       perfiles_alumnos: {
         Args: Record<PropertyKey, never>
-        Returns: { color: string; id: string; nombre: string; ocupado: boolean; personaje: Json | null }[]
+        // pide_clave: no viene si la base aún no tiene la migración de claves.
+        Returns: { color: string; id: string; nombre: string; ocupado: boolean; personaje: Json | null; pide_clave?: boolean }[]
       }
       registrar_emocion_sala: {
         Args: { p_emocion: Database['public']['Enums']['emocion']; p_estudiante: string; p_token: string }

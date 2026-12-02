@@ -16,7 +16,11 @@ export const nombreEnPerfil = (nombre: string, ocupado: boolean) => (ocupado ? `
 export const AVISOS_ENTRADA: Record<string, string> = {
   perfil_ocupado: 'Ese perfil ya entró en otro computador. Pide ayuda a tu profe.',
   perfil_invalido: 'Ese perfil no está disponible. Pide ayuda a tu profe.',
+  clave_incorrecta: 'Esa no es tu clave. Intenta otra vez.',
+  perfil_bloqueado: 'Tu perfil tiene candado por un ratito. Pide ayuda a tu profe.',
 }
+// Después de tocar su foto: su clave de emojis.
+export const PREGUNTA_CLAVE = 'Toca tus tres dibujos, en orden.'
 export const NO_SE_PUDO_ENTRAR = 'No se pudo entrar. Intenta otra vez.'
 
 // ---------- Globos: espera y recreo ----------

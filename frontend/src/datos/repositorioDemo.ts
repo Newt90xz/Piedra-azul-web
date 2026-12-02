@@ -1,7 +1,10 @@
 import { contenidosDePlan, pasosDeContenidos } from '../contenido/contenidos.ts'
+import { nuevoId } from '../lib/id.ts'
+import { claveAlAzar } from '../contenido/claves.ts'
 import { PERSONAJES_BASE, personajeDesdeBase } from '../contenido/personaje.ts'
 import { articulo } from '../contenido/tienda.ts'
 import type {
+  ClaveAlumno,
   Conectado,
   Curso,
   Docente,
@@ -46,12 +49,61 @@ interface Estado {
 const SESION_VIGENTE_MS = 10 * 60_000
 const vigente = (c: Conectado) => Date.now() - new Date(c.vistoEn).getTime() < SESION_VIGENTE_MS
 
-const id = () => crypto.randomUUID()
+const id = () => nuevoId()
 const haceDias = (d: number, h = 10) => {
   const f = new Date()
   f.setDate(f.getDate() - d)
   f.setHours(h, 15, 0, 0)
   return f.toISOString()
+}
+
+// Claves de emojis: aparte del estado demo (que tiene versión) y creadas al
+// pedirlas, igual que la base crea la de cada perfil nuevo.
+const CLAVE_CLAVES = 'leer-para-todos/demo-claves'
+type ClaveDemo = ClaveAlumno & { fallos: number }
+
+function leerClaves(): Record<string, ClaveDemo> {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_CLAVES) ?? '{}') as Record<string, ClaveDemo>
+  } catch {
+    return {}
+  }
+}
+
+function guardarClaves(claves: Record<string, ClaveDemo>) {
+  try {
+    localStorage.setItem(CLAVE_CLAVES, JSON.stringify(claves))
+  } catch {
+    // Sin almacenamiento las claves cambian al recargar.
+  }
+}
+
+function claveDemo(estudianteId: string, nueva = false): ClaveDemo {
+  const claves = leerClaves()
+  if (nueva || !claves[estudianteId]) {
+    claves[estudianteId] = { estudianteId, clave: claveAlAzar(), generadaEn: new Date().toISOString(), bloqueadaHasta: null, fallos: 0 }
+    guardarClaves(claves)
+  }
+  return claves[estudianteId]
+}
+
+function cambiarClave(estudianteId: string, cambios: Partial<ClaveDemo>) {
+  const claves = leerClaves()
+  claves[estudianteId] = { ...claveDemo(estudianteId), ...cambios }
+  guardarClaves(claves)
+}
+
+const sinFallos = ({ fallos: _, ...c }: ClaveDemo): ClaveAlumno => c
+
+// Cursos que piden clave (apagado por defecto, como en la base).
+const CLAVE_PIDE = 'leer-para-todos/demo-pide-clave'
+
+function cursosConClave(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_PIDE) ?? '[]') as string[]
+  } catch {
+    return []
+  }
 }
 
 function semilla(): Estado {
@@ -405,6 +457,28 @@ export const repositorioDemo: Repositorio = {
 
   // La demo guarda todo en un solo navegador: la sesión del «dispositivo» es la
   // credencial local más una fila en `conectados` que la docente puede cerrar.
+  async pideClaveCurso(cursoId) {
+    return cursosConClave().includes(cursoId)
+  },
+  async configurarPideClave(cursoId, pedir) {
+    const otros = cursosConClave().filter((c) => c !== cursoId)
+    try {
+      localStorage.setItem(CLAVE_PIDE, JSON.stringify(pedir ? [...otros, cursoId] : otros))
+    } catch {
+      // Sin almacenamiento el ajuste no se guarda.
+    }
+  },
+  async clavesCurso(cursoId) {
+    return leer()
+      .estudiantes.filter((x) => x.cursoId === cursoId)
+      .map((x) => sinFallos(claveDemo(x.id)))
+  },
+  async regenerarClave(estudianteId) {
+    return sinFallos(claveDemo(estudianteId, true))
+  },
+  async desbloquearClave(estudianteId) {
+    cambiarClave(estudianteId, { fallos: 0, bloqueadaHasta: null })
+  },
   async perfilesAlumnos() {
     const e = leer()
     return e.estudiantes
@@ -412,16 +486,30 @@ export const repositorioDemo: Repositorio = {
       .sort((a, b) => a.nombre.localeCompare(b.nombre))
       .map((x) => {
         const c = e.conectados.find((c) => c.estudianteId === x.id)
-        return { id: x.id, nombre: x.nombre, personaje: x.personaje, color: x.color, ocupado: !!c && vigente(c) }
+        return { id: x.id, nombre: x.nombre, personaje: x.personaje, color: x.color, ocupado: !!c && vigente(c), pideClave: cursosConClave().includes(x.cursoId) }
       })
   },
-  async entrarComoAlumno(estudianteId) {
+  async entrarComoAlumno(estudianteId, clave) {
     const e = leer()
-    if (!e.estudiantes.some((x) => x.id === estudianteId && x.activo)) throw new Error('perfil_invalido')
+    const estudiante = e.estudiantes.find((x) => x.id === estudianteId && x.activo)
+    if (!estudiante) throw new Error('perfil_invalido')
+    // Mismas reglas que entrar_alumno en la base: sin clave solo si su curso no la pide.
+    if (!clave) {
+      if (cursosConClave().includes(estudiante.cursoId)) throw new Error('clave_requerida')
+    } else {
+      const guardada = claveDemo(estudianteId)
+      if (guardada.bloqueadaHasta && new Date(guardada.bloqueadaHasta) > new Date()) throw new Error('perfil_bloqueado')
+      if (guardada.clave.join() !== clave.join()) {
+        const fallos = guardada.fallos + 1
+        cambiarClave(estudianteId, fallos >= 3 ? { fallos: 0, bloqueadaHasta: new Date(Date.now() + 5 * 60_000).toISOString() } : { fallos })
+        throw new Error('clave_incorrecta')
+      }
+    }
     const c = e.conectados.find((x) => x.estudianteId === estudianteId)
     if (c && vigente(c)) throw new Error('perfil_ocupado')
     const ahora = new Date().toISOString()
     mutar((x) => (x.conectados = [...x.conectados.filter((y) => y.estudianteId !== estudianteId), { estudianteId, desde: ahora, vistoEn: ahora }]))
+    if (clave) cambiarClave(estudianteId, { fallos: 0, bloqueadaHasta: null })
     guardarCredencial({ estudianteId, token: 'demo' })
   },
   alumnoDelDispositivo() {
