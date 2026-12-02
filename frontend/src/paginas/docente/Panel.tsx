@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useSesion } from '../../app/Sesion.tsx'
 import { repo } from '../../datos/index.ts'
-import { UMBRAL_LE_CUESTA, avancePorItem, deEstaSemana, porCategoria } from '../../lib/avance.ts'
+import { UMBRAL_LE_CUESTA, avancePorItem, deEstaSemana, inicioSemana, porCategoria } from '../../lib/avance.ts'
 import { useConsulta } from '../../lib/useConsulta.ts'
 import { AvisoError, BotonEnlace, IconoCaja, Tarjeta } from '../../ui/aula.tsx'
 import { Icono, type NombreIcono } from '../../ui/Icono.tsx'
@@ -10,15 +10,13 @@ import { Icono, type NombreIcono } from '../../ui/Icono.tsx'
 const POR_CATEGORIA = 3
 
 export default function Panel() {
-  const { docente, cursoId } = useSesion()
+  const { docente, cursoId, cursos } = useSesion()
+  // El panel solo muestra esta semana: no se baja el historial completo del curso.
   const { datos, error, recargar } = useConsulta(async () => {
-    const [cursos, estudiantes, resultados] = await Promise.all([
-      repo.listarCursos(),
-      repo.listarEstudiantes(cursoId),
-      repo.listarResultados({ cursoId }),
-    ])
-    return { curso: cursos.find((c) => c.id === cursoId), estudiantes, resultados }
+    const [estudiantes, resultados] = await Promise.all([repo.listarEstudiantes(cursoId), repo.listarResultados({ cursoId, desde: inicioSemana() })])
+    return { estudiantes, resultados }
   }, [cursoId])
+  const curso = cursos?.find((c) => c.id === cursoId)
 
   if (error) return <AvisoError alReintentar={recargar} />
 
@@ -38,7 +36,7 @@ export default function Panel() {
         <p className="text-xs font-bold tracking-[0.14em] text-[#9ee6c2] uppercase">Curso actual</p>
         <h1 className="mt-2 text-4xl font-bold tracking-tight">Panel docente</h1>
         <p className="mt-2 text-white/85">
-          {docente?.nombre} · {datos?.curso?.nombre ?? '…'}
+          {docente?.nombre} · {curso?.nombre ?? '…'}
         </p>
         <p className="mt-4 text-white/85">
           <b className="text-white">{datos?.estudiantes.length ?? 0}</b> estudiantes ·{' '}

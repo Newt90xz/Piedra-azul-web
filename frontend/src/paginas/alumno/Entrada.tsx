@@ -76,7 +76,7 @@ function ElegirPerfil() {
     if (saludo) return
     const t = window.setInterval(recargar, REFRESCO_MS)
     return () => window.clearInterval(t)
-  })
+  }, [saludo, recargar])
 
   const entrar = async (p: PerfilAlumno, boton: HTMLElement) => {
     setRechazado(null)

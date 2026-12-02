@@ -11,6 +11,10 @@ export interface JuegoConfigurable {
   id: string
   titulo: string
   descripcion: string
+  // Debajo del título, al elegirla en el plan: «Elige las letras o usa una plantilla».
+  ayuda: string
+  // Ejemplo de nombre para guardar la plantilla.
+  ejemploNombre: string
   instrucciones: string
   icono: string
   color: string
@@ -40,6 +44,8 @@ export const JUEGOS_CONFIGURABLES: JuegoConfigurable[] = [
     id: 'escucha-letra',
     titulo: 'Escucha y toca la letra',
     descripcion: 'Suena una letra y el niño toca cuál es, entre las letras que elijas.',
+    ayuda: 'Elige las letras o usa una plantilla',
+    ejemploNombre: 'Letras de la semana',
     instrucciones: 'Escucha el sonido y toca la letra.',
     icono: '🔤',
     color: 'var(--color-nino-amarillo)',
@@ -67,6 +73,8 @@ export const JUEGOS_CONFIGURABLES: JuegoConfigurable[] = [
     id: 'escucha-silaba',
     titulo: 'Escucha y toca la sílaba',
     descripcion: 'Suena una sílaba y el niño toca cuál es, con las consonantes y vocales que elijas.',
+    ayuda: 'Elige consonantes y vocales o usa una plantilla',
+    ejemploNombre: 'Sílabas de la semana',
     instrucciones: 'Escucha la sílaba y tócala.',
     icono: '🔡',
     color: 'var(--color-nino-menta)',

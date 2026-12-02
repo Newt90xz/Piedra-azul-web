@@ -44,10 +44,60 @@ PICO = 0.89  # ≈ -1 dBFS: todos los trozos suenan igual de fuerte
 SEGUNDOS_POR_LETRA = 0.18
 SEGUNDOS_BASE = 1.2
 INTENTOS = 3
+# Sílabas y palabras de 2 o 3 letras («ma», «que.»): con el margen de las frases
+# pasaban audios cortados (0,08 s) o con ruido de más (1,5 s). Tienen su propio
+# rango. No aplica a los que llevan «…» (sílabas alargadas a propósito en las
+# pistas) ni a una letra sola (una «p» dura menos de 0,2 s).
+CORTO_MIN_S = 0.2
+CORTO_MAX_S = 0.9
+INTENTOS_CORTO = 6
+
+
+# Sonidos sueltos alargados («maaaa», «mmmm», «beeee», «mmmmaaaa…»): Pocket-TTS casi
+# no los alarga por repetir letras («maaaa» dura casi lo mismo que «ma»), y con
+# «…» a veces repite el sonido. Se generan sin la puntuación y después se estira
+# su parte final, sin cambiar el tono, hasta SONIDO_MIN_S. Ver P1b en las reglas.
+SONIDO_MIN_S = 0.8
+SONIDO_INICIO = 0.4  # en una sílaba, lo primero (consonante y ataque) no se estira
+SONIDO_MAX_ESTIRAR = 4.0
+SONIDO_FUNDIDO_S = 0.04
+
+
+def sonido_largo(texto: str) -> str | None:
+    """El sonido sin puntuación si el trozo es un sonido suelto alargado; si no, None."""
+    nucleo = texto.strip().lstrip("¡").rstrip(".…:!,").lower()
+    return nucleo if re.fullmatch(r"[a-zñ]*?([a-zñ])\1{2,}", nucleo) else None
+
+
+def estirar(audio: np.ndarray, sr: int, sostenido: bool) -> np.ndarray:
+    """Alarga el final del sonido hasta SONIDO_MIN_S; un sostenido («mmmm») se estira entero."""
+    import librosa  # solo hace falta para los sonidos sueltos
+
+    if len(audio) / sr >= SONIDO_MIN_S:
+        return audio
+    corte = 0 if sostenido else int(len(audio) * SONIDO_INICIO)
+    inicio, final = audio[:corte], audio[corte:]
+    factor = min(SONIDO_MAX_ESTIRAR, (SONIDO_MIN_S * sr - corte) / max(len(final), 1))
+    largo = librosa.effects.time_stretch(final, rate=1 / factor).astype(np.float32)
+    fundido = int(SONIDO_FUNDIDO_S * sr)
+    if fundido < len(largo):
+        largo[-fundido:] *= np.linspace(1, 0, fundido, dtype=np.float32)
+    return np.concatenate([inicio, largo])
+
+
+def rango(texto: str) -> tuple[float, float, int]:
+    """Duración aceptable (mínima, máxima) e intentos para el audio de un trozo."""
+    if sonido_largo(texto):
+        # Antes de estirarlo: que haya algo de sonido y que no divague.
+        return 0.12, 1.6, INTENTOS_CORTO
+    letras = re.sub(r"[^\wñáéíóú]", "", texto.lower())
+    if 2 <= len(letras) <= 3 and "…" not in texto:
+        return CORTO_MIN_S, CORTO_MAX_S, INTENTOS_CORTO
+    return 0.0, SEGUNDOS_BASE + SEGUNDOS_POR_LETRA * len(texto), INTENTOS
 
 UNIDADES = "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve".split()
 DECENAS = {30: "treinta", 40: "cuarenta", 50: "cincuenta", 60: "sesenta", 70: "setenta", 80: "ochenta", 90: "noventa"}
-CENTENAS = {100: "ciento", 200: "doscientos", 300: "trescientos"}
+CENTENAS = {100: "ciento", 200: "doscientos", 300: "trescientos", 400: "cuatrocientos", 500: "quinientos", 600: "seiscientos", 700: "setecientos", 800: "ochocientos", 900: "novecientos"}
 
 
 def numero_en_palabras(n: int) -> str:
@@ -58,6 +108,9 @@ def numero_en_palabras(n: int) -> str:
         return DECENAS[d * 10] + (f" y {UNIDADES[u]}" if u else "")
     if n == 100:
         return "cien"
+    if n >= 1000:
+        # Sin artículos de mil monedas o más: se dice cifra por cifra antes que fallar.
+        return " ".join(UNIDADES[int(d)] for d in str(n))
     c, r = divmod(n, 100)
     return CENTENAS[c * 100] + (f" {numero_en_palabras(r)}" if r else "")
 
@@ -115,17 +168,20 @@ def main() -> None:
     descartados = []
     for i, t in enumerate(pendientes, 1):
         texto = para_leer(t["texto"])
-        maximo = SEGUNDOS_BASE + SEGUNDOS_POR_LETRA * len(texto)
+        minimo, maximo, intentos = rango(texto)
+        sonido = sonido_largo(texto)
         audio = None
-        for _ in range(INTENTOS):
-            generado = modelo.generate_audio(voz, texto).numpy().astype(np.float32)
+        for _ in range(intentos):
+            generado = modelo.generate_audio(voz, sonido or texto).numpy().astype(np.float32)
             candidato = recortar(generado, sr)
-            if len(candidato) / sr <= maximo:
+            if minimo <= len(candidato) / sr <= maximo:
+                if sonido:
+                    candidato = estirar(candidato, sr, sostenido=bool(re.fullmatch(r"([a-zñ])\1+", sonido)))
                 audio = normalizar(candidato)
                 break
         if audio is None:
             descartados.append(t["texto"])
-            print(f"[{i}/{len(pendientes)}] DESCARTADO (dura demasiado): {t['texto']}", flush=True)
+            print(f"[{i}/{len(pendientes)}] DESCARTADO (duración fuera de rango): {t['texto']}", flush=True)
             continue
         destino = SALIDA / f"{t['clave']}.mp3"
         # Se escribe aparte y se renombra: un corte a medias no deja un MP3 roto.

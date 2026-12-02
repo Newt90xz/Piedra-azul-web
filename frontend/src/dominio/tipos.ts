@@ -85,8 +85,12 @@ export interface Palabra {
 export interface Letra {
   id: string
   grafema: string
-  // RF-04: lo que suena es el fonema, nunca el nombre de la letra.
+  // RF-04: lo que suena al decir la letra sola, alargado para que se oiga bien
+  // («mmmm»; las que no se pueden alargar llevan una e: «beeee»).
   fonema: string
+  // La consonante pura, para unirla con una vocal («p» + «aaaa» → «paaaa»).
+  // Sin esto se usa `fonema` (las que se alargan solas: «mmmm» + «aaaa»).
+  union?: string
   ejemplos: string[]
   apoyoArticulatorio: string
 }

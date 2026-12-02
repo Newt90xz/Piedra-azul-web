@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Ronda } from './actividades.ts'
-import { CONSONANTES_ALFABETO, actividad, silabasDe } from './actividades.ts'
-import { ALFABETO, PALABRAS, aplicarBanco } from './banco.ts'
+import { CONSONANTES_ALFABETO, actividad, choqueDicho, silabasDe } from './actividades.ts'
+import { ALFABETO, PALABRAS, aplicarBanco, fonemaDe, sonidosUnidos } from './banco.ts'
 import { bloquesDePlan, categoriaDe, contenidosDePlan, nombreActividad, pasosDeContenidos, planDe, planDeBloques, planDeSala } from './contenidos.ts'
 import { PLANTILLAS_SISTEMA, juegoConfigurable, letrasDe } from './plantillas.ts'
 
@@ -19,6 +19,26 @@ describe('alfabeto', () => {
     expect(ALFABETO).toHaveLength(27)
     expect(new Set(ALFABETO.map((l) => l.id)).size).toBe(27)
     expect(ALFABETO.map((l) => l.grafema)).toContain('Ñ')
+  })
+
+  it('cada letra dicha sola suena larga, nunca una consonante cortada', () => {
+    for (const l of ALFABETO) expect(l.fonema.length, l.grafema).toBeGreaterThanOrEqual(4)
+    expect(fonemaDe('b')).toBe('beeee')
+    expect(fonemaDe('d')).toBe('deeee')
+    expect(fonemaDe('m')).toBe('mmmm')
+  })
+
+  it('al unir con una vocal se usa la consonante pura', () => {
+    expect(sonidosUnidos('p', 'a')).toBe('paaaa')
+    expect(sonidosUnidos('m', 'a')).toBe('mmmmaaaa')
+    expect(choqueDicho('p', 'a')).toBe('paaaa… ¡pa!')
+    expect(choqueDicho('m', 'a')).toBe('mmmm… aaaa… ¡ma!')
+  })
+
+  it('una base sin la migración de sonidos largos no devuelve el sonido cortado', () => {
+    aplicarBanco({ palabras: [], letras: [{ id: 'b', fonema: 'b' }, { id: 'p', fonema: 'p' }] })
+    expect(fonemaDe('b')).toBe('beeee')
+    expect(fonemaDe('p')).toBe('peeee')
   })
 })
 
@@ -126,6 +146,15 @@ describe('Escucha y toca la sílaba', () => {
         expect(otras.some((id) => id[0] === r.correctaId[0])).toBe(true)
         expect(otras.some((id) => id[1] === r.correctaId[1])).toBe(true)
       }
+    }
+  })
+
+  it('la sílaba se dice alargada y separada de la frase', () => {
+    for (const r of silabas.generar({ consonantes: ['m', 'p'], vocales: ['a', 'o'] }).map(elegir)) {
+      const larga = r.correctaId + r.correctaId.at(-1)!.repeat(3)
+      expect(r.estimulo.audio).toBe(larga)
+      expect(r.instruccion).toBe(`Escucha: ${larga}. Toca la sílaba… ${larga}.`)
+      for (const o of r.opciones) expect(o.audio).toBe(o.id + o.id.at(-1)!.repeat(3))
     }
   })
 

@@ -9,6 +9,9 @@ import {
   fonemaDe,
   palabra,
   quitarTildes,
+  silabaLarga,
+  sonidosUnidos,
+  unionDe,
 } from './banco.ts'
 
 // Regla de oro 3: nunca más de 4 opciones por pantalla.
@@ -153,7 +156,7 @@ function sonidoInicial(): Ronda[] {
       estimulo: { texto: l.grafema },
       opciones: mezclar([correcta, ...distractores].map(opcionPalabra)),
       correctaId: correcta.id,
-      instruccion: `Escucha: ${l.fonema}. Toca el dibujo que empieza con ${l.fonema}.`,
+      instruccion: `Escucha: ${l.fonema}. Toca el dibujo que empieza con… ${l.fonema}.`,
       pista: `¡Casi! Escucha bien: ${l.fonema}… ${correcta.texto}. ¡Inténtalo otra vez!`,
       refuerzo: `¡Excelente! ${l.fonema}, de ${correcta.texto}.`,
     }
@@ -169,14 +172,22 @@ function cazaDeLetras(): Ronda[] {
       estimulo: {},
       opciones: mezclar([l, ...otras]).map((x) => ({ id: x.id, texto: x.grafema, audio: x.fonema })),
       correctaId: l.id,
-      instruccion: `Toca la letra que suena ${l.fonema}.`,
-      pista: `¡Casi! Busca la que suena ${l.fonema}. ¡Otra vez!`,
-      refuerzo: `¡Bien! La ${l.grafema} suena ${l.fonema}.`,
+      instruccion: `Toca la letra que suena… ${l.fonema}.`,
+      pista: `¡Casi! Busca la que suena… ${l.fonema}. ¡Otra vez!`,
+      // Sin «La B suena…»: la voz leería el nombre de la letra (pilar P1).
+      refuerzo: `¡Bien! Esa suena… ${l.fonema}.`,
     }
   })
 }
 
 // ---------- Nivel 2: sílabas ----------
+
+// Lo que se dice al juntar consonante y vocal en el choque de sonidos. Las que se
+// alargan van separadas y luego juntas («mmmm… aaaa… ¡ma!»); las oclusivas no se
+// pueden decir solas sin agregarles una vocal, así que van unidas («paaaa… ¡pa!»).
+export function choqueDicho(c: string, v: string) {
+  return unionDe(c) === fonemaDe(c) ? `${fonemaDe(c)}… ${fonemaDe(v)}… ¡${c + v}!` : `${sonidosUnidos(c, v)}… ¡${c + v}!`
+}
 
 function choqueDeSonidos(): Ronda[] {
   const pares = CONSONANTES_SILABAS.flatMap((c) => VOCALES.map((v) => [c, v] as const))
@@ -186,7 +197,7 @@ function choqueDeSonidos(): Ronda[] {
     consonante: c,
     vocal: v,
     instruccion: 'Toca el botón y mira cómo se juntan los sonidos.',
-    refuerzo: `${fonemaDe(c)}… ${fonemaDe(v)}… ¡${c + v}!`,
+    refuerzo: choqueDicho(c, v),
   }))
 }
 
@@ -238,7 +249,7 @@ export function escuchaLaLetra(ids: readonly string[] = ALFABETO.map((l) => l.id
       estimulo: { audio: l.fonema },
       opciones: mezclar([l, ...distractores]).map((x) => ({ id: x.id, texto: x.grafema, audio: x.fonema })),
       correctaId: l.id,
-      instruccion: `Escucha: ${l.fonema}. Toca la letra que suena ${l.fonema}.`,
+      instruccion: `Escucha: ${l.fonema}. Toca la letra que suena… ${l.fonema}.`,
       pista: `¡Casi! Escucha otra vez: ${l.fonema}.`,
       refuerzo: `¡Muy bien! ${l.fonema}.`,
     }
@@ -269,7 +280,7 @@ export function silabasDe(consonantes: readonly string[], vocales: readonly stri
       if (c.id === 'q') return suave ? [{ id: `qu${v}`, consonante: c.id, vocal: v, sonido: `k${v}`, union: null }] : []
       const cambia = suave && (c.id === 'c' || c.id === 'g')
       const sonido = c.id === 'h' ? v : cambia ? (c.id === 'c' ? 's' : 'j') + v : c.sonido + v
-      const union = cambia || ['h', 'w', 'x'].includes(c.id) ? null : c.fonema + fonemaVocal(v)
+      const union = cambia || ['h', 'w', 'x'].includes(c.id) ? null : unionDe(c.id) + fonemaVocal(v)
       return [{ id: c.id + v, consonante: c.id, vocal: v, sonido, union }]
     }),
   )
@@ -282,6 +293,8 @@ export function escuchaLaSilaba(consonantes: readonly string[] = CONSONANTES_ALF
   if (silabas.length === 0) return []
   const turnos = Array.from({ length: Math.ceil(RONDAS_ESCUCHA_LETRA / silabas.length) }, () => mezclar(silabas)).flat().slice(0, RONDAS_ESCUCHA_LETRA)
   return turnos.map((s) => {
+    // Dicha sola se alarga («maaaa»), para que se oiga entera y no se corte.
+    const larga = silabaLarga(s.id)
     const otras = mezclar(silabas.filter((x) => x.sonido !== s.sonido))
     // Primero una con la misma consonante y una con la misma vocal: así no basta
     // con oír solo la vocal o solo la consonante.
@@ -290,12 +303,12 @@ export function escuchaLaSilaba(consonantes: readonly string[] = CONSONANTES_ALF
     return {
       tipo: 'elegir',
       item: MAYUS(s.id),
-      estimulo: { audio: s.id },
-      opciones: mezclar([s, ...distractores]).map((x) => ({ id: x.id, texto: MAYUS(x.id), audio: x.id })),
+      estimulo: { audio: larga },
+      opciones: mezclar([s, ...distractores]).map((x) => ({ id: x.id, texto: MAYUS(x.id), audio: silabaLarga(x.id) })),
       correctaId: s.id,
-      instruccion: `Escucha: ${s.id}. Toca la sílaba ${s.id}.`,
-      pista: s.union ? `¡Casi! Escucha: ${s.union}… ${s.id}. ¡Otra vez!` : `¡Casi! Escucha otra vez: ${s.id}.`,
-      refuerzo: `¡Muy bien! ${s.id}.`,
+      instruccion: `Escucha: ${larga}. Toca la sílaba… ${larga}.`,
+      pista: s.union ? `¡Casi! Escucha: ${s.union}… ${larga}. ¡Otra vez!` : `¡Casi! Escucha otra vez: ${larga}.`,
+      refuerzo: `¡Muy bien! ${larga}.`,
     }
   })
 }

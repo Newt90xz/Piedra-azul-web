@@ -60,7 +60,9 @@ export interface Repositorio {
   // mismo id no lo duplica (RNF-12).
   guardarResultado(r: ResultadoActividad): Promise<void>
   // Más recientes primero. `desde` deja solo los de esa fecha en adelante.
-  listarResultados(filtro: { estudianteId?: string; cursoId?: string; desde?: Date }): Promise<ResultadoActividad[]>
+  // `sinRondas` los trae con `rondas: []`: para contar partidas y minutos (p. ej. la
+  // vista en vivo de Salas) no hace falta bajar cada ronda.
+  listarResultados(filtro: { estudianteId?: string; cursoId?: string; desde?: Date; sinRondas?: boolean }): Promise<ResultadoActividad[]>
 
   agregarObservacion(estudianteId: string, texto: string): Promise<void>
   listarObservaciones(estudianteId: string): Promise<Observacion[]>

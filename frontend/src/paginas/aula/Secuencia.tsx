@@ -133,7 +133,7 @@ function Camino({ plan, paso, repeticion, alEmpezar }: { plan: PasoPlan[]; paso:
         {contenidos.map(({ c, inicio }, ci) => (
           <li
             key={`${c.id}-${ci}`}
-            className="caja-entra flex items-center gap-2 rounded-full border-3 border-nino-borde bg-white/80 py-2 pr-4 pl-2"
+            className="caja-entra isolate flex items-center gap-2 rounded-full border-3 border-nino-borde bg-white/80 py-2 pr-4 pl-2"
             style={{ animationDelay: `${ci * RETRASO_CAJA_MS}ms` }}
           >
             <span aria-hidden="true" className="grid size-14 place-items-center rounded-full text-[1.4em]" style={{ background: c.color }}>

@@ -13,7 +13,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ACTIVIDADES, COMO_SE_JUEGA, type Ronda } from '../src/contenido/actividades.ts'
-import { LETRAS as LETRAS_BANCO, fonemaDe } from '../src/contenido/banco.ts'
+import { ALFABETO, LETRAS as LETRAS_BANCO, fonemaDe, sonidosUnidos } from '../src/contenido/banco.ts'
 import { CONTENIDOS } from '../src/contenido/contenidos.ts'
 import { JUEGOS_CONFIGURABLES } from '../src/contenido/plantillas.ts'
 import { COLORES, GROSORES, LETRAS } from '../src/contenido/dibujo.ts'
@@ -56,7 +56,7 @@ function deRonda(r: Ronda) {
       agregar(r.pista, ...r.fichas)
       break
     case 'choque':
-      agregar(`${fonemaDe(r.consonante)}${fonemaDe(r.vocal)}… ${r.consonante + r.vocal}`)
+      agregar(`${sonidosUnidos(r.consonante, r.vocal)}… ${r.consonante + r.vocal}`)
       break
   }
 }
@@ -76,6 +76,8 @@ agregar(
   ...CONTENIDOS.flatMap((c) => c.pasos.map((p) => p.instrucciones)),
   ...[...'ABCDEFGHIJLMNÑOPRSTUVZ'].map((l) => fonemaDe(l.toLowerCase())),
   ...LETRAS_BANCO.map((l) => l.fonema),
+  // El sonido de cada letra del alfabeto: lo dice el teclado y «Escucha y toca la letra».
+  ...ALFABETO.map((l) => l.fonema),
 )
 
 // Premio (Partida.tsx)
@@ -102,7 +104,6 @@ agregar(
   '¿Cómo te sientes hoy?',
   ...Object.values(EMOCIONES).map((e) => e.texto),
   'Mientras esperas a tu profe, ¡revienta los globos!',
-  '¡Es hora del recreo! Revienta los globos mientras tu profe te asigna una sala.',
   'Globos',
   'Tienda',
   'Apagar la música',

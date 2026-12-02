@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { Opcion, Ronda } from '../contenido/actividades.ts'
-import { fonemaDe } from '../contenido/banco.ts'
+import { fonemaDe, sonidosUnidos } from '../contenido/banco.ts'
 import { hablar } from '../lib/audio.ts'
 import { Icono } from '../ui/Icono.tsx'
 import { BotonNino, ImagenNino, useVozAlApuntar } from '../ui/nino.tsx'
@@ -360,7 +360,7 @@ function RondaChoque({ ronda, resuelta, alIntentar }: PropsRonda<'choque'>) {
   const juntar = () => {
     if (fase !== 'separadas') return
     setFase('juntando')
-    hablar(`${fonemaDe(ronda.consonante)}${fonemaDe(ronda.vocal)}… ${ronda.consonante + ronda.vocal}`)
+    hablar(`${sonidosUnidos(ronda.consonante, ronda.vocal)}… ${ronda.consonante + ronda.vocal}`)
     window.setTimeout(() => setFase('unidas'), 1100)
   }
 

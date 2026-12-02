@@ -11,7 +11,7 @@ import {
   type Opcion,
   type Ronda,
 } from './actividades.ts'
-import { CONSONANTES_SILABAS, LETRAS, PALABRAS, PALABRAS_NIVEL_3, VOCALES, fonemaDe, palabra, quitarTildes } from './banco.ts'
+import { CONSONANTES_SILABAS, LETRAS, PALABRAS, PALABRAS_NIVEL_3, VOCALES, fonemaDe, palabra, quitarTildes, silabaLarga, sonidosUnidos } from './banco.ts'
 import { juegoConfigurable } from './plantillas.ts'
 
 // Contenidos de las Bases Curriculares de la Educación Parvularia (MINEDUC,
@@ -109,7 +109,7 @@ function escucharVocal(): Ronda[] {
     estimulo: { audio: v.fonema },
     opciones: mezclar([v, ...tomar(LETRAS_VOCALES.filter((x) => x.id !== v.id), 2)]).map((x) => opcionTexto(x.id, x.grafema, x.fonema)),
     correctaId: v.id,
-    instruccion: `Escucha: ${v.fonema}. Toca la letra que suena ${v.fonema}.`,
+    instruccion: `Escucha: ${v.fonema}. Toca la letra que suena… ${v.fonema}.`,
     pista: `¡Casi! Escucha otra vez: ${v.fonema}.`,
     refuerzo: `¡Muy bien! ${v.fonema}.`,
   }))
@@ -141,7 +141,7 @@ function imagenConVocal(): Ronda[] {
       estimulo: { texto: v.grafema, audio: v.fonema },
       opciones: mezclar([correcta, ...distractores]).map(opcionPalabra),
       correctaId: correcta.id,
-      instruccion: `Escucha: ${v.fonema}. Toca el dibujo que empieza con ${v.fonema}.`,
+      instruccion: `Escucha: ${v.fonema}. Toca el dibujo que empieza con… ${v.fonema}.`,
       pista: `¡Casi! ${v.fonema}… ${correcta.texto}. ¡Otra vez!`,
       refuerzo: `¡Excelente! ${v.fonema}, de ${correcta.texto}.`,
     }
@@ -159,12 +159,12 @@ function escucharSilaba(c: string): Ronda[] {
   return tomar(silabas, RONDAS).map((s) => ({
     tipo: 'elegir',
     item: MAYUS(s),
-    estimulo: { audio: s },
+    estimulo: { audio: silabaLarga(s) },
     opciones: ordenarSilabas(mezclar([s, ...tomar(silabas.filter((x) => x !== s), 2)]))
-      .map((x) => opcionTexto(x, MAYUS(x), x)),
+      .map((x) => opcionTexto(x, MAYUS(x), silabaLarga(x))),
     correctaId: s,
-    instruccion: `Toca la sílaba ${s}.`,
-    pista: `¡Casi! Escucha: ${fonemaDe(c)}${fonemaDe(s[1])}… ${s}. ¡Otra vez!`,
+    instruccion: `Toca la sílaba… ${silabaLarga(s)}.`,
+    pista: `¡Casi! Escucha: ${sonidosUnidos(c, s[1])}… ${silabaLarga(s)}. ¡Otra vez!`,
   }))
 }
 
@@ -177,7 +177,7 @@ function silabaDeLaImagen(c: string): Ronda[] {
       item: MAYUS(s),
       estimulo: { imagen: w.imagen, audio: w.texto },
       opciones: ordenarSilabas(mezclar([s, ...tomar(silabas.filter((x) => x !== s), 2)]))
-        .map((x) => opcionTexto(x, MAYUS(x), x)),
+        .map((x) => opcionTexto(x, MAYUS(x), silabaLarga(x))),
       correctaId: s,
       instruccion: `${w.texto}. ¿Con qué sílaba empieza ${w.texto}?`,
       pista: `¡Casi! ${s}… ${w.texto}. ¡Otra vez!`,
@@ -197,10 +197,10 @@ function imagenDeLaSilaba(c: string): Ronda[] {
     return {
       tipo: 'elegir',
       item: MAYUS(s),
-      estimulo: { texto: MAYUS(s), audio: s },
+      estimulo: { texto: MAYUS(s), audio: silabaLarga(s) },
       opciones: mezclar([correcta, ...distractores]).map(opcionPalabra),
       correctaId: correcta.id,
-      instruccion: `Toca la imagen que empieza con ${s}.`,
+      instruccion: `Toca la imagen que empieza con… ${silabaLarga(s)}.`,
       pista: `¡Casi! ${s}… ${correcta.texto}. ¡Inténtalo otra vez!`,
       refuerzo: `¡Excelente! ${MAYUS(s)}, de ${correcta.texto}.`,
     }

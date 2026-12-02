@@ -40,7 +40,24 @@ if (!url || !clavePublica) {
   throw new Error('Faltan VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en frontend/.env (ver .env.example).')
 }
 
-const supabase = createClient<Database>(url, clavePublica)
+// Sin límite, una petición que se queda colgada (el wifi se cae a mitad) puede
+// esperar minutos: la pantalla no se refresca (useConsulta no lanza otra carga
+// mientras una sigue en camino) y un resultado no pasa a la cola de pendientes.
+// Con el límite falla como cualquier corte de red y se reintenta.
+const LIMITE_PETICION_MS = 30_000
+function fetchConLimite(entrada: RequestInfo | URL, opciones: RequestInit = {}) {
+  if (typeof AbortSignal.timeout !== 'function') return fetch(entrada, opciones)
+  const limite = AbortSignal.timeout(LIMITE_PETICION_MS)
+  const propia = opciones.signal
+  let signal: AbortSignal = limite
+  if (propia) {
+    // Navegadores sin AbortSignal.any: se respeta la señal de quien llama.
+    signal = typeof AbortSignal.any === 'function' ? AbortSignal.any([propia, limite]) : propia
+  }
+  return fetch(entrada, { ...opciones, signal })
+}
+
+const supabase = createClient<Database>(url, clavePublica, { global: { fetch: fetchConLimite } })
 
 type FilaEstudiante = Database['public']['Tables']['estudiantes']['Row']
 
@@ -50,11 +67,16 @@ const POR_PAGINA = 1000
 // Las columnas nuevas de cada ronda llegan con las migraciones. Si la base todavía
 // no las tiene, los reportes se piden con las que haya en vez de fallar.
 const COLUMNAS_RESULTADO = [
-  '*, rondas_resultado(orden, item, intentos, acertada, error, categoria, tiempo_ms, revelada), estudiantes!inner(curso_id)',
-  '*, rondas_resultado(orden, item, intentos, acertada, error), estudiantes!inner(curso_id)',
-  '*, rondas_resultado(orden, item, intentos, acertada), estudiantes!inner(curso_id)',
+  '*, rondas_resultado(orden, item, intentos, acertada, error, categoria, tiempo_ms, revelada)',
+  '*, rondas_resultado(orden, item, intentos, acertada, error)',
+  '*, rondas_resultado(orden, item, intentos, acertada)',
 ] as const
 let columnasResultado = 0
+// La unión con estudiantes solo hace falta para filtrar por curso: por estudiante,
+// cada fila se ahorraría una consulta a estudiantes (y su RLS).
+const POR_CURSO = ', estudiantes!inner(curso_id)'
+// Sin la migración 20261111160000 la base no tiene ultimas_emociones_curso: se usa la vista, como antes.
+let conUltimasEmocionesCurso = true
 // Sin la migración de métricas, los resultados se guardan sin su foto de la partida.
 let conContexto = true
 
@@ -286,6 +308,14 @@ export const repositorioSupabase: Repositorio = {
     )
   },
   async ultimasEmociones(cursoId) {
+    // La función busca la última de cada niño del curso por índice; la vista
+    // recorre todas las emociones de la docente en cada refresco de Salas.
+    if (conUltimasEmocionesCurso) {
+      const respuesta = await supabase.rpc('ultimas_emociones_curso', { p_curso: cursoId })
+      // PGRST202: la base aún no tiene la función.
+      if (respuesta.error?.code === 'PGRST202') conUltimasEmocionesCurso = false
+      else return sinError(respuesta).map((f) => ({ estudianteId: f.estudiante_id, emocion: f.emocion, fecha: f.fecha }))
+    }
     const filas = sinError(
       await supabase
         .from('ultimas_emociones')
@@ -330,25 +360,27 @@ export const repositorioSupabase: Repositorio = {
     }
     sinError(respuesta)
   },
-  async listarResultados({ estudianteId, cursoId, desde }) {
+  async listarResultados({ estudianteId, cursoId, desde, sinRondas }) {
     // PostgREST corta cada respuesta en POR_PAGINA filas (max-rows del
     // proyecto): sin paginar, el historial quedaría truncado en silencio.
     const resultados: ResultadoActividad[] = []
     for (let pagina = 0; ; pagina++) {
+      // Sin rondas basta `*` (no hay columnas de rondas que puedan faltar).
+      const columnas = (sinRondas ? '*' : COLUMNAS_RESULTADO[columnasResultado]) + (cursoId ? POR_CURSO : '')
       let consulta = supabase
         .from('resultados_actividad')
-        .select(COLUMNAS_RESULTADO[columnasResultado] as (typeof COLUMNAS_RESULTADO)[0])
+        .select(columnas as `${(typeof COLUMNAS_RESULTADO)[0]}${typeof POR_CURSO}`)
         .order('fecha', { ascending: false })
         .order('id')
-        .order('orden', { referencedTable: 'rondas_resultado' })
         .range(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA - 1)
+      if (!sinRondas) consulta = consulta.order('orden', { referencedTable: 'rondas_resultado' })
       if (estudianteId) consulta = consulta.eq('estudiante_id', estudianteId)
       if (cursoId) consulta = consulta.eq('estudiantes.curso_id', cursoId)
       if (desde) consulta = consulta.gte('fecha', desde.toISOString())
       const respuesta = await consulta
       // 42703: columna inexistente. La base aún no tiene esa migración: se repite
       // la página sin esas columnas y se recuerda para las siguientes.
-      if (columnasResultado < COLUMNAS_RESULTADO.length - 1 && respuesta.error?.code === '42703') {
+      if (!sinRondas && columnasResultado < COLUMNAS_RESULTADO.length - 1 && respuesta.error?.code === '42703') {
         columnasResultado++
         pagina--
         continue
@@ -362,7 +394,7 @@ export const repositorioSupabase: Repositorio = {
             actividadId: f.actividad_id,
             fecha: f.fecha,
             duracionMs: f.duracion_ms,
-            rondas: f.rondas_resultado.map(
+            rondas: (f.rondas_resultado ?? []).map(
               ({ item, intentos, acertada, error, categoria, tiempo_ms, revelada }): IntentoRonda => ({
                 item,
                 intentos,

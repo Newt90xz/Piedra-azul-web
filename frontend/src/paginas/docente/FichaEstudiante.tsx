@@ -45,9 +45,9 @@ export default function FichaEstudiante() {
   const [falloSala, setFalloSala] = useState(false)
   const { datos: estudiante, error, recargar } = useConsulta(() => repo.obtenerEstudiante(id), [id])
   const { datos: sala, recargar: recargarSala } = useConsulta(async () => {
-    const miembro = (await repo.listarMiembros(cursoId)).find((m) => m.estudianteId === id)
-    if (!miembro) return null
-    return (await repo.listarSalas(cursoId)).find((x) => x.id === miembro.salaId) ?? null
+    const [miembros, salas] = await Promise.all([repo.listarMiembros(cursoId), repo.listarSalas(cursoId)])
+    const miembro = miembros.find((m) => m.estudianteId === id)
+    return (miembro && salas.find((x) => x.id === miembro.salaId)) ?? null
   }, [id, cursoId])
 
   if (error && !estudiante) return <AvisoError alReintentar={recargar} />
@@ -77,7 +77,7 @@ export default function FichaEstudiante() {
                   recargarSala()
                 }}
               >
-                Enviar al recreo
+                Enviar a la sala de espera
               </Boton>
               {falloSala && <span role="alert" className="text-[#b42318]">No se pudo sacar. Intenta otra vez.</span>}
             </p>
@@ -126,10 +126,10 @@ function Avance({ estudianteId }: { estudianteId: string }) {
   // Ítem abierto («categoria|item»): muestra con qué se confundió y sus últimas rondas.
   const [abierto, setAbierto] = useState<string | null>(null)
   const { datos, error, recargar } = useConsulta(
-    async () => ({
-      resultados: await repo.listarResultados({ estudianteId }),
-      emociones: await repo.listarEmociones(estudianteId),
-    }),
+    async () => {
+      const [resultados, emociones] = await Promise.all([repo.listarResultados({ estudianteId }), repo.listarEmociones(estudianteId)])
+      return { resultados, emociones }
+    },
     [estudianteId],
   )
   if (error) return <AvisoError alReintentar={recargar} />

@@ -237,10 +237,14 @@ body {
   line-height: 1;
 }
 /* Minijuego de espera (paginas/alumno/MiniJuego.tsx). */
-/* Por `top` y no por transform: el alto del área cambia con la pantalla. */
+/* El globo parte en `top: 100%` y sube con transform (lo mueve la tarjeta
+   gráfica, sin recalcular la página en cada cuadro). `cqh` es el alto del área,
+   así que el recorrido sigue al tamaño de la pantalla: 100cqh + 8rem es lo mismo
+   que ir de `top: 100%` a `top: -8rem`. */
+.minijuego { container-type: size; }
 @keyframes elevar {
-  from { top: 100%; }
-  to { top: -8rem; }
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(-100cqh - 8rem)); }
 }
 .globo {
   box-shadow: 0 0 0 3px var(--color-contorno), inset -10px -12px 0 rgb(0 0 0 / 0.07);
@@ -303,11 +307,36 @@ body {
 .premio-girar { display: inline-block; animation: latir 1.2s ease-in-out infinite; }
 
 /* Camino del plan (paginas/aula/Secuencia.tsx). */
-@keyframes aqui {
-  0%, 100% { box-shadow: 0 0 0 3px var(--color-contorno), 0 0 0 8px rgb(255 229 138 / 0.9); }
-  50% { box-shadow: 0 0 0 3px var(--color-contorno), 0 0 0 14px rgb(255 229 138 / 0.3); }
+/* El halo late solo con opacidad (animar box-shadow repinta en cada cuadro y
+   cargaba el computador aunque el niño no tocara nada). Dos anillos: el de
+   cerca (hasta 8 px) se aclara y el de lejos (8 a 14 px) aparece. El contorno
+   va en una animación constante para que, con movimiento reducido, quede igual
+   que antes: sin contorno ni halo. El <li> que lo contiene es `isolate`, así el
+   halo queda sobre su fondo y bajo los círculos vecinos. */
+@keyframes aqui-contorno {
+  from, to { box-shadow: 0 0 0 3px var(--color-contorno); }
 }
-.camino-aqui { animation: aqui 1.6s ease-in-out infinite; }
+@keyframes aqui-cerca {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.3; }
+}
+@keyframes aqui-lejos {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.3; }
+}
+.camino-aqui { position: relative; animation: aqui-contorno 1.6s linear infinite; }
+.camino-aqui::before,
+.camino-aqui::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+/* inset desde el borde interior: 3 px de borde + 3 px de contorno. */
+.camino-aqui::before { inset: -6px; box-shadow: 0 0 0 5px rgb(255 229 138); animation: aqui-cerca 1.6s ease-in-out infinite; }
+.camino-aqui::after { inset: -11px; box-shadow: 0 0 0 6px rgb(255 229 138); animation: aqui-lejos 1.6s ease-in-out infinite; }
 
 .protector { background: radial-gradient(circle at 50% 40%, #35588a, #14213d 75%); border: 0; }
 .rebote { animation: rebotar ease-in-out infinite; }

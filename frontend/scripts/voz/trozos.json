@@ -200,44 +200,8 @@
   "texto": "Busca la imagen de la sílaba."
  },
  {
-  "clave": "e56rqtrrj7",
-  "texto": "Busca la que suena aaaa."
- },
- {
-  "clave": "24n3o0bsu10",
-  "texto": "Busca la que suena eeee."
- },
- {
-  "clave": "2116lwor1m0",
-  "texto": "Busca la que suena iiii."
- },
- {
-  "clave": "1x2f98syjdg",
-  "texto": "Busca la que suena llll."
- },
- {
-  "clave": "3l5228toa1",
-  "texto": "Busca la que suena mmmm."
- },
- {
-  "clave": "2f8n7pch8tp",
-  "texto": "Busca la que suena oooo."
- },
- {
-  "clave": "2cm0yvkafid",
-  "texto": "Busca la que suena p."
- },
- {
-  "clave": "1t6f0wpvoxo",
-  "texto": "Busca la que suena ssss."
- },
- {
-  "clave": "1ms0ydaq0dx",
-  "texto": "Busca la que suena t."
- },
- {
-  "clave": "ymuf5btlbs",
-  "texto": "Busca la que suena uuuu."
+  "clave": "1lx9q88mmet",
+  "texto": "Busca la que suena…"
  },
  {
   "clave": "27jo62b7udk",
@@ -634,6 +598,10 @@
  {
   "clave": "1344anjxrft",
   "texto": "Es esta."
+ },
+ {
+  "clave": "84goruwbpa",
+  "texto": "Esa suena…"
  },
  {
   "clave": "bt6iz2whas",
@@ -1464,46 +1432,6 @@
   "texto": "LU, de lupa."
  },
  {
-  "clave": "2btmcjdcjtz",
-  "texto": "La A suena aaaa."
- },
- {
-  "clave": "10mrkq2etyj",
-  "texto": "La E suena eeee."
- },
- {
-  "clave": "1bs9r4nrstz",
-  "texto": "La I suena iiii."
- },
- {
-  "clave": "1mxb8qv9rlb",
-  "texto": "La L suena llll."
- },
- {
-  "clave": "14e23u3wy3w",
-  "texto": "La M suena mmmm."
- },
- {
-  "clave": "1zlp548wwym",
-  "texto": "La O suena oooo."
- },
- {
-  "clave": "2cbtnfcvjs6",
-  "texto": "La P suena p."
- },
- {
-  "clave": "1muptt3jxbs",
-  "texto": "La S suena ssss."
- },
- {
-  "clave": "1aji8rnpl2c",
-  "texto": "La T suena t."
- },
- {
-  "clave": "jea9e9gfac",
-  "texto": "La U suena uuuu."
- },
- {
   "clave": "m5zu8xdgdk",
   "texto": "Las dos empiezan con aaaa."
  },
@@ -1528,16 +1456,16 @@
   "texto": "Las dos empiezan con oooo."
  },
  {
-  "clave": "1x9mkm2nbeq",
-  "texto": "Las dos empiezan con p."
+  "clave": "1z5671brfuz",
+  "texto": "Las dos empiezan con peeee."
  },
  {
   "clave": "1hadds61zhi",
   "texto": "Las dos empiezan con ssss."
  },
  {
-  "clave": "tgkhm3bib7",
-  "texto": "Las dos empiezan con t."
+  "clave": "19wzm9f9jfh",
+  "texto": "Las dos empiezan con teeee."
  },
  {
   "clave": "m5096h8vtz",
@@ -2282,10 +2210,6 @@
  {
   "clave": "2cefhgcws6z",
   "texto": "Revienta los globos en orden para formar taza."
- },
- {
-  "clave": "1zwe8dlp4ms",
-  "texto": "Revienta los globos mientras tu profe te asigna una sala."
  },
  {
   "clave": "ua5qoxjg85",
@@ -4064,48 +3988,12 @@
   "texto": "Toca el botón y mira cómo se juntan los sonidos."
  },
  {
-  "clave": "1sns3i51sp0",
-  "texto": "Toca el dibujo que empieza con aaaa."
- },
- {
-  "clave": "eg8t64dnli",
-  "texto": "Toca el dibujo que empieza con eeee."
- },
- {
   "clave": "1chi6ipw0m6",
   "texto": "Toca el dibujo que empieza con el mismo sonido."
  },
  {
-  "clave": "2byaimnp0q8",
-  "texto": "Toca el dibujo que empieza con iiii."
- },
- {
-  "clave": "1lz7pbrk9mt",
-  "texto": "Toca el dibujo que empieza con llll."
- },
- {
-  "clave": "13jwe4l00d3",
-  "texto": "Toca el dibujo que empieza con mmmm."
- },
- {
-  "clave": "w626db3u0h",
-  "texto": "Toca el dibujo que empieza con oooo."
- },
- {
-  "clave": "el7rjmim43",
-  "texto": "Toca el dibujo que empieza con p."
- },
- {
-  "clave": "1mgg9ojffqo",
-  "texto": "Toca el dibujo que empieza con ssss."
- },
- {
-  "clave": "lim7wvsdjf",
-  "texto": "Toca el dibujo que empieza con t."
- },
- {
-  "clave": "16ybmala40q",
-  "texto": "Toca el dibujo que empieza con uuuu."
+  "clave": "151vatai1xv",
+  "texto": "Toca el dibujo que empieza con…"
  },
  {
   "clave": "sq0fr9yzx4",
@@ -4180,532 +4068,24 @@
   "texto": "Toca la imagen que empieza con so."
  },
  {
+  "clave": "28ecdwd0k49",
+  "texto": "Toca la imagen que empieza con…"
+ },
+ {
   "clave": "1ifl5bxvbmh",
   "texto": "Toca la letra para escuchar cómo suena."
  },
  {
-  "clave": "1r0f9myzvc",
-  "texto": "Toca la letra que suena aaaa."
- },
- {
-  "clave": "1iu3vglnbxt",
-  "texto": "Toca la letra que suena b."
- },
- {
-  "clave": "1kqkx4qhqec",
-  "texto": "Toca la letra que suena d."
- },
- {
-  "clave": "15jc4ywb878",
-  "texto": "Toca la letra que suena doble ve."
- },
- {
-  "clave": "1dhd9e4k3ts",
-  "texto": "Toca la letra que suena eeee."
- },
- {
-  "clave": "1rbt21spjo3",
-  "texto": "Toca la letra que suena ffff."
- },
- {
-  "clave": "1q8c05086a0",
-  "texto": "Toca la letra que suena g."
- },
- {
-  "clave": "13koawnxhg",
-  "texto": "Toca la letra que suena hache."
- },
- {
-  "clave": "269n27y32zw",
-  "texto": "Toca la letra que suena iiii."
- },
- {
-  "clave": "fi1l21ans5",
-  "texto": "Toca la letra que suena jjjj."
- },
- {
-  "clave": "13gm3uqwo7",
-  "texto": "Toca la letra que suena k."
- },
- {
-  "clave": "1ah7c3j0sff",
-  "texto": "Toca la letra que suena ks."
- },
- {
-  "clave": "2e4q0cp3zsw",
-  "texto": "Toca la letra que suena llll."
- },
- {
-  "clave": "21hkrkwfw9l",
-  "texto": "Toca la letra que suena mmmm."
- },
- {
-  "clave": "1ntibqccwgf",
-  "texto": "Toca la letra que suena nnnn."
- },
- {
-  "clave": "17h9mmaev0i",
-  "texto": "Toca la letra que suena oooo."
- },
- {
-  "clave": "196moiygurz",
-  "texto": "Toca la letra que suena p."
- },
- {
-  "clave": "25krb9ro0hd",
-  "texto": "Toca la letra que suena rrrr."
- },
- {
-  "clave": "2171tyyp088",
-  "texto": "Toca la letra que suena ssss."
- },
- {
-  "clave": "1fvzc6ws9ro",
-  "texto": "Toca la letra que suena t."
- },
- {
-  "clave": "1ygjtnhgpo",
-  "texto": "Toca la letra que suena uuuu."
- },
- {
-  "clave": "25bku61ee27",
-  "texto": "Toca la letra que suena yyyy."
- },
- {
-  "clave": "1986whpz3be",
-  "texto": "Toca la letra que suena ññññ."
+  "clave": "27hqa4hdzac",
+  "texto": "Toca la letra que suena…"
  },
  {
   "clave": "1k8rtjcckdy",
   "texto": "Toca la letra y escucha su sonido."
  },
  {
-  "clave": "1b234hjozrt",
-  "texto": "Toca la sílaba ba."
- },
- {
-  "clave": "l66lzybtp1",
-  "texto": "Toca la sílaba be."
- },
- {
-  "clave": "28rl3fngouz",
-  "texto": "Toca la sílaba bi."
- },
- {
-  "clave": "2cdoxts1qjm",
-  "texto": "Toca la sílaba bo."
- },
- {
-  "clave": "1iujimwd7tf",
-  "texto": "Toca la sílaba bu."
- },
- {
-  "clave": "1poz3tszv8g",
-  "texto": "Toca la sílaba ca."
- },
- {
-  "clave": "ju2uls9w0q",
-  "texto": "Toca la sílaba ce."
- },
- {
-  "clave": "u02ie1fh11",
-  "texto": "Toca la sílaba ci."
- },
- {
-  "clave": "12u64v86p8p",
-  "texto": "Toca la sílaba co."
- },
- {
-  "clave": "20bj0drbuax",
-  "texto": "Toca la sílaba cu."
- },
- {
-  "clave": "1gt4ewqqnmp",
-  "texto": "Toca la sílaba da."
- },
- {
-  "clave": "2j28z9ntd0",
-  "texto": "Toca la sílaba de."
- },
- {
-  "clave": "1wp8qovebbp",
-  "texto": "Toca la sílaba di."
- },
- {
-  "clave": "q078cw14sl",
-  "texto": "Toca la sílaba do."
- },
- {
-  "clave": "p2yuglqwxi",
-  "texto": "Toca la sílaba du."
- },
- {
-  "clave": "2b34sg4joed",
-  "texto": "Toca la sílaba fa."
- },
- {
-  "clave": "15a0hu8z6fj",
-  "texto": "Toca la sílaba fe."
- },
- {
-  "clave": "1njgdkz6mg5",
-  "texto": "Toca la sílaba fi."
- },
- {
-  "clave": "vcf37i7v4y",
-  "texto": "Toca la sílaba fo."
- },
- {
-  "clave": "1a2j1c7g82u",
-  "texto": "Toca la sílaba fu."
- },
- {
-  "clave": "t5xt6qqnfd",
-  "texto": "Toca la sílaba ga."
- },
- {
-  "clave": "20ngxo806z9",
-  "texto": "Toca la sílaba ge."
- },
- {
-  "clave": "28wm4ksqfz1",
-  "texto": "Toca la sílaba gi."
- },
- {
-  "clave": "rpoy6kd684",
-  "texto": "Toca la sílaba go."
- },
- {
-  "clave": "2etvqssp9r9",
-  "texto": "Toca la sílaba gu."
- },
- {
-  "clave": "xtzcb8k96r",
-  "texto": "Toca la sílaba ha."
- },
- {
-  "clave": "27ol7m2bsjd",
-  "texto": "Toca la sílaba he."
- },
- {
-  "clave": "p4x24x12z3",
-  "texto": "Toca la sílaba hi."
- },
- {
-  "clave": "28urczp0o25",
-  "texto": "Toca la sílaba ho."
- },
- {
-  "clave": "15q1t1h9yug",
-  "texto": "Toca la sílaba hu."
- },
- {
-  "clave": "14k4262he2b",
-  "texto": "Toca la sílaba ja."
- },
- {
-  "clave": "1j4x0xga9x5",
-  "texto": "Toca la sílaba je."
- },
- {
-  "clave": "1cuwnfrb8oo",
-  "texto": "Toca la sílaba ji."
- },
- {
-  "clave": "yy5wck29rd",
-  "texto": "Toca la sílaba jo."
- },
- {
-  "clave": "26dvh5z2w9z",
-  "texto": "Toca la sílaba ju."
- },
- {
-  "clave": "1n5jvwmm517",
-  "texto": "Toca la sílaba ka."
- },
- {
-  "clave": "1wkourbephk",
-  "texto": "Toca la sílaba ke."
- },
- {
-  "clave": "2ael6bzzwfh",
-  "texto": "Toca la sílaba ki."
- },
- {
-  "clave": "2ibgix9vpg",
-  "texto": "Toca la sílaba ko."
- },
- {
-  "clave": "ez3vrbxtwi",
-  "texto": "Toca la sílaba ku."
- },
- {
-  "clave": "x4lobnsfrb",
-  "texto": "Toca la sílaba la."
- },
- {
-  "clave": "nb22x2gsdu",
-  "texto": "Toca la sílaba le."
- },
- {
-  "clave": "2e1u34en6j3",
-  "texto": "Toca la sílaba li."
- },
- {
-  "clave": "2aavyiyscag",
-  "texto": "Toca la sílaba lo."
- },
- {
-  "clave": "lefqw0zpke",
-  "texto": "Toca la sílaba lu."
- },
- {
-  "clave": "22sielkd8mu",
-  "texto": "Toca la sílaba ma."
- },
- {
-  "clave": "gth23amg7z",
-  "texto": "Toca la sílaba me."
- },
- {
-  "clave": "1q8w6fpsh5h",
-  "texto": "Toca la sílaba mi."
- },
- {
-  "clave": "1xiyjyqk5cv",
-  "texto": "Toca la sílaba mo."
- },
- {
-  "clave": "hl5qrvtl97",
-  "texto": "Toca la sílaba mu."
- },
- {
-  "clave": "pwoce3px5l",
-  "texto": "Toca la sílaba na."
- },
- {
-  "clave": "8ukj68s0dh",
-  "texto": "Toca la sílaba ne."
- },
- {
-  "clave": "1diraptm66s",
-  "texto": "Toca la sílaba ni."
- },
- {
-  "clave": "hr5qau6xq2",
-  "texto": "Toca la sílaba no."
- },
- {
-  "clave": "cknkw3h6qw",
-  "texto": "Toca la sílaba nu."
- },
- {
-  "clave": "24egdyorsfw",
-  "texto": "Toca la sílaba pa."
- },
- {
-  "clave": "2fnjy7phur1",
-  "texto": "Toca la sílaba pe."
- },
- {
-  "clave": "r9qt28mkmk",
-  "texto": "Toca la sílaba pi."
- },
- {
-  "clave": "h0mr38vtl4",
-  "texto": "Toca la sílaba po."
- },
- {
-  "clave": "24b07j0cgbi",
-  "texto": "Toca la sílaba pu."
- },
- {
-  "clave": "7a4m3tv7g0",
-  "texto": "Toca la sílaba que."
- },
- {
-  "clave": "1lk4k1mq2hc",
-  "texto": "Toca la sílaba qui."
- },
- {
-  "clave": "1u1k6gsxudt",
-  "texto": "Toca la sílaba ra."
- },
- {
-  "clave": "dekaatexq",
-  "texto": "Toca la sílaba re."
- },
- {
-  "clave": "7dyd0a3h28",
-  "texto": "Toca la sílaba ri."
- },
- {
-  "clave": "uiokgm9qb4",
-  "texto": "Toca la sílaba ro."
- },
- {
-  "clave": "1edi65ie0nx",
-  "texto": "Toca la sílaba ru."
- },
- {
-  "clave": "1z14fwc3s3",
-  "texto": "Toca la sílaba sa."
- },
- {
-  "clave": "1x0csgpamy8",
-  "texto": "Toca la sílaba se."
- },
- {
-  "clave": "8u7j6c3gin",
-  "texto": "Toca la sílaba si."
- },
- {
-  "clave": "11ejqki1037",
-  "texto": "Toca la sílaba so."
- },
- {
-  "clave": "25dupa36h7m",
-  "texto": "Toca la sílaba su."
- },
- {
-  "clave": "17e4x8oeapt",
-  "texto": "Toca la sílaba ta."
- },
- {
-  "clave": "27cp6ythbbj",
-  "texto": "Toca la sílaba te."
- },
- {
-  "clave": "tayvegewbs",
-  "texto": "Toca la sílaba ti."
- },
- {
-  "clave": "3va19x9xdr",
-  "texto": "Toca la sílaba to."
- },
- {
-  "clave": "28lfal0wsg8",
-  "texto": "Toca la sílaba tu."
- },
- {
-  "clave": "1sj9dv2v25d",
-  "texto": "Toca la sílaba va."
- },
- {
-  "clave": "3h3k6sugdb",
-  "texto": "Toca la sílaba ve."
- },
- {
-  "clave": "1nxbl6rtiru",
-  "texto": "Toca la sílaba vi."
- },
- {
-  "clave": "1w8cvqo138v",
-  "texto": "Toca la sílaba vo."
- },
- {
-  "clave": "27uln1wzazw",
-  "texto": "Toca la sílaba vu."
- },
- {
-  "clave": "1uqcst4vy36",
-  "texto": "Toca la sílaba wa."
- },
- {
-  "clave": "2c00zli21e9",
-  "texto": "Toca la sílaba we."
- },
- {
-  "clave": "mbqoz5lvj5",
-  "texto": "Toca la sílaba wi."
- },
- {
-  "clave": "r4ud4hu2aa",
-  "texto": "Toca la sílaba wo."
- },
- {
-  "clave": "1vwet4ds6ty",
-  "texto": "Toca la sílaba wu."
- },
- {
-  "clave": "uqdrzv26uv",
-  "texto": "Toca la sílaba xa."
- },
- {
-  "clave": "wpmdz9jlw4",
-  "texto": "Toca la sílaba xe."
- },
- {
-  "clave": "1hdqi8lrxn0",
-  "texto": "Toca la sílaba xi."
- },
- {
-  "clave": "249khd63vby",
-  "texto": "Toca la sílaba xo."
- },
- {
-  "clave": "1x0tvt8kjqy",
-  "texto": "Toca la sílaba xu."
- },
- {
-  "clave": "17afbbeemka",
-  "texto": "Toca la sílaba ya."
- },
- {
-  "clave": "v6qlgyyriz",
-  "texto": "Toca la sílaba ye."
- },
- {
-  "clave": "12qkl257wlr",
-  "texto": "Toca la sílaba yi."
- },
- {
-  "clave": "z4wuz3hrdi",
-  "texto": "Toca la sílaba yo."
- },
- {
-  "clave": "cyw6oty6gi",
-  "texto": "Toca la sílaba yu."
- },
- {
-  "clave": "fhxu386vef",
-  "texto": "Toca la sílaba za."
- },
- {
-  "clave": "1wbavz2vqtm",
-  "texto": "Toca la sílaba ze."
- },
- {
-  "clave": "1rd1izdbc41",
-  "texto": "Toca la sílaba zi."
- },
- {
-  "clave": "n5setk7bli",
-  "texto": "Toca la sílaba zo."
- },
- {
-  "clave": "akwedmwiqe",
-  "texto": "Toca la sílaba zu."
- },
- {
-  "clave": "jwnrhdvi30",
-  "texto": "Toca la sílaba ña."
- },
- {
-  "clave": "8zsjooum24",
-  "texto": "Toca la sílaba ñe."
- },
- {
-  "clave": "1btzi34amue",
-  "texto": "Toca la sílaba ñi."
- },
- {
-  "clave": "cvc6u3o48y",
-  "texto": "Toca la sílaba ño."
- },
- {
-  "clave": "4q3q27kpzs",
-  "texto": "Toca la sílaba ñu."
+  "clave": "24yti1mveqe",
+  "texto": "Toca la sílaba…"
  },
  {
   "clave": "yt6rebr6oi",
@@ -4928,16 +4308,16 @@
   "texto": "aaaa y oooo suenan distinto."
  },
  {
-  "clave": "25adkwrfp2x",
-  "texto": "aaaa y p suenan distinto."
+  "clave": "xq91kzmui7",
+  "texto": "aaaa y peeee suenan distinto."
  },
  {
   "clave": "tcem2gnoya",
   "texto": "aaaa y ssss suenan distinto."
  },
  {
-  "clave": "24p3003dxw2",
-  "texto": "aaaa y t suenan distinto."
+  "clave": "nsrv8jp2vl",
+  "texto": "aaaa y teeee suenan distinto."
  },
  {
   "clave": "1xx9sx5qibi",
@@ -5024,20 +4404,12 @@
   "texto": "a…"
  },
  {
-  "clave": "2dic9ba9q67",
-  "texto": "b"
+  "clave": "1s69u20ndrm",
+  "texto": "baaaa"
  },
  {
-  "clave": "1rhjainnsbw",
-  "texto": "b."
- },
- {
-  "clave": "ephlycpmy1",
-  "texto": "ba"
- },
- {
-  "clave": "1317m9fn5cq",
-  "texto": "ba."
+  "clave": "10qnkh16dqi",
+  "texto": "baaaa."
  },
  {
   "clave": "26zj8mfz3oa",
@@ -5048,8 +4420,12 @@
   "texto": "be"
  },
  {
-  "clave": "25ulb81g9z3",
-  "texto": "be."
+  "clave": "1bnhf1m012g",
+  "texto": "beeee"
+ },
+ {
+  "clave": "zlimczughq",
+  "texto": "beeee."
  },
  {
   "clave": "1v4t7hmjwba",
@@ -5060,12 +4436,12 @@
   "texto": "be…"
  },
  {
-  "clave": "tvfj6a77k7",
-  "texto": "bi"
+  "clave": "x09rm1weum",
+  "texto": "biiii"
  },
  {
-  "clave": "1u08tsb69i3",
-  "texto": "bi."
+  "clave": "2yshi8in63",
+  "texto": "biiii."
  },
  {
   "clave": "1cpsyqze7t7",
@@ -5096,24 +4472,28 @@
   "texto": "bol:"
  },
  {
+  "clave": "48449oad4w",
+  "texto": "boooo"
+ },
+ {
+  "clave": "15w4l47hs0k",
+  "texto": "boooo."
+ },
+ {
   "clave": "1ny0wyyg71a",
   "texto": "boooo…"
  },
  {
-  "clave": "1l3mnd80wgt",
-  "texto": "bu"
+  "clave": "ef9jcmgf04",
+  "texto": "buuuu"
  },
  {
-  "clave": "pvikykoyrq",
-  "texto": "bu."
+  "clave": "24pbncjaogs",
+  "texto": "buuuu."
  },
  {
   "clave": "1yohb7eiio6",
   "texto": "buuuu…"
- },
- {
-  "clave": "259fwfz8om",
-  "texto": "c"
  },
  {
   "clave": "1hynanhcode",
@@ -5134,6 +4514,14 @@
  {
   "clave": "1df6fywqrcd",
   "texto": "ca:"
+ },
+ {
+  "clave": "x61211afb1",
+  "texto": "caaaa"
+ },
+ {
+  "clave": "dwz6wrcc3q",
+  "texto": "caaaa."
  },
  {
   "clave": "29ctabfxxvh",
@@ -5168,12 +4556,12 @@
   "texto": "ca…"
  },
  {
-  "clave": "2b8l7c00bgt",
-  "texto": "ce"
+  "clave": "iiq70myq5r",
+  "texto": "ceeee"
  },
  {
-  "clave": "66cn5p2rd",
-  "texto": "ce."
+  "clave": "9utvck62ib",
+  "texto": "ceeee."
  },
  {
   "clave": "26x0mtqh2dj",
@@ -5224,20 +4612,16 @@
   "texto": "cho…"
  },
  {
-  "clave": "oubri4nv99",
-  "texto": "ci"
+  "clave": "1h6tm1ldiy1",
+  "texto": "ciiii"
  },
  {
-  "clave": "ayqr9z77o9",
-  "texto": "ci."
+  "clave": "pv3ve4jmsu",
+  "texto": "ciiii."
  },
  {
   "clave": "24fm1ywk29a",
   "texto": "co"
- },
- {
-  "clave": "1p01900c7s2",
-  "texto": "co."
  },
  {
   "clave": "vbp86h98bc",
@@ -5264,6 +4648,14 @@
   "texto": "coneja…"
  },
  {
+  "clave": "20aeplg3jxe",
+  "texto": "coooo"
+ },
+ {
+  "clave": "2fh2twfeqrx",
+  "texto": "coooo."
+ },
+ {
   "clave": "1nkmye1bmj2",
   "texto": "cor"
  },
@@ -5276,32 +4668,28 @@
   "texto": "co…"
  },
  {
-  "clave": "rq4jtg9n7d",
-  "texto": "cu"
- },
- {
-  "clave": "v7nzdiosyb",
-  "texto": "cu."
- },
- {
   "clave": "14qyzfnxmu8",
   "texto": "cuatro sílabas."
  },
  {
-  "clave": "1bs9vsy6jju",
-  "texto": "d"
+  "clave": "194eslbi19r",
+  "texto": "cuuuu"
  },
  {
-  "clave": "270t0myaig",
-  "texto": "d."
+  "clave": "1whpvw23n8p",
+  "texto": "cuuuu."
  },
  {
   "clave": "749yvcqh7o",
   "texto": "da"
  },
  {
-  "clave": "5puu3t9gqy",
-  "texto": "da."
+  "clave": "20ku1mxzq56",
+  "texto": "daaaa"
+ },
+ {
+  "clave": "29xisx4ttsl",
+  "texto": "daaaa."
  },
  {
   "clave": "1eucjeltigr",
@@ -5336,24 +4724,24 @@
   "texto": "da…"
  },
  {
-  "clave": "1sdwxdn0wa9",
-  "texto": "de"
+  "clave": "kwdct3d0bz",
+  "texto": "deeee"
  },
  {
-  "clave": "9xmiawpuqr",
-  "texto": "de."
+  "clave": "1vzgqzomphl",
+  "texto": "deeee."
  },
  {
   "clave": "18f67zx0ynb",
   "texto": "deeee…"
  },
  {
-  "clave": "2fyr6i3ucar",
-  "texto": "di"
+  "clave": "1lhumqzhnwl",
+  "texto": "diiii"
  },
  {
-  "clave": "od2jy98471",
-  "texto": "di."
+  "clave": "29nhg60k8xz",
+  "texto": "diiii."
  },
  {
   "clave": "14xm7mfncsn",
@@ -5388,16 +4776,24 @@
   "texto": "doble ve."
  },
  {
+  "clave": "15khihvkox0",
+  "texto": "doooo"
+ },
+ {
+  "clave": "1p0ddalnkmp",
+  "texto": "doooo."
+ },
+ {
   "clave": "fb5wrlwqg7",
   "texto": "doooo…"
  },
  {
-  "clave": "2epwh7oyxe0",
-  "texto": "du"
+  "clave": "dgmmmq6mzk",
+  "texto": "duuuu"
  },
  {
-  "clave": "1mk7tbazdt5",
-  "texto": "du."
+  "clave": "24oonsovp22",
+  "texto": "duuuu."
  },
  {
   "clave": "1cgq79v3a2y",
@@ -5432,16 +4828,16 @@
   "texto": "eeee y oooo suenan distinto."
  },
  {
-  "clave": "f63h3cod8d",
-  "texto": "eeee y p suenan distinto."
+  "clave": "1apdh7cthln",
+  "texto": "eeee y peeee suenan distinto."
  },
  {
   "clave": "umjof4t068",
   "texto": "eeee y ssss suenan distinto."
  },
  {
-  "clave": "w8mxj96x1q",
-  "texto": "eeee y t suenan distinto."
+  "clave": "87p735lbau",
+  "texto": "eeee y teeee suenan distinto."
  },
  {
   "clave": "129i2d7ta99",
@@ -5540,16 +4936,12 @@
   "texto": "e…"
  },
  {
-  "clave": "ki96j9x895",
-  "texto": "f"
+  "clave": "9udkakx9lf",
+  "texto": "faaaa"
  },
  {
-  "clave": "xsqz7ndw19",
-  "texto": "fa"
- },
- {
-  "clave": "1faz7o0hc42",
-  "texto": "fa."
+  "clave": "29d866y6lcm",
+  "texto": "faaaa."
  },
  {
   "clave": "hu1lf4yeu3",
@@ -5560,12 +4952,12 @@
   "texto": "fan…"
  },
  {
-  "clave": "p9op94m3kr",
-  "texto": "fe"
+  "clave": "p3rqdnid5q",
+  "texto": "feeee"
  },
  {
-  "clave": "1twjblbkxtd",
-  "texto": "fe."
+  "clave": "npseoh5qzx",
+  "texto": "feeee."
  },
  {
   "clave": "sh2emn60hh",
@@ -5596,12 +4988,12 @@
   "texto": "ffffuuuu…"
  },
  {
-  "clave": "165y1yfmgrq",
-  "texto": "fi"
+  "clave": "6v0kikwoo2",
+  "texto": "fiiii"
  },
  {
-  "clave": "1d0qw40u8wq",
-  "texto": "fi."
+  "clave": "1w6hkeaz30b",
+  "texto": "fiiii."
  },
  {
   "clave": "1xee0gtr19m",
@@ -5640,20 +5032,20 @@
   "texto": "flo…"
  },
  {
-  "clave": "23gy6c95ftr",
-  "texto": "fo"
+  "clave": "1bbuxxkagtg",
+  "texto": "foooo"
  },
  {
-  "clave": "ofpn2d2sng",
-  "texto": "fo."
+  "clave": "hwxmdvjp9z",
+  "texto": "foooo."
  },
  {
-  "clave": "e22990186x",
-  "texto": "fu"
+  "clave": "1vq8v2w5997",
+  "texto": "fuuuu"
  },
  {
-  "clave": "118vn8h7j9h",
-  "texto": "fu."
+  "clave": "28xewmrccr5",
+  "texto": "fuuuu."
  },
  {
   "clave": "229rzr02tmi",
@@ -5666,14 +5058,6 @@
  {
   "clave": "27xkbfy9pf2",
   "texto": "fá:"
- },
- {
-  "clave": "2gfet4owiyz",
-  "texto": "g"
- },
- {
-  "clave": "p8inp35gmv",
-  "texto": "g."
  },
  {
   "clave": "1x8h1y4hqmm",
@@ -5694,6 +5078,14 @@
  {
   "clave": "17q2tbux4cw",
   "texto": "ga:"
+ },
+ {
+  "clave": "1mub4zmcp5d",
+  "texto": "gaaaa"
+ },
+ {
+  "clave": "9x2548li6n",
+  "texto": "gaaaa."
  },
  {
   "clave": "166hzprbfej",
@@ -5772,20 +5164,20 @@
   "texto": "ga…"
  },
  {
-  "clave": "wh74j5qquw",
-  "texto": "ge"
+  "clave": "wjma2ac1f7",
+  "texto": "geeee"
  },
  {
-  "clave": "1eok2dw9hmp",
-  "texto": "ge."
+  "clave": "1ly7c41qmsg",
+  "texto": "geeee."
  },
  {
-  "clave": "6zqexkggnj",
-  "texto": "gi"
+  "clave": "1ppfvjzyhs4",
+  "texto": "giiii"
  },
  {
-  "clave": "1vv5bx4bdov",
-  "texto": "gi."
+  "clave": "1flxva76uwj",
+  "texto": "giiii."
  },
  {
   "clave": "1xr4z0ygp0q",
@@ -5796,40 +5188,44 @@
   "texto": "gle…"
  },
  {
-  "clave": "1qglbu08a75",
-  "texto": "go"
+  "clave": "8gcd96ylzh",
+  "texto": "goooo"
  },
  {
-  "clave": "1k1gkgk01qf",
-  "texto": "go."
+  "clave": "1beeolaiu1",
+  "texto": "goooo."
  },
  {
   "clave": "lidlq6x2hg",
   "texto": "goooo…"
  },
  {
-  "clave": "1bshmqdrqvu",
-  "texto": "gu"
+  "clave": "2fsn0t09z96",
+  "texto": "gueeee"
  },
  {
-  "clave": "14mwtw3c74j",
-  "texto": "gu."
+  "clave": "1pojqn1w9sp",
+  "texto": "gueeee."
+ },
+ {
+  "clave": "hzkwb9v4p",
+  "texto": "guuuu"
+ },
+ {
+  "clave": "1pz37g6hkni",
+  "texto": "guuuu."
  },
  {
   "clave": "rhfoanlwo4",
   "texto": "guuuu…"
  },
  {
-  "clave": "13bkqrc25ti",
-  "texto": "h"
+  "clave": "4ltmjavpo1",
+  "texto": "haaaa"
  },
  {
-  "clave": "7fpfktqzzr",
-  "texto": "ha"
- },
- {
-  "clave": "10oizh8l01b",
-  "texto": "ha."
+  "clave": "pnh8gbvdu3",
+  "texto": "haaaa."
  },
  {
   "clave": "qqc9xj2em5",
@@ -5844,8 +5240,12 @@
   "texto": "he"
  },
  {
-  "clave": "25cw3c0xxg6",
-  "texto": "he."
+  "clave": "dldu6zalh5",
+  "texto": "heeee"
+ },
+ {
+  "clave": "rrsqhnvc73",
+  "texto": "heeee."
  },
  {
   "clave": "bcgxij06dj",
@@ -5876,32 +5276,36 @@
   "texto": "he…"
  },
  {
-  "clave": "16alibazjg7",
-  "texto": "hi"
+  "clave": "a2spl6fl3o",
+  "texto": "hiiii"
  },
  {
-  "clave": "2atdd10hwjx",
-  "texto": "hi."
+  "clave": "rtzmy4vrfn",
+  "texto": "hiiii."
  },
  {
   "clave": "29tq9ppnr6c",
   "texto": "ho"
  },
  {
-  "clave": "1n87yd3tes",
-  "texto": "ho."
+  "clave": "m4xhlp0xa3",
+  "texto": "hoooo"
+ },
+ {
+  "clave": "1rxy1qs2w8p",
+  "texto": "hoooo."
  },
  {
   "clave": "22bwga7emf4",
   "texto": "ho…"
  },
  {
-  "clave": "pnmu3uf8kc",
-  "texto": "hu"
+  "clave": "wk4v4ulc6w",
+  "texto": "huuuu"
  },
  {
-  "clave": "24hwdaezynw",
-  "texto": "hu."
+  "clave": "1hh1an4wcow",
+  "texto": "huuuu."
  },
  {
   "clave": "2ah1ik0fwzy",
@@ -5952,16 +5356,16 @@
   "texto": "iiii y oooo suenan distinto."
  },
  {
-  "clave": "11f363som8c",
-  "texto": "iiii y p suenan distinto."
+  "clave": "7x51ytewme",
+  "texto": "iiii y peeee suenan distinto."
  },
  {
   "clave": "ce3cs71xox",
   "texto": "iiii y ssss suenan distinto."
  },
  {
-  "clave": "2cuhcso2h00",
-  "texto": "iiii y t suenan distinto."
+  "clave": "p975z4hz2r",
+  "texto": "iiii y teeee suenan distinto."
  },
  {
   "clave": "ooo9cdsox",
@@ -6016,10 +5420,6 @@
   "texto": "i…"
  },
  {
-  "clave": "19egyz7ekzo",
-  "texto": "j"
- },
- {
   "clave": "hbondudmkl",
   "texto": "ja"
  },
@@ -6040,20 +5440,28 @@
   "texto": "ja:"
  },
  {
-  "clave": "d9lb8ii8qn",
-  "texto": "je"
+  "clave": "232quxhlwrj",
+  "texto": "jaaaa"
  },
  {
-  "clave": "158echa5ocv",
-  "texto": "je."
+  "clave": "238c8n7ss40",
+  "texto": "jaaaa."
  },
  {
-  "clave": "24jt93fz8oj",
-  "texto": "ji"
+  "clave": "14yiil8wytu",
+  "texto": "jeeee"
  },
  {
-  "clave": "itr7cdzit",
-  "texto": "ji."
+  "clave": "1nj40ftrzh",
+  "texto": "jeeee."
+ },
+ {
+  "clave": "2ewoqhfvhh",
+  "texto": "jiiii"
+ },
+ {
+  "clave": "1z756outj5y",
+  "texto": "jiiii."
  },
  {
   "clave": "1c2yaos58mo",
@@ -6096,84 +5504,84 @@
   "texto": "jo:"
  },
  {
-  "clave": "2aah4dweadp",
-  "texto": "ju"
+  "clave": "q866indnts",
+  "texto": "joooo"
  },
  {
-  "clave": "1de5u003ef9",
-  "texto": "ju."
+  "clave": "1vy3ahs4fjp",
+  "texto": "joooo."
  },
  {
-  "clave": "12lc5qr19mk",
-  "texto": "k"
+  "clave": "hihl5yzuxs",
+  "texto": "juuuu"
  },
  {
-  "clave": "1vsyyzs7xlm",
-  "texto": "k."
+  "clave": "cpeje49bht",
+  "texto": "juuuu."
  },
  {
-  "clave": "1lgr1cmvqhl",
-  "texto": "ka"
+  "clave": "dmknn5kr45",
+  "texto": "kaaaa"
  },
  {
-  "clave": "v907cargit",
-  "texto": "ka."
+  "clave": "24ie20kzbax",
+  "texto": "kaaaa."
  },
  {
   "clave": "alnau0a1a1",
   "texto": "kaaaa…"
  },
  {
-  "clave": "24tn8uyg35v",
-  "texto": "ke"
+  "clave": "14r2brw1ag3",
+  "texto": "keeee"
  },
  {
-  "clave": "13pqeopkopw",
-  "texto": "ke."
+  "clave": "1vleu3chp64",
+  "texto": "keeee."
  },
  {
   "clave": "1vq4lrybyi8",
   "texto": "keeee…"
  },
  {
-  "clave": "1fnt7tqvb2g",
-  "texto": "ki"
+  "clave": "21lew5oxjsn",
+  "texto": "kiiii"
  },
  {
-  "clave": "xlfon6bh5b",
-  "texto": "ki."
+  "clave": "gtc960qv8m",
+  "texto": "kiiii."
  },
  {
   "clave": "2eqt1inni5g",
   "texto": "kiiii…"
  },
  {
-  "clave": "2epjwalc7dt",
-  "texto": "ko"
+  "clave": "13lfdivtvu6",
+  "texto": "koooo"
  },
  {
-  "clave": "2givrgt0rub",
-  "texto": "ko."
+  "clave": "24ecleu08v5",
+  "texto": "koooo."
  },
  {
   "clave": "1j2yrzpoa7v",
   "texto": "koooo…"
  },
  {
-  "clave": "1pq55swr9kj",
-  "texto": "ks"
+  "clave": "f1wbq35613",
+  "texto": "ksss"
  },
  {
-  "clave": "1jtduplyjzh",
-  "texto": "ks."
+  "clave": "htlu1bf146",
+  "texto": "ksss."
  },
  {
-  "clave": "a4dqpmzbtd",
-  "texto": "ku"
+  "clave": "1e5iuznduvu",
+  "texto": "kuuuu"
  },
  {
-  "clave": "1cah5n9zsk2",
-  "texto": "ku."
+  "clave": "yohyj2wvnq",
+  "texto": "kuuuu."
  },
  {
   "clave": "1w9lxwhby7q",
@@ -6196,6 +5604,14 @@
   "texto": "la:"
  },
  {
+  "clave": "1syn6209r66",
+  "texto": "laaaa"
+ },
+ {
+  "clave": "one32tpq6l",
+  "texto": "laaaa."
+ },
+ {
   "clave": "hkwsyi3i9f",
   "texto": "la…"
  },
@@ -6210,10 +5626,6 @@
  {
   "clave": "288r88qy2az",
   "texto": "le, de león."
- },
- {
-  "clave": "gohglxfau4",
-  "texto": "le."
  },
  {
   "clave": "1buhzcocr73",
@@ -6262,6 +5674,14 @@
  {
   "clave": "28q8ghqni4z",
   "texto": "leche…"
+ },
+ {
+  "clave": "106a0s927ku",
+  "texto": "leeee"
+ },
+ {
+  "clave": "29smgs97nu0",
+  "texto": "leeee."
  },
  {
   "clave": "nmv42vds4y",
@@ -6316,8 +5736,12 @@
   "texto": "li, de limón."
  },
  {
-  "clave": "16o1vggko3g",
-  "texto": "li."
+  "clave": "76lo64do9k",
+  "texto": "liiii"
+ },
+ {
+  "clave": "1xpc8jziwa5",
+  "texto": "liiii."
  },
  {
   "clave": "1x628rg0kug",
@@ -6424,16 +5848,16 @@
   "texto": "llll y oooo suenan distinto."
  },
  {
-  "clave": "26useqvdrw8",
-  "texto": "llll y p suenan distinto."
+  "clave": "6jlbh0uhpm",
+  "texto": "llll y peeee suenan distinto."
  },
  {
   "clave": "shhopssvk7",
   "texto": "llll y ssss suenan distinto."
  },
  {
-  "clave": "13ilpqcyk9b",
-  "texto": "llll y t suenan distinto."
+  "clave": "1x24jte6nkk",
+  "texto": "llll y teeee suenan distinto."
  },
  {
   "clave": "drgno3b9i7",
@@ -6488,10 +5912,6 @@
   "texto": "lo, de lobo."
  },
  {
-  "clave": "1fk4kcp4id8",
-  "texto": "lo."
- },
- {
   "clave": "1aznymw401x",
   "texto": "lobo"
  },
@@ -6532,6 +5952,14 @@
   "texto": "lobo…"
  },
  {
+  "clave": "esbyb6rlbr",
+  "texto": "loooo"
+ },
+ {
+  "clave": "1a6xw2xlblx",
+  "texto": "loooo."
+ },
+ {
   "clave": "23tlg6yeu3y",
   "texto": "lo…"
  },
@@ -6546,10 +5974,6 @@
  {
   "clave": "1yufiugi2ta",
   "texto": "lu, de lupa."
- },
- {
-  "clave": "1e69exd0u0b",
-  "texto": "lu."
  },
  {
   "clave": "9b9osz207q",
@@ -6668,6 +6092,14 @@
   "texto": "lupa…"
  },
  {
+  "clave": "rrxfos3a5s",
+  "texto": "luuuu"
+ },
+ {
+  "clave": "1ojoejyptpu",
+  "texto": "luuuu."
+ },
+ {
   "clave": "2abnqe9qh6i",
   "texto": "lu…"
  },
@@ -6750,6 +6182,14 @@
  {
   "clave": "1dpjbvb6as8",
   "texto": "ma:"
+ },
+ {
+  "clave": "vct9wuz63e",
+  "texto": "maaaa"
+ },
+ {
+  "clave": "1wmk4jpz2fe",
+  "texto": "maaaa."
  },
  {
   "clave": "d7wjgo24p2",
@@ -7132,16 +6572,24 @@
   "texto": "me"
  },
  {
-  "clave": "1dbp52qza8g",
-  "texto": "me."
+  "clave": "1q9o9z2yjt3",
+  "texto": "meeee"
+ },
+ {
+  "clave": "haijyiv5p0",
+  "texto": "meeee."
  },
  {
   "clave": "1pu3w6g3iwc",
   "texto": "mi"
  },
  {
-  "clave": "1soqjomfm0r",
-  "texto": "mi."
+  "clave": "1n1l28mbxun",
+  "texto": "miiii"
+ },
+ {
+  "clave": "bhmx27aga7",
+  "texto": "miiii."
  },
  {
   "clave": "958v9tpu75",
@@ -7172,16 +6620,16 @@
   "texto": "mmmm y oooo suenan distinto."
  },
  {
-  "clave": "17a3ibvn477",
-  "texto": "mmmm y p suenan distinto."
+  "clave": "1wj7u07885q",
+  "texto": "mmmm y peeee suenan distinto."
  },
  {
   "clave": "1fkkwd4xbo7",
   "texto": "mmmm y ssss suenan distinto."
  },
  {
-  "clave": "2auachzgu67",
-  "texto": "mmmm y t suenan distinto."
+  "clave": "19q43v6o06h",
+  "texto": "mmmm y teeee suenan distinto."
  },
  {
   "clave": "1p7siddswlf",
@@ -7238,10 +6686,6 @@
  {
   "clave": "1u9avtg47us",
   "texto": "mo, de moto."
- },
- {
-  "clave": "20i0tod2pny",
-  "texto": "mo."
  },
  {
   "clave": "58zjkvhci2",
@@ -7302,6 +6746,14 @@
  {
   "clave": "n172pw7f2m",
   "texto": "mono…"
+ },
+ {
+  "clave": "1l98aj3ipls",
+  "texto": "moooo"
+ },
+ {
+  "clave": "1b3cx6rax16",
+  "texto": "moooo."
  },
  {
   "clave": "25cfwvq7pur",
@@ -7384,8 +6836,12 @@
   "texto": "mu, de muñeca."
  },
  {
-  "clave": "1po5ddtslh9",
-  "texto": "mu."
+  "clave": "ihjcy8ss08",
+  "texto": "muuuu"
+ },
+ {
+  "clave": "786l4u3grl",
+  "texto": "muuuu."
  },
  {
   "clave": "xx6nzwt9p8",
@@ -7464,10 +6920,6 @@
   "texto": "món:"
  },
  {
-  "clave": "257sgfskeci",
-  "texto": "n"
- },
- {
   "clave": "j7a1sgfn",
   "texto": "na"
  },
@@ -7488,6 +6940,14 @@
   "texto": "na:"
  },
  {
+  "clave": "pxgj8sy2ny",
+  "texto": "naaaa"
+ },
+ {
+  "clave": "hxyb3gfp82",
+  "texto": "naaaa."
+ },
+ {
   "clave": "kktu1m971i",
   "texto": "na…"
  },
@@ -7496,8 +6956,12 @@
   "texto": "ne"
  },
  {
-  "clave": "1ol42lxrvmq",
-  "texto": "ne."
+  "clave": "1hnaao46kz4",
+  "texto": "neeee"
+ },
+ {
+  "clave": "2dew2svpued",
+  "texto": "neeee."
  },
  {
   "clave": "28aah0c6ozl",
@@ -7508,8 +6972,12 @@
   "texto": "ni"
  },
  {
-  "clave": "13nppv5axwb",
-  "texto": "ni."
+  "clave": "14qbv51kh6m",
+  "texto": "niiii"
+ },
+ {
+  "clave": "168exar5fkv",
+  "texto": "niiii."
  },
  {
   "clave": "1tnepxnm74w",
@@ -7712,16 +7180,24 @@
   "texto": "noche…"
  },
  {
+  "clave": "w7v1rqfeam",
+  "texto": "noooo"
+ },
+ {
+  "clave": "1mh7f41fpw",
+  "texto": "noooo."
+ },
+ {
   "clave": "28uzb99f2fy",
   "texto": "no…"
  },
  {
-  "clave": "13pa122s0gh",
-  "texto": "nu"
+  "clave": "1nn0nxqjhh9",
+  "texto": "nuuuu"
  },
  {
-  "clave": "5kakn2y6em",
-  "texto": "nu."
+  "clave": "106s3uyysel",
+  "texto": "nuuuu."
  },
  {
   "clave": "1ary8j0qx6",
@@ -7772,16 +7248,16 @@
   "texto": "oooo y mmmm suenan distinto."
  },
  {
-  "clave": "1ik2c7xpq0d",
-  "texto": "oooo y p suenan distinto."
+  "clave": "nw0gthq3mm",
+  "texto": "oooo y peeee suenan distinto."
  },
  {
   "clave": "2fjxshxg6ib",
   "texto": "oooo y ssss suenan distinto."
  },
  {
-  "clave": "e7k9e5mnvs",
-  "texto": "oooo y t suenan distinto."
+  "clave": "15o0dky9m3a",
+  "texto": "oooo y teeee suenan distinto."
  },
  {
   "clave": "18h9kolbblm",
@@ -7836,62 +7312,6 @@
   "texto": "o…"
  },
  {
-  "clave": "112izaeuwtx",
-  "texto": "p"
- },
- {
-  "clave": "ma0fsg3ln7",
-  "texto": "p y aaaa suenan distinto."
- },
- {
-  "clave": "1i6b54abf88",
-  "texto": "p y eeee suenan distinto."
- },
- {
-  "clave": "1yxea1tncg5",
-  "texto": "p y iiii suenan distinto."
- },
- {
-  "clave": "1gs0jvrw80s",
-  "texto": "p y llll suenan distinto."
- },
- {
-  "clave": "1sosr3vlp3u",
-  "texto": "p y mmmm suenan distinto."
- },
- {
-  "clave": "yrlxrllvbq",
-  "texto": "p y oooo suenan distinto."
- },
- {
-  "clave": "v515w6br2l",
-  "texto": "p y ssss suenan distinto."
- },
- {
-  "clave": "v7vh1u5ids",
-  "texto": "p y t suenan distinto."
- },
- {
-  "clave": "xo8oslroci",
-  "texto": "p y uuuu suenan distinto."
- },
- {
-  "clave": "1pe55x248d5",
-  "texto": "p, de pato."
- },
- {
-  "clave": "znwysdfkl8",
-  "texto": "p, de pelota."
- },
- {
-  "clave": "n7xmxk6xit",
-  "texto": "p, de perro."
- },
- {
-  "clave": "2906lnr9tgy",
-  "texto": "p."
- },
- {
   "clave": "1k6pmod2xao",
   "texto": "pa"
  },
@@ -7912,6 +7332,14 @@
   "texto": "pa:"
  },
  {
+  "clave": "20j4x6jxfge",
+  "texto": "paaaa"
+ },
+ {
+  "clave": "3n9zs46x2",
+  "texto": "paaaa."
+ },
+ {
   "clave": "z0j3to8eqo",
   "texto": "paaaa…"
  },
@@ -7924,40 +7352,40 @@
   "texto": "pan tiene 1:"
  },
  {
-  "clave": "1044x3nc2ue",
-  "texto": "pan y papá empiezan con p."
+  "clave": "fyuud4cuk6",
+  "texto": "pan y papá empiezan con peeee."
  },
  {
-  "clave": "1upawy0rl9d",
-  "texto": "pan y parque empiezan con p."
+  "clave": "142q8sein45",
+  "texto": "pan y parque empiezan con peeee."
  },
  {
-  "clave": "wus5xlk49l",
-  "texto": "pan y pato empiezan con p."
+  "clave": "197s35ujm7",
+  "texto": "pan y pato empiezan con peeee."
  },
  {
-  "clave": "1g655ee92u1",
-  "texto": "pan y pelota empiezan con p."
+  "clave": "25pidchnu5g",
+  "texto": "pan y pelota empiezan con peeee."
  },
  {
-  "clave": "1iqajmvsh8n",
-  "texto": "pan y pera empiezan con p."
+  "clave": "1qlvm737ne4",
+  "texto": "pan y pera empiezan con peeee."
  },
  {
-  "clave": "1c5hdz1fzzk",
-  "texto": "pan y perro empiezan con p."
+  "clave": "1e1dj0ejzyf",
+  "texto": "pan y perro empiezan con peeee."
  },
  {
-  "clave": "vkig144ucd",
-  "texto": "pan y playa empiezan con p."
+  "clave": "2gibjblihrx",
+  "texto": "pan y playa empiezan con peeee."
  },
  {
-  "clave": "2dy6hmkxt07",
-  "texto": "pan y pollito empiezan con p."
+  "clave": "1b8c780i9lx",
+  "texto": "pan y pollito empiezan con peeee."
  },
  {
-  "clave": "20ehm56juh0",
-  "texto": "pan y puma empiezan con p."
+  "clave": "egpwshji5s",
+  "texto": "pan y puma empiezan con peeee."
  },
  {
   "clave": "10nmdk1wb17",
@@ -7996,40 +7424,40 @@
   "texto": "papá y mapa terminan en pa."
  },
  {
-  "clave": "jgpoik2rw2",
-  "texto": "papá y pan empiezan con p."
+  "clave": "1ivyiva4hls",
+  "texto": "papá y pan empiezan con peeee."
  },
  {
-  "clave": "17m9hmz82yk",
-  "texto": "papá y parque empiezan con p."
+  "clave": "1kriz0kf29c",
+  "texto": "papá y parque empiezan con peeee."
  },
  {
-  "clave": "apuxok7dya",
-  "texto": "papá y pato empiezan con p."
+  "clave": "2cfb694ugho",
+  "texto": "papá y pato empiezan con peeee."
  },
  {
-  "clave": "g9v5pd4yh",
-  "texto": "papá y pelota empiezan con p."
+  "clave": "1do7k096s5m",
+  "texto": "papá y pelota empiezan con peeee."
  },
  {
-  "clave": "19jt33yowg6",
-  "texto": "papá y pera empiezan con p."
+  "clave": "2bfsnjkbrf4",
+  "texto": "papá y pera empiezan con peeee."
  },
  {
-  "clave": "pklvvqsm7t",
-  "texto": "papá y perro empiezan con p."
+  "clave": "14mmn6titsb",
+  "texto": "papá y perro empiezan con peeee."
  },
  {
-  "clave": "1dvidbn7xko",
-  "texto": "papá y playa empiezan con p."
+  "clave": "i693hnybwg",
+  "texto": "papá y playa empiezan con peeee."
  },
  {
-  "clave": "1x1mwt5ewrg",
-  "texto": "papá y pollito empiezan con p."
+  "clave": "1o14tmw13yu",
+  "texto": "papá y pollito empiezan con peeee."
  },
  {
-  "clave": "tqg7ua9dys",
-  "texto": "papá y puma empiezan con p."
+  "clave": "1vw42qhg67k",
+  "texto": "papá y puma empiezan con peeee."
  },
  {
   "clave": "227gxo1jrfw",
@@ -8056,40 +7484,40 @@
   "texto": "parque tiene 2:"
  },
  {
-  "clave": "34fxt57jy5",
-  "texto": "parque y pan empiezan con p."
+  "clave": "vrjrgrc1li",
+  "texto": "parque y pan empiezan con peeee."
  },
  {
-  "clave": "2pja36pzc2",
-  "texto": "parque y papá empiezan con p."
+  "clave": "1sjqqxqrp4h",
+  "texto": "parque y papá empiezan con peeee."
  },
  {
-  "clave": "c9n6xdchxd",
-  "texto": "parque y pato empiezan con p."
+  "clave": "35cpycfm1m",
+  "texto": "parque y pato empiezan con peeee."
  },
  {
-  "clave": "1nzjpqrlabp",
-  "texto": "parque y pelota empiezan con p."
+  "clave": "lg402jsb8y",
+  "texto": "parque y pelota empiezan con peeee."
  },
  {
-  "clave": "12268iku0uh",
-  "texto": "parque y pera empiezan con p."
+  "clave": "wcnn7uonam",
+  "texto": "parque y pera empiezan con peeee."
  },
  {
-  "clave": "23piw0mkti9",
-  "texto": "parque y perro empiezan con p."
+  "clave": "1rjhtnioe24",
+  "texto": "parque y perro empiezan con peeee."
  },
  {
-  "clave": "k3mygs5xb2",
-  "texto": "parque y playa empiezan con p."
+  "clave": "1jpv30a5siz",
+  "texto": "parque y playa empiezan con peeee."
  },
  {
-  "clave": "lt1u9ipc61",
-  "texto": "parque y pollito empiezan con p."
+  "clave": "1c4avp8otgi",
+  "texto": "parque y pollito empiezan con peeee."
  },
  {
-  "clave": "2eu839jpzgm",
-  "texto": "parque y puma empiezan con p."
+  "clave": "pj3wr9d5ar",
+  "texto": "parque y puma empiezan con peeee."
  },
  {
   "clave": "1l9s99mfwmp",
@@ -8128,44 +7556,44 @@
   "texto": "pato y moto terminan en to."
  },
  {
-  "clave": "257maqx0eiq",
-  "texto": "pato y pan empiezan con p."
+  "clave": "at9j8h3rtj",
+  "texto": "pato y pan empiezan con peeee."
  },
  {
-  "clave": "bjw6ok1txs",
-  "texto": "pato y papá empiezan con p."
+  "clave": "enotkjhw7y",
+  "texto": "pato y papá empiezan con peeee."
  },
  {
-  "clave": "vaw867ufm",
-  "texto": "pato y parque empiezan con p."
+  "clave": "17tjhibuwez",
+  "texto": "pato y parque empiezan con peeee."
  },
  {
-  "clave": "ubd1uzswij",
-  "texto": "pato y pelota empiezan con p."
+  "clave": "dcs8mr6xxg",
+  "texto": "pato y pelota empiezan con peeee."
  },
  {
-  "clave": "y2dunlp9za",
-  "texto": "pato y pera empiezan con p."
+  "clave": "2doslpy65ak",
+  "texto": "pato y pera empiezan con peeee."
  },
  {
-  "clave": "1nrgwcrnx72",
-  "texto": "pato y perro empiezan con p."
+  "clave": "1ledrqq82uu",
+  "texto": "pato y perro empiezan con peeee."
  },
  {
-  "clave": "21f8mrmr6g6",
-  "texto": "pato y playa empiezan con p."
+  "clave": "1fw48dj6s3e",
+  "texto": "pato y playa empiezan con peeee."
  },
  {
-  "clave": "28qqwwb23xb",
-  "texto": "pato y pollito empiezan con p."
+  "clave": "4wn0skh1v3",
+  "texto": "pato y pollito empiezan con peeee."
  },
  {
   "clave": "3a9gemmjs4",
   "texto": "pato y pollito terminan en to."
  },
  {
-  "clave": "1bsod76mc45",
-  "texto": "pato y puma empiezan con p."
+  "clave": "1wrkgns4i6m",
+  "texto": "pato y puma empiezan con peeee."
  },
  {
   "clave": "8oe7l8epgt",
@@ -8200,8 +7628,60 @@
   "texto": "pe, de perro."
  },
  {
-  "clave": "1m0gvzyiswu",
-  "texto": "pe."
+  "clave": "11mg3f0f9rz",
+  "texto": "peeee"
+ },
+ {
+  "clave": "3gs8uf8nxx",
+  "texto": "peeee y aaaa suenan distinto."
+ },
+ {
+  "clave": "13vm4cot6x0",
+  "texto": "peeee y eeee suenan distinto."
+ },
+ {
+  "clave": "e96awnolj6",
+  "texto": "peeee y iiii suenan distinto."
+ },
+ {
+  "clave": "20fbph2lj2",
+  "texto": "peeee y llll suenan distinto."
+ },
+ {
+  "clave": "28mye9tadoz",
+  "texto": "peeee y mmmm suenan distinto."
+ },
+ {
+  "clave": "19i9yrnvasy",
+  "texto": "peeee y oooo suenan distinto."
+ },
+ {
+  "clave": "1ciqcpvy1nc",
+  "texto": "peeee y ssss suenan distinto."
+ },
+ {
+  "clave": "yuk1vy88f7",
+  "texto": "peeee y teeee suenan distinto."
+ },
+ {
+  "clave": "nyje5yy0em",
+  "texto": "peeee y uuuu suenan distinto."
+ },
+ {
+  "clave": "c4x833fc0r",
+  "texto": "peeee, de pato."
+ },
+ {
+  "clave": "11lkrtj4mz6",
+  "texto": "peeee, de pelota."
+ },
+ {
+  "clave": "p49hm2f9di",
+  "texto": "peeee, de perro."
+ },
+ {
+  "clave": "20dt4su82pg",
+  "texto": "peeee."
  },
  {
   "clave": "gp569m5gtk",
@@ -8228,40 +7708,40 @@
   "texto": "pelota y maleta terminan en ta."
  },
  {
-  "clave": "hw89w351l0",
-  "texto": "pelota y pan empiezan con p."
+  "clave": "1zf930o5vl8",
+  "texto": "pelota y pan empiezan con peeee."
  },
  {
-  "clave": "27q8hhcavyh",
-  "texto": "pelota y papá empiezan con p."
+  "clave": "2a6gmrsscam",
+  "texto": "pelota y papá empiezan con peeee."
  },
  {
-  "clave": "drbaxkjitf",
-  "texto": "pelota y parque empiezan con p."
+  "clave": "1lrec5e37sw",
+  "texto": "pelota y parque empiezan con peeee."
  },
  {
-  "clave": "18izl7uwb7v",
-  "texto": "pelota y pato empiezan con p."
+  "clave": "19ah722g49x",
+  "texto": "pelota y pato empiezan con peeee."
  },
  {
-  "clave": "1gtf4c9s0zi",
-  "texto": "pelota y pera empiezan con p."
+  "clave": "26372mn46fx",
+  "texto": "pelota y pera empiezan con peeee."
  },
  {
-  "clave": "11xzqc2j76k",
-  "texto": "pelota y perro empiezan con p."
+  "clave": "1edtqbpxyjw",
+  "texto": "pelota y perro empiezan con peeee."
  },
  {
-  "clave": "105uh0viqtr",
-  "texto": "pelota y playa empiezan con p."
+  "clave": "19efz2g04yj",
+  "texto": "pelota y playa empiezan con peeee."
  },
  {
-  "clave": "ofa4cv9hml",
-  "texto": "pelota y pollito empiezan con p."
+  "clave": "1anpxg0u17h",
+  "texto": "pelota y pollito empiezan con peeee."
  },
  {
-  "clave": "rwqsn1dhqc",
-  "texto": "pelota y puma empiezan con p."
+  "clave": "104yagzvjs6",
+  "texto": "pelota y puma empiezan con peeee."
  },
  {
   "clave": "1ebckezr59a",
@@ -8280,40 +7760,40 @@
   "texto": "pera tiene 2:"
  },
  {
-  "clave": "126zko9aclr",
-  "texto": "pera y pan empiezan con p."
+  "clave": "23idavu9jdr",
+  "texto": "pera y pan empiezan con peeee."
  },
  {
-  "clave": "122pfzpzbx8",
-  "texto": "pera y papá empiezan con p."
+  "clave": "4d57otfaxf",
+  "texto": "pera y papá empiezan con peeee."
  },
  {
-  "clave": "1611x1drh58",
-  "texto": "pera y parque empiezan con p."
+  "clave": "8u43x9kund",
+  "texto": "pera y parque empiezan con peeee."
  },
  {
-  "clave": "140hhjq2uok",
-  "texto": "pera y pato empiezan con p."
+  "clave": "22wa6l3mbrw",
+  "texto": "pera y pato empiezan con peeee."
  },
  {
-  "clave": "gkc0nhw5q9",
-  "texto": "pera y pelota empiezan con p."
+  "clave": "25es6gz8bw7",
+  "texto": "pera y pelota empiezan con peeee."
  },
  {
-  "clave": "2frxpxmg57y",
-  "texto": "pera y perro empiezan con p."
+  "clave": "1r2qtpumum7",
+  "texto": "pera y perro empiezan con peeee."
  },
  {
-  "clave": "1i3jd49yh0p",
-  "texto": "pera y playa empiezan con p."
+  "clave": "okk6sxdxbl",
+  "texto": "pera y playa empiezan con peeee."
  },
  {
-  "clave": "lg8iytoylw",
-  "texto": "pera y pollito empiezan con p."
+  "clave": "uunq1y68cb",
+  "texto": "pera y pollito empiezan con peeee."
  },
  {
-  "clave": "1y5ucd6jwg9",
-  "texto": "pera y puma empiezan con p."
+  "clave": "1ifejt0nc",
+  "texto": "pera y puma empiezan con peeee."
  },
  {
   "clave": "2301axxeziv",
@@ -8332,40 +7812,40 @@
   "texto": "perro tiene 2:"
  },
  {
-  "clave": "ud2dfzmybn",
-  "texto": "perro y pan empiezan con p."
+  "clave": "84mzc5le28",
+  "texto": "perro y pan empiezan con peeee."
  },
  {
-  "clave": "1oy9esbl2og",
-  "texto": "perro y papá empiezan con p."
+  "clave": "1ncqigowrjn",
+  "texto": "perro y papá empiezan con peeee."
  },
  {
-  "clave": "1vndz0p10tw",
-  "texto": "perro y parque empiezan con p."
+  "clave": "1mcnrnyia85",
+  "texto": "perro y parque empiezan con peeee."
  },
  {
-  "clave": "1nccql6cdp2",
-  "texto": "perro y pato empiezan con p."
+  "clave": "1ygk5f0jksd",
+  "texto": "perro y pato empiezan con peeee."
  },
  {
-  "clave": "4fjl8bqbhc",
-  "texto": "perro y pelota empiezan con p."
+  "clave": "2bqkrwn6lmz",
+  "texto": "perro y pelota empiezan con peeee."
  },
  {
-  "clave": "refoy1p5on",
-  "texto": "perro y pera empiezan con p."
+  "clave": "lpnuz4a6wk",
+  "texto": "perro y pera empiezan con peeee."
  },
  {
-  "clave": "zhokgocd6r",
-  "texto": "perro y playa empiezan con p."
+  "clave": "9z6muy7472",
+  "texto": "perro y playa empiezan con peeee."
  },
  {
-  "clave": "1hvqe6drcp4",
-  "texto": "perro y pollito empiezan con p."
+  "clave": "ujqlccz8g2",
+  "texto": "perro y pollito empiezan con peeee."
  },
  {
-  "clave": "1gphpuca1i8",
-  "texto": "perro y puma empiezan con p."
+  "clave": "mz481cx04k",
+  "texto": "perro y puma empiezan con peeee."
  },
  {
   "clave": "1q7a7n6uf9n",
@@ -8384,8 +7864,12 @@
   "texto": "pi"
  },
  {
-  "clave": "1dau3xwgapx",
-  "texto": "pi."
+  "clave": "a9ux5p42tw",
+  "texto": "piiii"
+ },
+ {
+  "clave": "23nvq3f3npa",
+  "texto": "piiii."
  },
  {
   "clave": "15ozlbdu7w2",
@@ -8416,40 +7900,40 @@
   "texto": "playa tiene 2:"
  },
  {
-  "clave": "tlq6jt0ic7",
-  "texto": "playa y pan empiezan con p."
+  "clave": "trkv9tro2p",
+  "texto": "playa y pan empiezan con peeee."
  },
  {
-  "clave": "10935dln3zt",
-  "texto": "playa y papá empiezan con p."
+  "clave": "w3sdmk5aru",
+  "texto": "playa y papá empiezan con peeee."
  },
  {
-  "clave": "20ks034e9oh",
-  "texto": "playa y parque empiezan con p."
+  "clave": "1fb1kzy85fh",
+  "texto": "playa y parque empiezan con peeee."
  },
  {
-  "clave": "10ua42mhdl0",
-  "texto": "playa y pato empiezan con p."
+  "clave": "1x8nf0303kl",
+  "texto": "playa y pato empiezan con peeee."
  },
  {
-  "clave": "l61x71rngu",
-  "texto": "playa y pelota empiezan con p."
+  "clave": "1i9lbhbzc50",
+  "texto": "playa y pelota empiezan con peeee."
  },
  {
-  "clave": "f650zvdfro",
-  "texto": "playa y pera empiezan con p."
+  "clave": "1q1dalo3t8p",
+  "texto": "playa y pera empiezan con peeee."
  },
  {
-  "clave": "2ahg2gm3rfq",
-  "texto": "playa y perro empiezan con p."
+  "clave": "1idewmru1ky",
+  "texto": "playa y perro empiezan con peeee."
  },
  {
-  "clave": "1vocjqk8ac7",
-  "texto": "playa y pollito empiezan con p."
+  "clave": "1oz4ejdig57",
+  "texto": "playa y pollito empiezan con peeee."
  },
  {
-  "clave": "xqr0bzurg3",
-  "texto": "playa y puma empiezan con p."
+  "clave": "23daw7imujc",
+  "texto": "playa y puma empiezan con peeee."
  },
  {
   "clave": "1z39odctz9r",
@@ -8500,44 +7984,44 @@
   "texto": "pollito y moto terminan en to."
  },
  {
-  "clave": "260127bd6vx",
-  "texto": "pollito y pan empiezan con p."
+  "clave": "12q9m8fyod4",
+  "texto": "pollito y pan empiezan con peeee."
  },
  {
-  "clave": "134tuz8y09w",
-  "texto": "pollito y papá empiezan con p."
+  "clave": "c7chkuhvmu",
+  "texto": "pollito y papá empiezan con peeee."
  },
  {
-  "clave": "s3zjy3qbea",
-  "texto": "pollito y parque empiezan con p."
+  "clave": "2cc9npb0rqb",
+  "texto": "pollito y parque empiezan con peeee."
  },
  {
-  "clave": "1xmjud6z3rx",
-  "texto": "pollito y pato empiezan con p."
+  "clave": "ktvx4z7du4",
+  "texto": "pollito y pato empiezan con peeee."
  },
  {
   "clave": "l9wd2cfnup",
   "texto": "pollito y pato terminan en to."
  },
  {
-  "clave": "14q4l5y1e2d",
-  "texto": "pollito y pelota empiezan con p."
+  "clave": "qk6udws6zi",
+  "texto": "pollito y pelota empiezan con peeee."
  },
  {
-  "clave": "1qck55z522x",
-  "texto": "pollito y pera empiezan con p."
+  "clave": "16las917jn1",
+  "texto": "pollito y pera empiezan con peeee."
  },
  {
-  "clave": "2edrokfv83o",
-  "texto": "pollito y perro empiezan con p."
+  "clave": "1ls02x9zsh",
+  "texto": "pollito y perro empiezan con peeee."
  },
  {
-  "clave": "ad1zc5brdq",
-  "texto": "pollito y playa empiezan con p."
+  "clave": "2zmhst0jik",
+  "texto": "pollito y playa empiezan con peeee."
  },
  {
-  "clave": "19lylwjx2gm",
-  "texto": "pollito y puma empiezan con p."
+  "clave": "18wq9du56n8",
+  "texto": "pollito y puma empiezan con peeee."
  },
  {
   "clave": "18won8wdybt",
@@ -8550,6 +8034,14 @@
  {
   "clave": "1pafsrnaa54",
   "texto": "pollito…"
+ },
+ {
+  "clave": "180tp4byqsv",
+  "texto": "poooo"
+ },
+ {
+  "clave": "1xfmvdzlpud",
+  "texto": "poooo."
  },
  {
   "clave": "7nsqgpd6sv",
@@ -8566,10 +8058,6 @@
  {
   "clave": "1xpqbysf00z",
   "texto": "pu, de puma."
- },
- {
-  "clave": "25vdzj95qyf",
-  "texto": "pu."
  },
  {
   "clave": "1uqdjpbsqbj",
@@ -8592,40 +8080,40 @@
   "texto": "puma y mamá terminan en ma."
  },
  {
-  "clave": "ja2lh1ebr3",
-  "texto": "puma y pan empiezan con p."
+  "clave": "clm6avr1lv",
+  "texto": "puma y pan empiezan con peeee."
  },
  {
-  "clave": "lcwe97et8t",
-  "texto": "puma y papá empiezan con p."
+  "clave": "2kun9k03gp",
+  "texto": "puma y papá empiezan con peeee."
  },
  {
-  "clave": "1zr33wbwhxe",
-  "texto": "puma y parque empiezan con p."
+  "clave": "19av6l12z4h",
+  "texto": "puma y parque empiezan con peeee."
  },
  {
-  "clave": "l6u30pywv1",
-  "texto": "puma y pato empiezan con p."
+  "clave": "15sy45t3y7g",
+  "texto": "puma y pato empiezan con peeee."
  },
  {
-  "clave": "cnj51nojrw",
-  "texto": "puma y pelota empiezan con p."
+  "clave": "otby9l93ih",
+  "texto": "puma y pelota empiezan con peeee."
  },
  {
-  "clave": "1x1f8ugoop5",
-  "texto": "puma y pera empiezan con p."
+  "clave": "2bntmf0v3xj",
+  "texto": "puma y pera empiezan con peeee."
  },
  {
-  "clave": "2f5x690a4sn",
-  "texto": "puma y perro empiezan con p."
+  "clave": "1cvsfnlhadv",
+  "texto": "puma y perro empiezan con peeee."
  },
  {
-  "clave": "19o2jt3x0uj",
-  "texto": "puma y playa empiezan con p."
+  "clave": "3582mjyb4h",
+  "texto": "puma y playa empiezan con peeee."
  },
  {
-  "clave": "ir4dutcqcl",
-  "texto": "puma y pollito empiezan con p."
+  "clave": "21vatz90pvc",
+  "texto": "puma y pollito empiezan con peeee."
  },
  {
   "clave": "190uv4k4ns",
@@ -8634,6 +8122,14 @@
  {
   "clave": "fms7sk75k4",
   "texto": "puma…"
+ },
+ {
+  "clave": "aq16348so7",
+  "texto": "puuuu"
+ },
+ {
+  "clave": "1owu2bekg24",
+  "texto": "puuuu."
  },
  {
   "clave": "g1b93mlt0n",
@@ -8656,10 +8152,6 @@
   "texto": "pá:"
  },
  {
-  "clave": "e0ziih3gtj",
-  "texto": "p…"
- },
- {
   "clave": "6fw7msgp7c",
   "texto": "que"
  },
@@ -8670,6 +8162,14 @@
  {
   "clave": "1bi3oxmk5ss",
   "texto": "que:"
+ },
+ {
+  "clave": "1jkcd6pv8xn",
+  "texto": "queeee"
+ },
+ {
+  "clave": "1j4l8vbfzjl",
+  "texto": "queeee."
  },
  {
   "clave": "1y06rzaj4ie",
@@ -8700,16 +8200,12 @@
   "texto": "que…"
  },
  {
-  "clave": "1229sllevm0",
-  "texto": "qui"
+  "clave": "1gm1qxxt4m",
+  "texto": "quiiii"
  },
  {
-  "clave": "2fvqt3a2oxa",
-  "texto": "qui."
- },
- {
-  "clave": "w7tvnd14io",
-  "texto": "r"
+  "clave": "1zp9xmbi4b6",
+  "texto": "quiiii."
  },
  {
   "clave": "190d1wvhwu8",
@@ -8722,6 +8218,14 @@
  {
   "clave": "1fr2sfh8fvh",
   "texto": "ra:"
+ },
+ {
+  "clave": "2aoqh7vr7uz",
+  "texto": "raaaa"
+ },
+ {
+  "clave": "29lkjiv9ghz",
+  "texto": "raaaa."
  },
  {
   "clave": "pojvjbk8li",
@@ -8748,8 +8252,12 @@
   "texto": "re"
  },
  {
-  "clave": "1ciwxac0hxb",
-  "texto": "re."
+  "clave": "y1mnqzhtpz",
+  "texto": "reeee"
+ },
+ {
+  "clave": "4jdq1z6lp9",
+  "texto": "reeee."
  },
  {
   "clave": "1iat3ia1p5v",
@@ -8770,10 +8278,6 @@
  {
   "clave": "1fl9pas07su",
   "texto": "ri"
- },
- {
-  "clave": "1cxqr3yzuet",
-  "texto": "ri."
  },
  {
   "clave": "nscj54laok",
@@ -8908,16 +8412,24 @@
   "texto": "ria:"
  },
  {
+  "clave": "156wnuyq2of",
+  "texto": "riiii"
+ },
+ {
+  "clave": "lf682wxc39",
+  "texto": "riiii."
+ },
+ {
   "clave": "rr9pt62qar",
   "texto": "ri…"
  },
  {
-  "clave": "2895kb4pela",
-  "texto": "ro"
+  "clave": "1mw0wzuaejc",
+  "texto": "roooo"
  },
  {
-  "clave": "glg8r57w0b",
-  "texto": "ro."
+  "clave": "1oesgnmdg2w",
+  "texto": "roooo."
  },
  {
   "clave": "adp6dd29o5",
@@ -8960,12 +8472,12 @@
   "texto": "rrrruuuu…"
  },
  {
-  "clave": "2cidtl1qzoo",
-  "texto": "ru"
+  "clave": "hb43nydo1t",
+  "texto": "ruuuu"
  },
  {
-  "clave": "1dpmirido0u",
-  "texto": "ru."
+  "clave": "1yriu2khxuv",
+  "texto": "ruuuu."
  },
  {
   "clave": "1x48pc11x9f",
@@ -9104,6 +8616,14 @@
   "texto": "sa:"
  },
  {
+  "clave": "aihgx8esbh",
+  "texto": "saaaa"
+ },
+ {
+  "clave": "25vb4de7gp6",
+  "texto": "saaaa."
+ },
+ {
   "clave": "2ee81yzrs7w",
   "texto": "sapo"
  },
@@ -9160,8 +8680,12 @@
   "texto": "se, de semilla."
  },
  {
-  "clave": "y85vrebn1p",
-  "texto": "se."
+  "clave": "s58nve7cs9",
+  "texto": "seeee"
+ },
+ {
+  "clave": "1zkyan7goov",
+  "texto": "seeee."
  },
  {
   "clave": "2ck21dsij8x",
@@ -9232,10 +8756,6 @@
   "texto": "si, de sirena."
  },
  {
-  "clave": "ilumcn9mlc",
-  "texto": "si."
- },
- {
   "clave": "1gzv01c28x0",
   "texto": "sia"
  },
@@ -9254,6 +8774,14 @@
  {
   "clave": "3qcurvh1lr",
   "texto": "sia:"
+ },
+ {
+  "clave": "npae6rhn04",
+  "texto": "siiii"
+ },
+ {
+  "clave": "b4whjokw0u",
+  "texto": "siiii."
  },
  {
   "clave": "1e49lpyl67s",
@@ -9468,6 +8996,14 @@
   "texto": "sol…"
  },
  {
+  "clave": "g1e59wey50",
+  "texto": "soooo"
+ },
+ {
+  "clave": "1tf1enwxeil",
+  "texto": "soooo."
+ },
+ {
   "clave": "1us2epiql00",
   "texto": "sopa"
  },
@@ -9560,12 +9096,12 @@
   "texto": "ssss y oooo suenan distinto."
  },
  {
-  "clave": "2oo20dr789",
-  "texto": "ssss y p suenan distinto."
+  "clave": "2esk04bu2d9",
+  "texto": "ssss y peeee suenan distinto."
  },
  {
-  "clave": "13m3661nlof",
-  "texto": "ssss y t suenan distinto."
+  "clave": "16eiaqibkk1",
+  "texto": "ssss y teeee suenan distinto."
  },
  {
   "clave": "1xy1361em46",
@@ -9616,64 +9152,12 @@
   "texto": "su"
  },
  {
-  "clave": "29hcktr6xrd",
-  "texto": "su."
+  "clave": "26aeql8o315",
+  "texto": "suuuu"
  },
  {
-  "clave": "tf7wgsoqaw",
-  "texto": "t"
- },
- {
-  "clave": "agjms5hcmf",
-  "texto": "t y aaaa suenan distinto."
- },
- {
-  "clave": "sm7z9f3073",
-  "texto": "t y eeee suenan distinto."
- },
- {
-  "clave": "16tzlma6p8n",
-  "texto": "t y iiii suenan distinto."
- },
- {
-  "clave": "1eqrvm2ofb1",
-  "texto": "t y llll suenan distinto."
- },
- {
-  "clave": "1sgk44vc8et",
-  "texto": "t y mmmm suenan distinto."
- },
- {
-  "clave": "uk2n5p3wl5",
-  "texto": "t y oooo suenan distinto."
- },
- {
-  "clave": "1exx4sb9gdn",
-  "texto": "t y p suenan distinto."
- },
- {
-  "clave": "uht8m47avk",
-  "texto": "t y ssss suenan distinto."
- },
- {
-  "clave": "299ruufk1ch",
-  "texto": "t y uuuu suenan distinto."
- },
- {
-  "clave": "1xeua6ht00h",
-  "texto": "t, de taza."
- },
- {
-  "clave": "25gn2uws1zu",
-  "texto": "t, de tomate."
- },
- {
-  "clave": "qamv78zkfi",
-  "texto": "t, de tortuga."
- },
- {
-  "clave": "2aud222pvqo",
-  "texto": "t."
+  "clave": "mmib7uwcjp",
+  "texto": "suuuu."
  },
  {
   "clave": "7sv4gnfz9p",
@@ -9696,6 +9180,14 @@
   "texto": "ta:"
  },
  {
+  "clave": "17hpi3lv4fk",
+  "texto": "taaaa"
+ },
+ {
+  "clave": "tatw8l7hux",
+  "texto": "taaaa."
+ },
+ {
   "clave": "17vm5d79ydz",
   "texto": "taaaa…"
  },
@@ -9712,12 +9204,12 @@
   "texto": "taza tiene 2:"
  },
  {
-  "clave": "1snnemou44b",
-  "texto": "taza y tomate empiezan con t."
+  "clave": "1qk5e3ui3gn",
+  "texto": "taza y tomate empiezan con teeee."
  },
  {
-  "clave": "1rfsgd25d5r",
-  "texto": "taza y tortuga empiezan con t."
+  "clave": "pst9tinmw9",
+  "texto": "taza y tortuga empiezan con teeee."
  },
  {
   "clave": "1zgg7f9nuu3",
@@ -9864,16 +9356,72 @@
   "texto": "te:"
  },
  {
+  "clave": "25kddwgjsqj",
+  "texto": "teeee"
+ },
+ {
+  "clave": "xft6ph8bzt",
+  "texto": "teeee y aaaa suenan distinto."
+ },
+ {
+  "clave": "1x55rshbw2y",
+  "texto": "teeee y eeee suenan distinto."
+ },
+ {
+  "clave": "14by8x7h62e",
+  "texto": "teeee y iiii suenan distinto."
+ },
+ {
+  "clave": "3qho4mi6iy",
+  "texto": "teeee y llll suenan distinto."
+ },
+ {
+  "clave": "1bmgsl409vn",
+  "texto": "teeee y mmmm suenan distinto."
+ },
+ {
+  "clave": "254rmdfxvbp",
+  "texto": "teeee y oooo suenan distinto."
+ },
+ {
+  "clave": "zb5tha22n1",
+  "texto": "teeee y peeee suenan distinto."
+ },
+ {
+  "clave": "225edlzs3z0",
+  "texto": "teeee y ssss suenan distinto."
+ },
+ {
+  "clave": "220ylk73olo",
+  "texto": "teeee y uuuu suenan distinto."
+ },
+ {
+  "clave": "jvsoc2mol6",
+  "texto": "teeee, de taza."
+ },
+ {
+  "clave": "4dkbdugrr0",
+  "texto": "teeee, de tomate."
+ },
+ {
+  "clave": "1qvbsltuigo",
+  "texto": "teeee, de tortuga."
+ },
+ {
+  "clave": "21byj8umqi6",
+  "texto": "teeee."
+ },
+ {
   "clave": "2ar2jib9bf2",
   "texto": "teeee…"
  },
  {
-  "clave": "inpu3f0ivw",
-  "texto": "ti"
+  "clave": "1vb5zoox9m1",
+  "texto": "tiiii"
  },
  {
-  "clave": "unkr9zwxj7",
-  "texto": "ti."
+  "clave": "2fb90gv25bw",
+  "texto": "tiiii."
  },
  {
   "clave": "v9l6ftv9d6",
@@ -9920,12 +9468,12 @@
   "texto": "tomate y elefante terminan en te."
  },
  {
-  "clave": "6kxaarl5ts",
-  "texto": "tomate y taza empiezan con t."
+  "clave": "x979tt6qkc",
+  "texto": "tomate y taza empiezan con teeee."
  },
  {
-  "clave": "1b9hwmj2i5w",
-  "texto": "tomate y tortuga empiezan con t."
+  "clave": "25h82w0cibf",
+  "texto": "tomate y tortuga empiezan con teeee."
  },
  {
   "clave": "179923wd91",
@@ -9934,6 +9482,14 @@
  {
   "clave": "1ds5v4z2h6m",
   "texto": "tomate…"
+ },
+ {
+  "clave": "16hu6x2ktdc",
+  "texto": "toooo"
+ },
+ {
+  "clave": "wi0lyjba5s",
+  "texto": "toooo."
  },
  {
   "clave": "mwroclclnl",
@@ -9952,12 +9508,12 @@
   "texto": "tortuga tiene 3:"
  },
  {
-  "clave": "uihec6cl40",
-  "texto": "tortuga y taza empiezan con t."
+  "clave": "1zh1fvcfm54",
+  "texto": "tortuga y taza empiezan con teeee."
  },
  {
-  "clave": "2e70spra0na",
-  "texto": "tortuga y tomate empiezan con t."
+  "clave": "16cthn76i7v",
+  "texto": "tortuga y tomate empiezan con teeee."
  },
  {
   "clave": "1k2o2t7qwd8",
@@ -9988,8 +9544,12 @@
   "texto": "tu"
  },
  {
-  "clave": "141p4g8vz48",
-  "texto": "tu."
+  "clave": "y5wsdnk2et",
+  "texto": "tuuuu"
+ },
+ {
+  "clave": "16jxpbs01m6",
+  "texto": "tuuuu."
  },
  {
   "clave": "cixzvuq3yi",
@@ -10010,10 +9570,6 @@
  {
   "clave": "iu7yw5mqzj",
   "texto": "tón:"
- },
- {
-  "clave": "kp8nbjlfle",
-  "texto": "t…"
  },
  {
   "clave": "25i2gekeftp",
@@ -10072,16 +9628,16 @@
   "texto": "uuuu y oooo suenan distinto."
  },
  {
-  "clave": "vom1dasask",
-  "texto": "uuuu y p suenan distinto."
+  "clave": "a6nqftdw5t",
+  "texto": "uuuu y peeee suenan distinto."
  },
  {
   "clave": "1jpekmg5zvx",
   "texto": "uuuu y ssss suenan distinto."
  },
  {
-  "clave": "1lyh2bd6by0",
-  "texto": "uuuu y t suenan distinto."
+  "clave": "pp834u8lqo",
+  "texto": "uuuu y teeee suenan distinto."
  },
  {
   "clave": "1vi02uhe00o",
@@ -10124,16 +9680,12 @@
   "texto": "u…"
  },
  {
-  "clave": "26qpedcli9e",
-  "texto": "v"
+  "clave": "lgz75ydrbh",
+  "texto": "vaaaa"
  },
  {
-  "clave": "1cqn0to10en",
-  "texto": "va"
- },
- {
-  "clave": "1agnhjw5mmh",
-  "texto": "va."
+  "clave": "1xyehgwuzn7",
+  "texto": "vaaaa."
  },
  {
   "clave": "2bdj5paskl8",
@@ -10148,20 +9700,20 @@
   "texto": "vas:"
  },
  {
-  "clave": "1j86ib9apqo",
-  "texto": "ve"
+  "clave": "nyz7k38289",
+  "texto": "veeee"
  },
  {
-  "clave": "1bes8ich7id",
-  "texto": "ve."
+  "clave": "1fv26xhbcqp",
+  "texto": "veeee."
  },
  {
-  "clave": "js5wy54huc",
-  "texto": "vi"
+  "clave": "1biuzgcs3oy",
+  "texto": "viiii"
  },
  {
-  "clave": "d2r5a1pjfv",
-  "texto": "vi."
+  "clave": "10bpp5s5v8t",
+  "texto": "viiii."
  },
  {
   "clave": "1i8v9j31wkp",
@@ -10176,100 +9728,100 @@
   "texto": "vión:"
  },
  {
-  "clave": "1mr759s309e",
-  "texto": "vo"
+  "clave": "2z5bgwu1gx",
+  "texto": "voooo"
  },
  {
-  "clave": "sia2p74lkb",
-  "texto": "vo."
+  "clave": "ickdi3n4ow",
+  "texto": "voooo."
  },
  {
-  "clave": "15i6kp5et4j",
-  "texto": "vu"
+  "clave": "2gni5uqnost",
+  "texto": "vuuuu"
  },
  {
-  "clave": "1q207njf10y",
-  "texto": "vu."
+  "clave": "wpx2ls6bdb",
+  "texto": "vuuuu."
  },
  {
-  "clave": "1xfilq2p5pi",
-  "texto": "wa"
+  "clave": "1yw57y70kho",
+  "texto": "waaaa"
  },
  {
-  "clave": "2enju4lxraf",
-  "texto": "wa."
+  "clave": "1s70o951y4g",
+  "texto": "waaaa."
  },
  {
-  "clave": "1xma9l6076c",
-  "texto": "we"
+  "clave": "116qxvpgguh",
+  "texto": "weeee"
  },
  {
-  "clave": "a21mysgb0t",
-  "texto": "we."
+  "clave": "153ho58709y",
+  "texto": "weeee."
  },
  {
-  "clave": "cl7pzbq7r9",
-  "texto": "wi"
+  "clave": "1vvjslgqv",
+  "texto": "wiiii"
  },
  {
-  "clave": "1pvrs7eno08",
-  "texto": "wi."
+  "clave": "sak9r82ppd",
+  "texto": "wiiii."
  },
  {
-  "clave": "cq9ea81td7",
-  "texto": "wo"
+  "clave": "1o6yu9npq5f",
+  "texto": "woooo"
  },
  {
-  "clave": "276tmem0l2h",
-  "texto": "wo."
+  "clave": "1wmltn4kd27",
+  "texto": "woooo."
  },
  {
-  "clave": "hetcrvwfs5",
-  "texto": "wu"
+  "clave": "28dibacsupi",
+  "texto": "wuuuu"
  },
  {
-  "clave": "begi5jp6wj",
-  "texto": "wu."
+  "clave": "nb58iif28h",
+  "texto": "wuuuu."
  },
  {
-  "clave": "wserjmpbvp",
-  "texto": "xa"
+  "clave": "1dc3av7tusb",
+  "texto": "xaaaa"
  },
  {
-  "clave": "1o9qr86te7o",
-  "texto": "xa."
+  "clave": "1o4dtpea8u2",
+  "texto": "xaaaa."
  },
  {
-  "clave": "umu0axtnh7",
-  "texto": "xe"
+  "clave": "90hxykug0u",
+  "texto": "xeeee"
  },
  {
-  "clave": "i037guuk4c",
-  "texto": "xe."
+  "clave": "jl3ryuzskt",
+  "texto": "xeeee."
  },
  {
-  "clave": "ooo50n5upg",
-  "texto": "xi"
+  "clave": "2allzzcnton",
+  "texto": "xiiii"
  },
  {
-  "clave": "kfsme8ji45",
-  "texto": "xi."
+  "clave": "smneb86lhj",
+  "texto": "xiiii."
  },
  {
-  "clave": "11g1hn7hr0j",
-  "texto": "xo"
+  "clave": "w35rag7qu6",
+  "texto": "xoooo"
  },
  {
-  "clave": "bx7crz2zkq",
-  "texto": "xo."
+  "clave": "x1jbouo5w0",
+  "texto": "xoooo."
  },
  {
-  "clave": "l2ro99fok9",
-  "texto": "xu"
+  "clave": "e4pztk25lz",
+  "texto": "xuuuu"
  },
  {
-  "clave": "1ko9mjyu8yo",
-  "texto": "xu."
+  "clave": "pwninz5h28",
+  "texto": "xuuuu."
  },
  {
   "clave": "y4rkw4y1w",
@@ -10284,36 +9836,44 @@
   "texto": "ya:"
  },
  {
-  "clave": "1khdygqsxm",
-  "texto": "ye"
+  "clave": "1zbfd0nt0ye",
+  "texto": "yaaaa"
  },
  {
-  "clave": "z1v6bg49b0",
-  "texto": "ye."
+  "clave": "orrv3vhyd",
+  "texto": "yaaaa."
  },
  {
-  "clave": "hz91kk1aj7",
-  "texto": "yi"
+  "clave": "17tdq1t8o5i",
+  "texto": "yeeee"
  },
  {
-  "clave": "imw4z5jwyh",
-  "texto": "yi."
+  "clave": "1gggmwmyl55",
+  "texto": "yeeee."
  },
  {
-  "clave": "2evkfwmo9ed",
-  "texto": "yo"
+  "clave": "1euwu12gxay",
+  "texto": "yiiii"
  },
  {
-  "clave": "2bpij3n6ivh",
-  "texto": "yo."
+  "clave": "waa82t2qa6",
+  "texto": "yiiii."
  },
  {
-  "clave": "1qb9mnsliws",
-  "texto": "yu"
+  "clave": "1n68te36gsy",
+  "texto": "yoooo"
  },
  {
-  "clave": "tsum5nziq7",
-  "texto": "yu."
+  "clave": "x774c0b09f",
+  "texto": "yoooo."
+ },
+ {
+  "clave": "ef0pl8zr8g",
+  "texto": "yuuuu"
+ },
+ {
+  "clave": "j78g0ss7g8",
+  "texto": "yuuuu."
  },
  {
   "clave": "25puydwptsk",
@@ -10344,10 +9904,6 @@
   "texto": "yyyyuuuu…"
  },
  {
-  "clave": "2ebodv2t52",
-  "texto": "z"
- },
- {
   "clave": "hqhqxwowyw",
   "texto": "za"
  },
@@ -10358,6 +9914,14 @@
  {
   "clave": "lxao2tveyd",
   "texto": "za:"
+ },
+ {
+  "clave": "e2jwj5bdbs",
+  "texto": "zaaaa"
+ },
+ {
+  "clave": "1mziz87adr7",
+  "texto": "zaaaa."
  },
  {
   "clave": "rponi4pxlg",
@@ -10416,36 +9980,36 @@
   "texto": "za…"
  },
  {
-  "clave": "2f9qt0br57z",
-  "texto": "ze"
+  "clave": "95bu3lan02",
+  "texto": "zeeee"
  },
  {
-  "clave": "tril8y7yj9",
-  "texto": "ze."
+  "clave": "3mzv4udtm1",
+  "texto": "zeeee."
  },
  {
-  "clave": "z5ud1k3ndw",
-  "texto": "zi"
+  "clave": "2amy8z5h053",
+  "texto": "ziiii"
  },
  {
-  "clave": "2aosdqsq804",
-  "texto": "zi."
+  "clave": "d7fhujnf5h",
+  "texto": "ziiii."
  },
  {
-  "clave": "n3t92s2rzw",
-  "texto": "zo"
+  "clave": "rylx8falez",
+  "texto": "zoooo"
  },
  {
-  "clave": "1ez2m0wlyi6",
-  "texto": "zo."
+  "clave": "1eusv5hsdof",
+  "texto": "zoooo."
  },
  {
-  "clave": "1g11qtcfcwx",
-  "texto": "zu"
+  "clave": "anz0ic5syw",
+  "texto": "zuuuu"
  },
  {
-  "clave": "2b29og74n6f",
-  "texto": "zu."
+  "clave": "qp61yd8y74",
+  "texto": "zuuuu."
  },
  {
   "clave": "u0bbidv38i",
@@ -10610,10 +10174,6 @@
  {
   "clave": "kd0hrn6gn2",
   "texto": "¡Es hora de recreo!"
- },
- {
-  "clave": "2es2pw2esb7",
-  "texto": "¡Es hora del recreo!"
  },
  {
   "clave": "1paq6k2uqi4",
@@ -11816,52 +11376,52 @@
   "texto": "ár…"
  },
  {
-  "clave": "22buclz4x0e",
-  "texto": "ñ"
+  "clave": "1dhlfpb9lv4",
+  "texto": "ñaaaa"
  },
  {
-  "clave": "17spw4bbv32",
-  "texto": "ña"
- },
- {
-  "clave": "ned7wvmz01",
-  "texto": "ña."
+  "clave": "1r60c7kcj2k",
+  "texto": "ñaaaa."
  },
  {
   "clave": "1qs2vzj1py5",
   "texto": "ñe"
  },
  {
-  "clave": "1k93qanggvr",
-  "texto": "ñe."
+  "clave": "glqhj1iy6c",
+  "texto": "ñeeee"
+ },
+ {
+  "clave": "1aqyq4o7xap",
+  "texto": "ñeeee."
  },
  {
   "clave": "2caueybnjgt",
   "texto": "ñe…"
  },
  {
-  "clave": "y3ilmzsshr",
-  "texto": "ñi"
+  "clave": "2gdobsi51kh",
+  "texto": "ñiiii"
  },
  {
-  "clave": "gzle6y1w63",
-  "texto": "ñi."
+  "clave": "1z7k3yq9tl7",
+  "texto": "ñiiii."
  },
  {
-  "clave": "1ohrfkznt8p",
-  "texto": "ño"
+  "clave": "1cb43w3meqr",
+  "texto": "ñoooo"
  },
  {
-  "clave": "20c934s7gwm",
-  "texto": "ño."
+  "clave": "21saeeenb9z",
+  "texto": "ñoooo."
  },
  {
-  "clave": "qt1zofa15i",
-  "texto": "ñu"
+  "clave": "1ut4mvu643j",
+  "texto": "ñuuuu"
  },
  {
-  "clave": "5vtcnnk9h",
-  "texto": "ñu."
+  "clave": "tebjccixeh",
+  "texto": "ñuuuu."
  },
  {
   "clave": "12j18h3e3nr",

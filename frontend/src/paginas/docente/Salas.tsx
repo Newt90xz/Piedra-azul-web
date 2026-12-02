@@ -27,7 +27,8 @@ const ACTIVIDADES_RECREO: Record<ActividadRecreo, { nombre: string; icono: strin
   globos: { nombre: 'Globos', icono: '🎈', ayuda: 'Revientan globos y pueden ir a la tienda.', estado: 'Con los globos' },
   juegos: { nombre: 'Juegos', icono: '🎲', ayuda: 'Los juegos que elijas, las veces que quieran.', estado: 'Jugando' },
 }
-// Destino «Recreo» (sin sala): soltar ahí saca al niño de su sala y lo manda al recreo.
+// Destino «Sala de espera» (sin sala): soltar ahí saca al niño de su sala. No es el
+// recreo: el recreo es una sala que viene después de las actividades.
 const ESPERA = ''
 // Si el servidor nunca confirma un movimiento, el aviso «Conectándolo…» se quita igual.
 const OLVIDAR_PENDIENTE_MS = 20_000
@@ -119,7 +120,8 @@ export default function Salas() {
       repo.listarSalas(cursoId),
       repo.listarMiembros(cursoId),
       repo.listarEstudiantes(cursoId),
-      repo.listarResultados({ cursoId, desde: inicioDia() }),
+      // Solo se cuentan partidas y minutos: no hacen falta sus rondas.
+      repo.listarResultados({ cursoId, desde: inicioDia(), sinRondas: true }),
       repo.ultimasEmociones(cursoId),
       repo.listarConectados(cursoId),
       repo.listarProgreso(cursoId),
@@ -136,10 +138,16 @@ export default function Salas() {
   }, [cursoId])
 
   // Los alumnos entran, avanzan y salen solos: se refresca para que la docente lo vea.
+  // Con la pestaña oculta no se consulta; al volver a ella se refresca de inmediato.
   useEffect(() => {
-    const t = window.setInterval(recargar, REFRESCO_MS)
-    return () => window.clearInterval(t)
-  })
+    const t = window.setInterval(() => !document.hidden && recargar(), REFRESCO_MS)
+    const alVolver = () => !document.hidden && recargar()
+    document.addEventListener('visibilitychange', alVolver)
+    return () => {
+      window.clearInterval(t)
+      document.removeEventListener('visibilitychange', alVolver)
+    }
+  }, [recargar])
 
   // Escape suelta al niño elegido sin moverlo.
   useEffect(() => {
@@ -232,7 +240,7 @@ export default function Salas() {
           datos && (
             <p className="flex items-center gap-2 text-sm font-semibold text-tinta">
               <span className={`size-2.5 rounded-full ${enEspera.length + enSalas ? 'bg-menta' : 'bg-borde'}`} aria-hidden="true" />
-              {[...datos.conectados.values()].filter(enLinea).length} con dispositivo · {enEspera.length} en recreo · {enSalas} en salas
+              {[...datos.conectados.values()].filter(enLinea).length} con dispositivo · {enEspera.length} esperando · {enSalas} en salas
             </p>
           )
         }
@@ -437,7 +445,7 @@ function Conectando({ destino }: { destino: string }) {
   return (
     <span role="status" className="flex items-center gap-1.5 text-xs font-semibold text-menta-oscuro">
       <span aria-hidden="true" className="size-3 animate-spin rounded-full border-2 border-menta border-t-transparent" />
-      {destino === ESPERA ? 'Enviándolo al recreo…' : 'Conectándolo…'}
+      {destino === ESPERA ? 'Enviándolo a la espera…' : 'Conectándolo…'}
     </span>
   )
 }
@@ -447,13 +455,13 @@ function Conectando({ destino }: { destino: string }) {
 function SinSala({ ninos, datos }: { ninos: Estudiante[]; datos: Datos }) {
   const ordenados = [...ninos].sort((a, b) => Number(enLinea(datos.conectados.get(b.id))) - Number(enLinea(datos.conectados.get(a.id))))
   return (
-    <ZonaSoltar destino={ESPERA} nombre="Recreo" className="sticky top-2 z-20 mb-5 grid gap-3 px-4 py-3">
+    <ZonaSoltar destino={ESPERA} nombre="Sala de espera" className="sticky top-2 z-20 mb-5 grid gap-3 px-4 py-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 className="shrink-0 font-bold text-tinta">
-          <span aria-hidden="true">🎠</span> Recreo <span className="text-tinta-suave">({ninos.length})</span>
+          <span aria-hidden="true">⏳</span> Sala de espera <span className="text-tinta-suave">({ninos.length})</span>
         </h2>
         {ninos.length === 0 ? (
-          <p className="text-sm text-tinta-suave">Nadie en recreo: todos están en una sala. Arrastra aquí a quien termine.</p>
+          <p className="text-sm text-tinta-suave">Nadie esperando: todos están en una sala.</p>
         ) : (
           <ul className="flex flex-wrap gap-2">
             {ordenados.map((e) => (
@@ -479,7 +487,7 @@ function FichaSinSala({ e, online }: { e: Estudiante; online: boolean }) {
       <EnLinea e={e} online={online} className="size-8 text-lg" />
       <span className="leading-tight">
         <span className="block font-semibold text-tinta">{e.nombre}</span>
-        {destino !== undefined ? <Conectando destino={destino} /> : <span className="block text-xs text-tinta-suave">{online ? 'En recreo' : 'Sin conectar'}</span>}
+        {destino !== undefined ? <Conectando destino={destino} /> : <span className="block text-xs text-tinta-suave">{online ? 'Esperando' : 'Sin conectar'}</span>}
       </span>
     </li>
   )
@@ -731,9 +739,9 @@ function ListaNinos({
         type="button"
         onClick={() => dentro.forEach((e) => mover(e.id, ESPERA))}
         className="justify-self-end text-xs font-semibold text-tinta-suave underline hover:text-tinta"
-        aria-label={`Enviar a todos los de ${sala.nombre} al recreo`}
+        aria-label={`Enviar a todos los de ${sala.nombre} a la sala de espera`}
       >
-        Todos al recreo
+        Todos a la espera
       </button>
     </div>
   )
@@ -903,7 +911,7 @@ function EditorPlan({ sala, conAvance, ejecutar, alCerrar }: { sala: Sala; conAv
                     <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full text-2xl" style={{ background: j.color }}>{j.icono}</span>
                     <span className="leading-tight">
                       <b className="block">{j.titulo}</b>
-                      <span className="text-xs text-tinta-suave">Elige las letras o usa una plantilla</span>
+                      <span className="text-xs text-tinta-suave">{j.ayuda}</span>
                     </span>
                   </button>
                 </li>
@@ -1035,9 +1043,9 @@ function ElegirJuegos({ sala, ejecutar }: { sala: Sala; ejecutar: Ejecutar }) {
 function UltimosSaludos({ sala }: { sala: Sala }) {
   const { datos: mensajes, recargar } = useConsulta(() => repo.mensajesSala(sala.id), [sala.id])
   useEffect(() => {
-    const t = window.setInterval(recargar, REFRESCO_MS)
+    const t = window.setInterval(() => !document.hidden && recargar(), REFRESCO_MS)
     return () => window.clearInterval(t)
-  })
+  }, [recargar])
   if (!mensajes?.length) return null
   return (
     <ul className="flex flex-wrap gap-1.5" aria-label="Últimos saludos">

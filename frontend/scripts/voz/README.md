@@ -1,8 +1,16 @@
 # Voz de la app (Pocket-TTS)
 
-La app habla con [Pocket-TTS](https://github.com/kyutai-labs/pocket-tts), de Kyutai (código MIT), en
-**tiempo real** y con **clonación zero-shot**: imita la voz de una grabación corta. Si el servidor de
-voz no está disponible, usa los audios pregrabados (más abajo) y, si tampoco están, la voz del navegador.
+La app habla con [Pocket-TTS](https://github.com/kyutai-labs/pocket-tts), de Kyutai (código MIT). Busca
+la voz en este orden (`src/lib/audio.ts`):
+
+1. **Audios pregrabados** en `public/voz/` (más abajo). Es el camino principal: suenan al instante, no
+   dependen de ningún servidor ni servicio externo y quedan guardados en el repositorio.
+2. **Voz en tiempo real**, solo para lo que no está pregrabado (p. ej. el nombre de un niño nuevo), si
+   está activada (`VITE_VOZ_EN_VIVO=si`).
+3. **La voz del navegador**, si no hay nada de lo anterior. Es la que suena robótica: si aparece, falta
+   generar audios.
+
+Por eso, **cada vez que cambian textos hay que regenerar los audios** (sección «Cuándo volver a generar»).
 
 ```
 PC del niño ──GET /api/voz?texto=…──▶ backend (Express) ──POST /tts──▶ pocket-tts serve
@@ -13,7 +21,7 @@ El modelo corre en **un solo computador** (el servidor o el PC de la docente), n
 ellos solo reproducen. Medido en un i5 de escritorio: la frase empieza a sonar en ~1,5 s la primera
 vez y al instante desde la segunda (queda guardada en `backend/.cache-voz/`).
 
-## Voz en tiempo real
+## Voz en tiempo real (opcional)
 
 1. Instalar Pocket-TTS (Python 3.10 a 3.14): `pip install pocket-tts`.
 2. **Habilitar la clonación** (una vez): aceptar los términos del modelo en
@@ -67,6 +75,15 @@ python scripts/voz/generar.py       # escribe public/voz/*.mp3 y public/voz/indi
 | `--voz archivo.wav` | Imita la voz de una grabación limpia de 5 a 10 segundos en vez de Lola |
 
 - Si se corta, se vuelve a correr y sigue donde quedó (no regenera lo que ya existe).
+- **Memoria:** en una sola corrida larga, Pocket-TTS va ocupando cada vez más RAM y puede caerse con
+  `not enough memory`. Conviene generar por tandas, cada una en un proceso nuevo:
+  ```powershell
+  for ($i = 0; $i -lt 15; $i++) { python scripts/voz/generar.py --max 250 }
+  ```
+- Si la página está abierta con `pnpm dev`, se recarga sola cada vez que se actualiza `indice.json`.
+- **Sonidos sueltos** («maaaa», «mmmm», «beeee»): Pocket-TTS casi no los alarga aunque se repitan
+  letras. El generador los pide sin puntuación y estira su parte final, sin cambiar el tono, hasta
+  0,8 s (necesita `pip install librosa`). Es un arreglo: lo ideal sigue siendo grabarlos a mano.
 - El modelo se descarga la primera vez. Para guardarlo en otro disco: variable `HF_HOME`.
 - **Imitar una voz** (`--voz`) requiere aceptar los términos del modelo en
   [huggingface.co/kyutai/pocket-tts](https://huggingface.co/kyutai/pocket-tts) e iniciar sesión con

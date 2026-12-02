@@ -163,7 +163,7 @@ export function ConfigurarActividad({ juegoId, inicial, alListo, alCancelar }: {
       <div className="flex flex-wrap items-center gap-2">
         <label className="min-w-48 flex-1 text-sm font-semibold text-tinta">
           <span className="sr-only">Nombre de esta configuración</span>
-          <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={40} placeholder="Nombre, ej.: Letras de la semana" className={claseEntrada} />
+          <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={40} placeholder={`Nombre, ej.: ${juego.ejemploNombre}`} className={claseEntrada} />
         </label>
         <Boton variante="secundario" disabled={!nombre.trim() || !!problema} onClick={() => void guardar()}>
           Guardar como plantilla

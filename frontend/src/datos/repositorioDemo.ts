@@ -276,10 +276,10 @@ export const repositorioDemo: Repositorio = {
       if (est) est.monedas += r.monedas
     })
   },
-  async listarResultados({ estudianteId, cursoId, desde }) {
+  async listarResultados({ estudianteId, cursoId, desde, sinRondas }) {
     const e = leer()
     const ids = cursoId ? new Set(e.estudiantes.filter((x) => x.cursoId === cursoId).map((x) => x.id)) : null
-    return porFecha(
+    const filas = porFecha(
       e.resultados.filter(
         (r) =>
           (!estudianteId || r.estudianteId === estudianteId) &&
@@ -287,6 +287,8 @@ export const repositorioDemo: Repositorio = {
           (!desde || new Date(r.fecha) >= desde),
       ),
     )
+    // Igual que la base: así la demo muestra si una pantalla necesitaba las rondas.
+    return sinRondas ? filas.map((r) => ({ ...r, rondas: [] })) : filas
   },
 
   async agregarObservacion(estudianteId, texto) {
