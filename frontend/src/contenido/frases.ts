@@ -37,6 +37,7 @@ export const irAZona = (zona: string) => `Ir a ${zona.toLowerCase()}`
 export const estasEnZona = (zona: string) => `Estás en ${zona.toLowerCase()}`
 export const VOLVER_AL_PATIO = 'Volver al patio'
 export const dibujoDe = (nombre: string) => `El dibujo de ${nombre}`
+export const GOL = '¡Gol!'
 export const CERRAR_DIBUJO = 'Cerrar'
 
 // ---------- Zona de música ----------

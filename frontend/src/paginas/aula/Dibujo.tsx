@@ -17,6 +17,8 @@ const TAM_SELLO = 0.09
 // cuánto se espera tras el último cambio antes de mandarla.
 const ANCHO_COPIA = 220
 const ESPERA_COPIA_MS = 500
+// Mientras traza: una copia cada este tiempo como máximo (el canal en vivo es de toda la zona).
+const COPIA_EN_VIVO_MS = 700
 
 type Punto = [number, number]
 type Trazo =
@@ -55,11 +57,12 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
 
   // Tras cada trazo, sello, deshacer u hoja nueva, comparte la copia en chico.
   const avisar = useRef(alCambiar)
+  const ultimaCopia = useRef(0)
   useEffect(() => {
     avisar.current = alCambiar
   })
   useEffect(() => {
-    const t = window.setTimeout(() => avisar.current?.(cantidad > 0 && lienzo.current ? copiaChica(lienzo.current) : null), ESPERA_COPIA_MS)
+    const t = window.setTimeout(() => avisar.current?.(cantidad > 0 && lienzo.current ? copiaChica(lienzo.current, trazos.current) : null), ESPERA_COPIA_MS)
     return () => window.clearTimeout(t)
   }, [cantidad])
 
@@ -119,6 +122,12 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
     const r = e.currentTarget.getBoundingClientRect()
     for (const ev of eventos) t.puntos.push([(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height])
     redibujar()
+    // Mientras traza, los demás también lo ven avanzar (no más de una copia cada tanto).
+    const ahora = performance.now()
+    if (lienzo.current && ahora - ultimaCopia.current > COPIA_EN_VIVO_MS) {
+      ultimaCopia.current = ahora
+      avisar.current?.(copiaChica(lienzo.current, [...trazos.current, t]))
+    }
   }
 
   const alSubir = () => {
@@ -151,9 +160,9 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
   return (
     // Pantalla horizontal: colores a la izquierda y herramientas a la derecha.
     // Vertical (tablet de pie): colores arriba y herramientas abajo, la hoja al medio.
-    <main className="flex h-full flex-col gap-3 px-4 py-3 landscape:flex-row">
+    <main className="flex h-full flex-col gap-4 px-5 py-3 landscape:flex-row">
       {/* Colores */}
-      <div role="group" aria-label="Colores" className="flex shrink-0 flex-wrap justify-center gap-2 landscape:grid landscape:grid-cols-2 landscape:content-center">
+      <div role="group" aria-label="Colores" className="flex shrink-0 flex-wrap justify-center gap-2.5 px-1 landscape:grid landscape:grid-cols-2 landscape:content-center landscape:justify-items-center landscape:self-center">
         {COLORES.map((c) => {
           const activo = herramienta === 'lapiz' && color === c.color
           return (
@@ -162,7 +171,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
               voz={c.nombre}
               aria-pressed={activo}
               onClick={() => elegirColor(c.color)}
-              className={`size-14 rounded-full border-white ${activo ? 'ring-4 ring-nino-tinta ring-offset-2' : ''}`}
+              className={`size-12 rounded-full border-white ${activo ? 'ring-4 ring-nino-tinta ring-offset-2' : ''}`}
               style={{ background: c.color }}
             />
           )
@@ -205,7 +214,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
                         setHerramienta('sello')
                         setBandeja(null)
                       }}
-                      className={`grid size-14 place-items-center text-[1.4em] ${herramienta === 'sello' && sello === s ? 'bg-nino-amarillo' : ''}`}
+                      className={`grid size-12 place-items-center text-[1.4em] ${herramienta === 'sello' && sello === s ? 'bg-nino-amarillo' : ''}`}
                     >
                       <span aria-hidden="true">{s}</span>
                     </BotonNino>
@@ -218,7 +227,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
                         setLetra(null)
                         setBandeja(null)
                       }}
-                      className={`grid size-14 place-items-center ${letra === null ? 'bg-nino-amarillo' : ''}`}
+                      className={`grid size-12 place-items-center ${letra === null ? 'bg-nino-amarillo' : ''}`}
                     >
                       <span aria-hidden="true" className="text-[1.2em]">⬜</span>
                     </BotonNino>,
@@ -231,7 +240,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
                           setBandeja(null)
                           hablar('Sigue la letra con tu dedo.')
                         }}
-                        className={`grid size-14 place-items-center text-[1.2em] font-bold ${letra === l ? 'bg-nino-amarillo' : ''}`}
+                        className={`grid size-12 place-items-center text-[1.2em] font-bold ${letra === l ? 'bg-nino-amarillo' : ''}`}
                       >
                         {l}
                       </BotonNino>
@@ -256,7 +265,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
       </div>
 
       {/* Herramientas */}
-      <div role="group" aria-label="Herramientas" className="flex shrink-0 flex-wrap justify-center gap-2 landscape:grid landscape:grid-cols-2 landscape:content-center">
+      <div role="group" aria-label="Herramientas" className="flex shrink-0 flex-wrap justify-center gap-2.5 px-1 landscape:grid landscape:grid-cols-2 landscape:content-center landscape:justify-items-center landscape:self-center">
         {GROSORES.map((g, i) => {
           const activo = herramienta === 'lapiz' && grosor === g.valor
           return (
@@ -268,9 +277,9 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
                 setGrosor(g.valor)
                 setHerramienta('lapiz')
               }}
-              className={`grid size-14 place-items-center ${activo ? 'bg-nino-amarillo' : ''}`}
+              className={`grid size-12 place-items-center ${activo ? 'bg-nino-amarillo' : ''}`}
             >
-              <span aria-hidden="true" className="rounded-full" style={{ background: color, width: `${8 + i * 9}px`, height: `${8 + i * 9}px` }} />
+              <span aria-hidden="true" className="rounded-full" style={{ background: color, width: `${6 + i * 8}px`, height: `${6 + i * 8}px` }} />
             </BotonNino>
           )
         })}
@@ -278,7 +287,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
           voz="Goma"
           aria-pressed={herramienta === 'goma'}
           onClick={() => setHerramienta('goma')}
-          className={`grid size-14 place-items-center text-[1.3em] ${herramienta === 'goma' ? 'bg-nino-amarillo' : ''}`}
+          className={`grid size-12 place-items-center text-[1.3em] ${herramienta === 'goma' ? 'bg-nino-amarillo' : ''}`}
         >
           <span aria-hidden="true">🧽</span>
         </BotonNino>
@@ -286,7 +295,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
           voz="Sellos"
           aria-pressed={herramienta === 'sello'}
           onClick={() => setBandeja(bandeja === 'sellos' ? null : 'sellos')}
-          className={`grid size-14 place-items-center text-[1.3em] ${herramienta === 'sello' ? 'bg-nino-amarillo' : ''}`}
+          className={`grid size-12 place-items-center text-[1.3em] ${herramienta === 'sello' ? 'bg-nino-amarillo' : ''}`}
         >
           <span aria-hidden="true">{herramienta === 'sello' ? sello : '⭐'}</span>
         </BotonNino>
@@ -294,14 +303,14 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
           voz="Repasar letras"
           aria-pressed={letra !== null}
           onClick={() => setBandeja(bandeja === 'letras' ? null : 'letras')}
-          className={`grid size-14 place-items-center text-[1.1em] font-bold ${letra ? 'bg-nino-lila' : ''}`}
+          className={`grid size-12 place-items-center text-[1.1em] font-bold ${letra ? 'bg-nino-lila' : ''}`}
         >
           {letra ?? 'Aa'}
         </BotonNino>
-        <BotonNino voz="Deshacer" disabled={!hayTrazos} onClick={deshacer} className="grid size-14 place-items-center disabled:opacity-40">
+        <BotonNino voz="Deshacer" disabled={!hayTrazos} onClick={deshacer} className="grid size-12 place-items-center disabled:opacity-40">
           <span aria-hidden="true" className="text-[1.3em]">↩️</span>
         </BotonNino>
-        <BotonNino voz="Hoja nueva" disabled={!hayTrazos} onClick={() => setConfirmarBorrar(true)} className="grid size-14 place-items-center bg-[#f6d1d1] disabled:opacity-40">
+        <BotonNino voz="Hoja nueva" disabled={!hayTrazos} onClick={() => setConfirmarBorrar(true)} className="grid size-12 place-items-center bg-[#f6d1d1] disabled:opacity-40">
           <span aria-hidden="true" className="text-[1.3em]">🗑️</span>
         </BotonNino>
       </div>
@@ -311,8 +320,8 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
 
 // Lo dibujado (sin el blanco que sobra alrededor), sobre fondo blanco y achicado:
 // unos pocos KB para mandarlo por el canal en vivo, y llena el caballete.
-function copiaChica(c: HTMLCanvasElement) {
-  const caja = cajaDibujada(c)
+function copiaChica(c: HTMLCanvasElement, lista: Trazo[]) {
+  const caja = cajaDibujada(c, lista)
   if (!caja) return null
   const copia = document.createElement('canvas')
   copia.width = ANCHO_COPIA
@@ -326,27 +335,26 @@ function copiaChica(c: HTMLCanvasElement) {
 }
 
 // El rectángulo con algo pintado, con un margen y casi cuadrado (como la hoja del
-// caballete). Revisa uno de cada pocos píxeles: basta para encontrar el borde.
-function cajaDibujada(c: HTMLCanvasElement) {
-  const ctx = c.getContext('2d')
-  if (!ctx || !c.width || !c.height) return null
-  const { data } = ctx.getImageData(0, 0, c.width, c.height)
-  const salto = 3
-  let x0 = c.width
-  let y0 = c.height
-  let x1 = -1
-  let y1 = -1
-  for (let y = 0; y < c.height; y += salto) {
-    for (let x = 0; x < c.width; x += salto) {
-      if (data[(y * c.width + x) * 4 + 3] > 20) {
-        if (x < x0) x0 = x
-        if (x > x1) x1 = x
-        if (y < y0) y0 = y
-        if (y > y1) y1 = y
-      }
-    }
+// caballete). Sale de los trazos guardados, sin leer píxeles: es barato y se
+// puede hacer mientras el niño dibuja. La goma no cuenta (no agrega dibujo).
+function cajaDibujada(c: HTMLCanvasElement, lista: Trazo[]) {
+  if (!c.width || !c.height) return null
+  const lado = Math.min(c.width, c.height)
+  let x0 = Infinity
+  let y0 = Infinity
+  let x1 = -Infinity
+  let y1 = -Infinity
+  const incluir = (x: number, y: number, radio: number) => {
+    x0 = Math.min(x0, x * c.width - radio)
+    x1 = Math.max(x1, x * c.width + radio)
+    y0 = Math.min(y0, y * c.height - radio)
+    y1 = Math.max(y1, y * c.height + radio)
   }
-  if (x1 < 0) return null
+  for (const t of lista) {
+    if (t.tipo === 'sello') incluir(t.x, t.y, (lado * TAM_SELLO) / 2)
+    else if (!t.borrar) for (const [x, y] of t.puntos) incluir(x, y, (t.grosor * lado) / 2)
+  }
+  if (x1 < x0) return null
   const margen = Math.min(c.width, c.height) * 0.05
   let ancho = x1 - x0 + 2 * margen
   let alto = y1 - y0 + 2 * margen

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
-import { CERRAR_DIBUJO, DE_VUELTA_EN_EL_PATIO, SALUDO_RECREO_GLOBOS, VOLVER_AL_PATIO, dibujoDe, estasEnZona, irAZona } from '../../contenido/frases.ts'
+import { CERRAR_DIBUJO, DE_VUELTA_EN_EL_PATIO, GOL, SALUDO_RECREO_GLOBOS, VOLVER_AL_PATIO, dibujoDe, estasEnZona, irAZona } from '../../contenido/frases.ts'
 import { PICTOS_MENSAJE, pictoMensaje, type PictoMensaje } from '../../contenido/mensajes.ts'
 import {
   ASPECTO,
   HOJA_CABALLETE,
+  arcoCon,
   caballetesDe,
   LISTA_ZONAS,
   ZONAS,
@@ -53,6 +54,8 @@ const SOBRE_TODO = 2000
 const ANCHO_NINO = 6.2
 // Más rápido que esto no se camina: es alguien que apareció o saltó de lugar, y no patea.
 const PASO_MAXIMO = 60
+// Tras un gol, cuánto se celebra antes de que la pelota vuelva al centro.
+const GOL_MS = 1800
 
 const imagen = (n: string) => `${import.meta.env.BASE_URL}parque/${n}.svg`
 // Sobre la cabeza de quien está dentro de un juego: así se sabe qué hace.
@@ -82,6 +85,7 @@ export default function Playground() {
   const miLienzo = useRef<string | null>(null)
   const [mirando, setMirando] = useState<{ nombre: string; imagen: string } | null>(null)
   const juegoActual = useRef(abierto)
+  const [gol, setGol] = useState(0)
 
   const canal = datos?.canal ?? null
   const miembros = datos?.miembros
@@ -121,6 +125,8 @@ export default function Playground() {
       },
     })
     conexion.current = c
+    // Para comparar entre computadores: misma versión, misma zona, distinta ficha.
+    console.info(`[patio] versión ${__VERSION_APP__} · zona ${zona} · ficha ${ficha}`)
     if (juegoActual.current) c.jugar(juegoActual.current)
     if (ZONAS[zona].lienzos && miLienzo.current) c.pintar(miLienzo.current)
     return () => {
@@ -128,6 +134,11 @@ export default function Playground() {
       c.cerrar()
     }
   }, [canal, ficha, zona])
+
+  const cuantos = otros.length
+  useEffect(() => {
+    if (canal) console.info(`[patio] compañeros en la zona: ${cuantos}`)
+  }, [canal, cuantos])
 
   useEffect(() => {
     juegoActual.current = abierto
@@ -219,6 +230,12 @@ export default function Playground() {
     hablar(DE_VUELTA_EN_EL_PATIO)
   }
 
+  const alGol = () => {
+    setGol((n) => n + 1)
+    efecto('premio', silenciado)
+    hablar(GOL)
+  }
+
   const enviar = (p: PictoMensaje) => {
     hablar(p.voz)
     efecto('toque', silenciado)
@@ -239,7 +256,10 @@ export default function Playground() {
   // Un caballete por dibujo, solo de quienes están en la zona. El propio va con su
   // ficha real: así cae en el mismo caballete que ven los demás.
   const nombreDe = (f: string) => (f === 'yo' ? estudiante.nombre : (miembros?.find((m) => m.ficha === f)?.nombre ?? ''))
-  const dibujando = Object.keys(lienzos).filter((f) => f === 'yo' || otros.some((o) => o.ficha === f))
+  // Quien está dibujando ocupa su caballete aunque la hoja siga en blanco.
+  const dibujando = [
+    ...new Set([...Object.keys(lienzos).filter((f) => f === 'yo' || otros.some((o) => o.ficha === f)), ...otros.filter((o) => o.juego === 'dibujo').map((o) => o.ficha)]),
+  ]
   const fichaDe = (f: string) => (f === 'yo' ? (ficha ?? 'yo') : f)
   const lugarDe = caballetesDe(dibujando.map(fichaDe), z.lienzos?.length ?? 0)
   const colgados = new Map(dibujando.flatMap((f) => (lugarDe.has(fichaDe(f)) ? [[lugarDe.get(fichaDe(f))!, f] as const] : [])))
@@ -290,7 +310,12 @@ export default function Playground() {
               />
             )
           })}
-          {z.pelota && <Pelota inicio={z.pelota} pies={pies} reducido={reducido} />}
+          {z.pelota && <Pelota zona={zona} inicio={z.pelota} pies={pies} reducido={reducido} alGol={alGol} />}
+          {gol > 0 && (
+            <span key={gol} aria-hidden="true" className="parque-gol pointer-events-none absolute inset-x-0 top-[30%] text-center text-[7cqw] font-bold text-white" style={{ zIndex: SOBRE_TODO + 2 }}>
+              ¡GOL!
+            </span>
+          )}
           {miembros
             ?.filter((m) => !m.mia)
             .flatMap((m) => {
@@ -380,11 +405,18 @@ function Caballete({
       style={{ left: `${caballete.x}%`, top: `${caballete.y}%`, width: `${caballete.ancho}%`, zIndex: capaDe(caballete) }}
     >
       <img src={imagen(caballete.img)} alt="" className="block w-full" />
-      {dibujo && nombre && (
+      {nombre && (
         <>
-          <button {...voz} aria-label={dibujoDe(nombre)} onClick={alMirar} className="pointer-events-auto absolute cursor-zoom-in overflow-hidden bg-white" style={hoja}>
-            <img src={dibujo} alt="" className="size-full object-contain" />
-          </button>
+          {dibujo ? (
+            <button {...voz} aria-label={dibujoDe(nombre)} onClick={alMirar} className="pointer-events-auto absolute cursor-zoom-in overflow-hidden bg-white" style={hoja}>
+              <img src={dibujo} alt="" className="size-full object-contain" />
+            </button>
+          ) : (
+            // Ya la ocupó y todavía no pinta: un pincel esperando.
+            <span aria-hidden="true" className="absolute grid place-items-center bg-white text-[1.6cqw]" style={hoja}>
+              🖌️
+            </span>
+          )}
           <span className="absolute top-[99%] left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-[0.4cqw] text-[1.05cqw] leading-tight font-bold whitespace-nowrap">
             {nombre}
           </span>
@@ -597,7 +629,11 @@ function Monito({
 // La pelota: la física está en pelota.ts; aquí se le pasa dónde pisa cada niño y
 // a qué velocidad va, y se dibuja cuadro a cuadro sin pasar por React. Cada
 // pantalla la mueve por su cuenta con los niños que ve.
-function Pelota({ inicio, pies, reducido }: { inicio: Punto; pies: Map<string, Punto>; reducido: boolean }) {
+function Pelota({ zona, inicio, pies, reducido, alGol }: { zona: ZonaId; inicio: Punto; pies: Map<string, Punto>; reducido: boolean; alGol: () => void }) {
+  const avisarGol = useRef(alGol)
+  useEffect(() => {
+    avisarGol.current = alGol
+  })
   const nodo = useRef<HTMLDivElement>(null)
   const bola = useRef<HTMLDivElement>(null)
   const sombra = useRef<HTMLSpanElement>(null)
@@ -605,6 +641,9 @@ function Pelota({ inicio, pies, reducido }: { inicio: Punto; pies: Map<string, P
 
   useEffect(() => {
     let pelota = pelotaEn(inicio)
+    // Tras un gol, la pelota vuelve al centro un rato después.
+    let celebrando = false
+    let volver = 0
     const antes = new Map<string, Punto>()
     let previo = performance.now()
     let cuadro = 0
@@ -622,8 +661,16 @@ function Pelota({ inicio, pies, reducido }: { inicio: Punto; pies: Map<string, P
         lista.push({ x: p.x, y: p.y, vx, vy })
       }
       const antesDelPaso = pelota
-      pelota = moverPelota(pelota, lista, dt)
+      pelota = moverPelota(pelota, lista, dt, zona)
       if (reducido) pelota = { ...pelota, vx: 0, vy: 0, alto: 0, vAlto: 0 }
+      if (!celebrando && arcoCon(ZONAS[zona], pelota) >= 0) {
+        celebrando = true
+        avisarGol.current()
+        volver = window.setTimeout(() => {
+          pelota = pelotaEn(inicio)
+          celebrando = false
+        }, GOL_MS)
+      }
       const el = nodo.current
       if (el && !(quieta(pelota) && quieta(antesDelPaso) && pelota.x === antesDelPaso.x && pelota.y === antesDelPaso.y)) {
         const escala = escalaEn(pelota.y)
@@ -636,8 +683,11 @@ function Pelota({ inicio, pies, reducido }: { inicio: Punto; pies: Map<string, P
       cuadro = requestAnimationFrame(paso)
     }
     cuadro = requestAnimationFrame(paso)
-    return () => cancelAnimationFrame(cuadro)
-  }, [inicio, pies, reducido])
+    return () => {
+      cancelAnimationFrame(cuadro)
+      window.clearTimeout(volver)
+    }
+  }, [zona, inicio, pies, reducido])
 
   return (
     <div ref={nodo} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 origin-bottom" style={{ ...inicial, width: `${RADIO_PELOTA * 2}cqw` }}>

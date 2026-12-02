@@ -1889,7 +1889,7 @@ function TarjetaRecreo({ sala, dentro, datos, ejecutar, className = '' }: { sala
       <EncabezadoSala sala={sala} n={dentro.length} ejecutar={ejecutar} />
       <p className="flex items-start gap-2 text-xs text-tinta-suave">
         <IconoParque className="mt-0.5 size-[1.25em] shrink-0" />
-        Patio compartido: caminan con su personaje, se saludan y entran a los juegos de cada zona (dibujo, globos y música).
+        Patio compartido: caminan con su personaje, se saludan y entran a los juegos de cada zona (dibujo, globos, música y fútbol).
       </p>
       <UltimosSaludos sala={sala} />
       <div className="grid gap-2">

@@ -217,12 +217,6 @@ body {
   from { transform: translateX(0); }
   to { transform: translateX(calc(100vw + 20rem)); }
 }
-@keyframes rebotar {
-  0%, 100% { transform: translate(0, 0) rotate(-8deg) scale(1); }
-  25% { transform: translate(7vw, -9vh) rotate(8deg) scale(1.15); }
-  50% { transform: translate(-5vw, 6vh) rotate(-4deg) scale(0.9); }
-  75% { transform: translate(-8vw, -5vh) rotate(10deg) scale(1.1); }
-}
 .flota { animation: subir linear infinite; cursor: pointer; opacity: 0.85; }
 /* Estaciones: hojas de otoño y nieve de invierno caen meciéndose. */
 @keyframes caer {
@@ -341,7 +335,6 @@ body {
 .camino-caminar { animation: caminar 0.32s ease-in-out infinite; }
 
 .protector { background: radial-gradient(circle at 50% 40%, #35588a, #14213d 75%); border: 0; }
-.rebote { animation: rebotar ease-in-out infinite; }
 .nino[data-tamano='grande'] { font-size: 32px; }
 .nino[data-tamano='muy-grande'] { font-size: 38px; }
 .nino[data-contraste='alto'] {
@@ -378,6 +371,15 @@ body {
   50% { transform: translateY(-2%) rotate(2deg); }
 }
 .monito-desliza { animation: monito-desliza 0.6s ease-in-out infinite; }
+
+/* Gol en la cancha. */
+.parque-gol { text-shadow: 0 0.3cqw 0 #2b4a6b, 0 0 1.2cqw rgb(0 0 0 / 0.35); animation: parque-gol 1.8s ease-out forwards; }
+@keyframes parque-gol {
+  0% { transform: scale(0.3); opacity: 0; }
+  15% { transform: scale(1.15); opacity: 1; }
+  25%, 80% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.05) translateY(-20%); opacity: 0; }
+}
 
 /* Marca de a dónde va y flecha sobre el niño propio. */
 .parque-destino { width: 4cqw; height: 1.8cqw; margin: -0.9cqw 0 0 -2cqw; border: 0.25cqw solid #fff; border-radius: 50%; animation: parque-destino 0.7s ease-out forwards; }
