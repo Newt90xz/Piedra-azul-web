@@ -8,11 +8,15 @@ import { BotonNino, useNino } from '../../ui/nino.tsx'
 // Dibujo del recreo: dibujo libre con colores grandes, grosores, goma y sellos.
 // «Repasar» pone una letra tenue de fondo para seguirla con el dedo (apresto
 // para la escritura). Todo sin texto: cada botón dice su nombre al apuntarlo.
-// El dibujo se guarda en coordenadas relativas, así sobrevive a girar la tableta
-// o cambiar el tamaño de la ventana.
+// El dibujo se guarda en coordenadas relativas, así sobrevive a cambiar el
+// tamaño de la ventana.
 
 // Tamaño del sello, como fracción del lado menor de la hoja.
 const TAM_SELLO = 0.09
+// La copia en chico que ven los demás en un caballete del patio: ancho en px y
+// cuánto se espera tras el último cambio antes de mandarla.
+const ANCHO_COPIA = 220
+const ESPERA_COPIA_MS = 500
 
 type Punto = [number, number]
 type Trazo =
@@ -21,13 +25,23 @@ type Trazo =
 
 type Herramienta = 'lapiz' | 'goma' | 'sello'
 
-export default function Dibujo() {
-  const { silenciado } = useNino()
+// El dibujo sigue ahí si el niño sale al patio y vuelve a entrar (hasta que
+// recarga la página). Es de un niño: si en el computador entra otro, parte en blanco.
+const guardado: { dueno: string | null; trazos: Trazo[] } = { dueno: null, trazos: [] }
+
+// `alCambiar` recibe el dibujo en chico (imagen data:) cada vez que cambia, o
+// null si la hoja quedó en blanco: el patio lo muestra en un caballete.
+export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | null) => void } = {}) {
+  const { silenciado, estudiante } = useNino()
   const lienzo = useRef<HTMLCanvasElement>(null)
-  const trazos = useRef<Trazo[]>([])
+  if (guardado.dueno !== estudiante.id) {
+    guardado.dueno = estudiante.id
+    guardado.trazos = []
+  }
+  const trazos = useRef<Trazo[]>(guardado.trazos)
   const actual = useRef<Trazo | null>(null)
   // Cuántos trazos hay (para habilitar deshacer y hoja nueva); los trazos viven en una ref.
-  const [cantidad, setCantidad] = useState(0)
+  const [cantidad, setCantidad] = useState(trazos.current.length)
   const [color, setColor] = useState(COLORES[5].color)
   const [grosor, setGrosor] = useState(GROSORES[1].valor)
   const [herramienta, setHerramienta] = useState<Herramienta>('lapiz')
@@ -37,7 +51,17 @@ export default function Dibujo() {
   const [confirmarBorrar, setConfirmarBorrar] = useState(false)
   const hayTrazos = cantidad > 0
 
-  useEffect(() => hablar('¡A dibujar! Elige un color y dibuja.'), [])
+  useEffect(() => hablar(trazos.current.length ? '¡Sigue con tu dibujo!' : '¡A dibujar! Elige un color y dibuja.'), [])
+
+  // Tras cada trazo, sello, deshacer u hoja nueva, comparte la copia en chico.
+  const avisar = useRef(alCambiar)
+  useEffect(() => {
+    avisar.current = alCambiar
+  })
+  useEffect(() => {
+    const t = window.setTimeout(() => avisar.current?.(cantidad > 0 && lienzo.current ? copiaChica(lienzo.current) : null), ESPERA_COPIA_MS)
+    return () => window.clearTimeout(t)
+  }, [cantidad])
 
   const redibujar = () => {
     const c = lienzo.current
@@ -112,6 +136,7 @@ export default function Dibujo() {
 
   const hojaNueva = () => {
     trazos.current = []
+    guardado.trazos = trazos.current
     setConfirmarBorrar(false)
     redibujar()
     setCantidad(trazos.current.length)
@@ -282,6 +307,55 @@ export default function Dibujo() {
       </div>
     </main>
   )
+}
+
+// Lo dibujado (sin el blanco que sobra alrededor), sobre fondo blanco y achicado:
+// unos pocos KB para mandarlo por el canal en vivo, y llena el caballete.
+function copiaChica(c: HTMLCanvasElement) {
+  const caja = cajaDibujada(c)
+  if (!caja) return null
+  const copia = document.createElement('canvas')
+  copia.width = ANCHO_COPIA
+  copia.height = Math.max(1, Math.round((ANCHO_COPIA * caja.alto) / caja.ancho))
+  const ctx = copia.getContext('2d')
+  if (!ctx) return null
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(0, 0, copia.width, copia.height)
+  ctx.drawImage(c, caja.x, caja.y, caja.ancho, caja.alto, 0, 0, copia.width, copia.height)
+  return copia.toDataURL('image/webp', 0.75)
+}
+
+// El rectángulo con algo pintado, con un margen y casi cuadrado (como la hoja del
+// caballete). Revisa uno de cada pocos píxeles: basta para encontrar el borde.
+function cajaDibujada(c: HTMLCanvasElement) {
+  const ctx = c.getContext('2d')
+  if (!ctx || !c.width || !c.height) return null
+  const { data } = ctx.getImageData(0, 0, c.width, c.height)
+  const salto = 3
+  let x0 = c.width
+  let y0 = c.height
+  let x1 = -1
+  let y1 = -1
+  for (let y = 0; y < c.height; y += salto) {
+    for (let x = 0; x < c.width; x += salto) {
+      if (data[(y * c.width + x) * 4 + 3] > 20) {
+        if (x < x0) x0 = x
+        if (x > x1) x1 = x
+        if (y < y0) y0 = y
+        if (y > y1) y1 = y
+      }
+    }
+  }
+  if (x1 < 0) return null
+  const margen = Math.min(c.width, c.height) * 0.05
+  let ancho = x1 - x0 + 2 * margen
+  let alto = y1 - y0 + 2 * margen
+  // Ni muy angosto ni muy ancho: la hoja del caballete es casi cuadrada.
+  if (ancho < alto * 0.8) ancho = alto * 0.8
+  if (alto < ancho * 0.8) alto = ancho * 0.8
+  const cx = (x0 + x1) / 2
+  const cy = (y0 + y1) / 2
+  return { x: cx - ancho / 2, y: cy - alto / 2, ancho, alto }
 }
 
 function pintar(ctx: CanvasRenderingContext2D, c: HTMLCanvasElement, t: Trazo) {

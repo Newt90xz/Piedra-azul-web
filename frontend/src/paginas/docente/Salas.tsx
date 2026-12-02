@@ -1,6 +1,5 @@
 import { createContext, use, useEffect, useState, type DragEvent, type FormEvent, type ReactNode } from 'react'
 import { useSesion } from '../../app/Sesion.tsx'
-import { JUEGOS } from '../../contenido/actividades.ts'
 import { palabrasDelTema } from '../../contenido/banco.ts'
 import {
   AREAS,
@@ -23,7 +22,7 @@ import { TEMAS, TEMAS_FILTRO, type Tema } from '../../contenido/temas.ts'
 import { EXIGENCIAS, META, masDificil, masFacil } from '../../contenido/exigencia.ts'
 import { pictoMensaje } from '../../contenido/mensajes.ts'
 import { repo } from '../../datos/index.ts'
-import type { ActividadRecreo, Conectado, Emocion, Estudiante, Exigencia, MiembroSala, ProgresoSala, ResultadoActividad, Sala, TipoSala } from '../../dominio/tipos.ts'
+import type { Conectado, Emocion, Estudiante, Exigencia, MiembroSala, ProgresoSala, ResultadoActividad, Sala, TipoSala } from '../../dominio/tipos.ts'
 import { EMOCIONES, inicioDia, minutos } from '../../lib/avance.ts'
 import { avanceEn, enLinea } from '../../lib/clase.ts'
 import { capitalizar } from '../../lib/texto.ts'
@@ -38,32 +37,6 @@ const REFRESCO_MS = 5000
 const TIPOS: Record<TipoSala, { nombre: string; icono: string; color: string }> = {
   trabajo: { nombre: 'Actividades', icono: '📚', color: 'text-menta-oscuro' },
   recreo: { nombre: 'Recreo', icono: '🌳', color: 'text-[#7a5b00]' },
-}
-const ACTIVIDADES_RECREO: Record<ActividadRecreo, { nombre: string; icono: ReactNode; ayuda: string; estado: string }> = {
-  parque: {
-    nombre: 'Parque',
-    icono: <IconoParque className="size-[1.25em]" />,
-    ayuda: 'Caminan con su personaje, se ven en vivo y se saludan.',
-    estado: 'En el parque',
-  },
-  dibujo: {
-    nombre: 'Dibujo',
-    icono: '🎨',
-    ayuda: 'Dibujo libre, sellos y letras para repasar.',
-    estado: 'Dibujando',
-  },
-  globos: {
-    nombre: 'Globos',
-    icono: '🎈',
-    ayuda: 'Revientan globos y pueden ir a la tienda.',
-    estado: 'Con los globos',
-  },
-  juegos: {
-    nombre: 'Juegos',
-    icono: '🎲',
-    ayuda: 'Los juegos que elijas, las veces que quieran.',
-    estado: 'Jugando',
-  },
 }
 // Destino «Sin sala»: soltar ahí saca al niño de su sala (en su tablet ve la espera con globos).
 const ESPERA = ''
@@ -1590,72 +1563,26 @@ function ElegirTema({ valor, alCambiar }: { valor?: Tema; alCambiar: (t?: Tema) 
   )
 }
 
-// Recreo: la docente elige qué se hace; quienes están dentro cambian al instante.
+// Recreo: el patio con zonas de juegos (paginas/aula/Playground.tsx).
 function TarjetaRecreo({ sala, dentro, datos, ejecutar }: { sala: Sala; dentro: Estudiante[]; datos: Datos; ejecutar: Ejecutar }) {
   const { pendiente } = useMover()
-  const actividad = ACTIVIDADES_RECREO[sala.actividad]
   const origenes = datos.salas.filter((s) => s.siguienteSala === sala.id).length
   return (
     <ZonaSoltar destino={sala.id} nombre={sala.nombre} className="grid w-[22rem] content-start gap-3 p-4">
       <EncabezadoSala sala={sala} n={dentro.length} ejecutar={ejecutar} />
       <TiempoSala sala={sala} ejecutar={ejecutar} />
-      <fieldset>
-        <legend className="mb-1.5 text-xs font-bold text-tinta-suave">¿Qué se hace en este recreo?</legend>
-        <div className="grid grid-cols-4 gap-1.5">
-          {(Object.keys(ACTIVIDADES_RECREO) as ActividadRecreo[]).map((valor) => (
-            <label
-              key={valor}
-              title={ACTIVIDADES_RECREO[valor].ayuda}
-              className={`grid cursor-pointer justify-items-center gap-0.5 rounded-xl border px-1 py-1.5 text-xs font-semibold text-tinta ${sala.actividad === valor ? 'border-menta bg-menta-fondo' : 'border-borde bg-white'}`}
-            >
-              <span aria-hidden="true" className="text-lg leading-none">{ACTIVIDADES_RECREO[valor].icono}</span>
-              <input
-                type="radio"
-                name={`actividad-${sala.id}`}
-                value={valor}
-                checked={sala.actividad === valor}
-                onChange={() => void ejecutar(() => repo.configurarRecreo(sala.id, valor, sala.juegos))}
-                className="sr-only"
-              />
-              {ACTIVIDADES_RECREO[valor].nombre}
-            </label>
-          ))}
-        </div>
-        <p className="mt-1.5 text-xs text-tinta-suave">{actividad.ayuda}</p>
-      </fieldset>
-      {sala.actividad === 'juegos' && <ElegirJuegos sala={sala} ejecutar={ejecutar} />}
-      {sala.actividad === 'parque' && <UltimosSaludos sala={sala} />}
+      <p className="flex items-start gap-2 text-xs text-tinta-suave">
+        <IconoParque className="mt-0.5 size-[1.25em] shrink-0" />
+        Patio compartido: caminan con su personaje, se saludan y entran a los juegos de cada zona (dibujo, globos y música).
+      </p>
+      <UltimosSaludos sala={sala} />
       <ListaNinos sala={sala} dentro={dentro} datos={datos} ejecutar={ejecutar} vacia={origenes ? 'Aquí llegan solos al terminar.' : 'Conecta una sala a este recreo o arrastra niños aquí.'}>
         {(e) => {
           const destino = pendiente(e.id)
-          return destino !== undefined ? <Conectando destino={destino} /> : <span className="text-xs text-tinta-suave">{actividad.estado}</span>
+          return destino !== undefined ? <Conectando destino={destino} /> : <span className="text-xs text-tinta-suave">En el patio</span>
         }}
       </ListaNinos>
     </ZonaSoltar>
-  )
-}
-
-function ElegirJuegos({ sala, ejecutar }: { sala: Sala; ejecutar: Ejecutar }) {
-  return (
-    <fieldset>
-      <legend className="sr-only">Juegos de este recreo</legend>
-      <div className="flex flex-wrap gap-1.5">
-        {JUEGOS.map((j) => {
-          const activo = sala.juegos.includes(j.id)
-          return (
-            <label key={j.id} className={`flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold ${activo ? 'border-menta bg-menta-fondo' : 'border-borde bg-white'}`}>
-              <input
-                type="checkbox"
-                checked={activo}
-                onChange={() => void ejecutar(() => repo.configurarRecreo(sala.id, sala.actividad, activo ? sala.juegos.filter((y) => y !== j.id) : [...sala.juegos, j.id]))}
-                className="accent-[var(--color-menta)]"
-              />
-              <span aria-hidden="true">{j.icono}</span> {j.titulo}
-            </label>
-          )
-        })}
-      </div>
-    </fieldset>
   )
 }
 

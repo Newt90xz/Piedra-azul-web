@@ -6,7 +6,7 @@ import { COLORES, GROSORES, LETRAS as LETRAS_DIBUJO } from '../contenido/dibujo.
 import { MONEDAS_PARTIDA } from '../contenido/exigencia.ts'
 import * as FRASES from '../contenido/frases.ts'
 import { PICTOS_MENSAJE } from '../contenido/mensajes.ts'
-import { JUEGOS_PARQUE } from '../contenido/parque.ts'
+import { LISTA_ZONAS } from '../contenido/parque.ts'
 import { COLORES_PELO, EXPRESIONES, PIELES } from '../contenido/personaje.ts'
 import { JUEGOS_CONFIGURABLES, PLANTILLAS_SISTEMA } from '../contenido/plantillas.ts'
 import { ARTICULOS, MAX_FALTAN_CON_NUMERO, faltanMonedas } from '../contenido/tienda.ts'
@@ -242,7 +242,7 @@ export function frasesDeLaApp(fuentes: Fuente[], opciones: OpcionesCatalogo = {}
   agregar('datos', ...Array.from({ length: MAX_FALTAN_CON_NUMERO + 1 }, (_, i) => faltanMonedas(i + 1)))
   agregar('datos', ...PIELES.map((_, i) => FRASES.colorDePiel(i)), ...COLORES_PELO.map((c) => c.nombre), ...EXPRESIONES.map((e) => e.nombre))
   agregar('datos', ...COLORES.map((c) => c.nombre), ...GROSORES.map((g) => g.nombre), ...LETRAS_DIBUJO.map(FRASES.letraParaRepasar))
-  agregar('datos', ...JUEGOS_PARQUE.map((j) => j.voz), ...PICTOS_MENSAJE.map((p) => p.voz), ...EMOJIS_CLAVE.map((e) => e.nombre))
+  agregar('datos', ...LISTA_ZONAS.flatMap((z) => [z.voz, ...z.lugares.map((l) => l.voz), FRASES.irAZona(z.voz), FRASES.estasEnZona(z.voz)]), ...PICTOS_MENSAJE.map((p) => p.voz), ...EMOJIS_CLAVE.map((e) => e.nombre))
 
   // Premios: todas las monedas que se pueden ganar en una partida.
   for (let n = MONEDAS_PARTIDA.min; n <= MONEDAS_PARTIDA.max; n++) {

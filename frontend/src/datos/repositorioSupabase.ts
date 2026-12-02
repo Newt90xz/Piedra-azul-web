@@ -688,27 +688,44 @@ export const repositorioSupabase: Repositorio = {
   // llega tarde; nada pasa por la base (RNF-09). El nombre del canal es secreto y
   // lo entrega parque_alumno: los niños no tienen sesión para un canal privado.
   conectarParque(canal, ficha, inicio, avisos) {
-    let posicion = inicio
+    let posicion: { x: number; y: number; juego: string | null } = { ...inicio, juego: null }
+    // El último dibujo propio: se vuelve a mandar cuando alguien llega y lo pide.
+    let lienzo: string | null = null
     const sala = supabase.channel(`parque:${canal}`, { config: { presence: { key: ficha } } })
+    const mandarLienzo = () => void sala.send({ type: 'broadcast', event: 'lienzo', payload: { ficha, imagen: lienzo } })
     sala
       .on('presence', { event: 'sync' }, () => {
-        const estado = sala.presenceState<{ x: number; y: number }>()
+        const estado = sala.presenceState<{ x: number; y: number; juego?: string | null }>()
         avisos.alMoverse(
-          Object.entries(estado).flatMap(([f, [p]]): PosicionParque[] => (p ? [{ ficha: f, x: p.x, y: p.y }] : [])),
+          Object.entries(estado).flatMap(([f, [p]]): PosicionParque[] => (p ? [{ ficha: f, x: p.x, y: p.y, juego: p.juego ?? null }] : [])),
         )
       })
       .on('broadcast', { event: 'picto' }, ({ payload }: { payload: { ficha: string; picto: string } }) => avisos.alDecir(payload.ficha, payload.picto))
+      .on('broadcast', { event: 'lienzo' }, ({ payload }: { payload: { ficha: string; imagen: string | null } }) => avisos.alPintar?.(payload.ficha, payload.imagen))
+      .on('broadcast', { event: 'pedir-lienzos' }, () => {
+        if (lienzo) mandarLienzo()
+      })
       // También al reconectar: el canal olvida la posición de quien se cayó.
       .subscribe((estado) => {
-        if (estado === 'SUBSCRIBED') void sala.track(posicion)
+        if (estado !== 'SUBSCRIBED') return
+        void sala.track(posicion)
+        void sala.send({ type: 'broadcast', event: 'pedir-lienzos', payload: {} })
       })
     return {
       mover(x, y) {
-        posicion = { x, y }
+        posicion = { ...posicion, x, y }
+        void sala.track(posicion)
+      },
+      jugar(juego) {
+        posicion = { ...posicion, juego }
         void sala.track(posicion)
       },
       decir(picto) {
         void sala.send({ type: 'broadcast', event: 'picto', payload: { ficha, picto } })
+      },
+      pintar(imagen) {
+        lienzo = imagen
+        mandarLienzo()
       },
       cerrar() {
         void supabase.removeChannel(sala)

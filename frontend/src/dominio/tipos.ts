@@ -162,7 +162,8 @@ export interface Observacion {
 // Salas: la docente las crea y asigna a cada niño (el niño no elige sala).
 // Una sala de trabajo tiene un plan: contenidos MINEDUC en orden (cada uno con 3
 // actividades). Al terminarlo, el niño pasa solo a la sala conectada: otra de
-// trabajo o un recreo, donde se hace la actividad que elige la docente.
+// trabajo o un recreo: el patio con zonas de juegos (contenido/parque.ts). La
+// actividad del recreo queda en la base por compatibilidad; ahora siempre es 'parque'.
 export type TipoSala = 'trabajo' | 'recreo'
 export type ActividadRecreo = 'parque' | 'dibujo' | 'globos' | 'juegos'
 
@@ -306,16 +307,24 @@ export interface PosicionParque {
   ficha: string
   x: number
   y: number
+  // El juego en que está ('dibujo', 'globos', 'tienda'): se ve parado junto a él.
+  juego?: string | null
 }
 
 export interface AvisosParque {
   // Quiénes están conectados y a dónde van.
   alMoverse: (posiciones: PosicionParque[]) => void
   alDecir: (ficha: string, picto: string) => void
+  // Su dibujo, en chico (imagen data:), para mostrarlo en un caballete; null si lo borró.
+  alPintar?: (ficha: string, imagen: string | null) => void
 }
 
 export interface ConexionParque {
   mover: (x: number, y: number) => void
   decir: (picto: string) => void
+  // En qué juego está ahora (null: caminando por el patio).
+  jugar: (juego: string | null) => void
+  // Comparte su dibujo con la zona. Quien llega después lo recibe igual.
+  pintar: (imagen: string | null) => void
   cerrar: () => void
 }

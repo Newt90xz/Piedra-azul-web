@@ -176,7 +176,7 @@ function semilla(): Estado {
       juegos: [],
       asignacion: id(),
     },
-    { id: 'sala-patio', cursoId: 'kinder-a', nombre: 'Parque', tipo: 'recreo', actividad: 'parque', plan: [], contenidos: [], juegos: [], asignacion: id() },
+    { id: 'sala-patio', cursoId: 'kinder-a', nombre: 'Patio', tipo: 'recreo', actividad: 'parque', plan: [], contenidos: [], juegos: [], asignacion: id() },
   ]
   return {
     docentes: [docente],
@@ -613,7 +613,7 @@ export const repositorioDemo: Repositorio = {
     const estudianteId = alumnoConectado()
     const e = leer()
     const m = e.miembros.find((x) => x.estudianteId === estudianteId)
-    const sala = m && e.salas.find((s) => s.id === m.salaId && s.tipo === 'recreo' && s.actividad === 'parque')
+    const sala = m && e.salas.find((s) => s.id === m.salaId && s.tipo === 'recreo')
     if (!sala) return { canal: null, miembros: [] }
     const ids = e.miembros.filter((x) => x.salaId === sala.id).map((x) => x.estudianteId)
     return {
@@ -628,28 +628,46 @@ export const repositorioDemo: Repositorio = {
     const VENCE_MS = 3000
     const radio = new BroadcastChannel(`parque-demo/${canal}`)
     const vistos = new Map<string, PosicionParque & { visto: number }>()
-    let posicion = inicio
+    let posicion: { x: number; y: number; juego: string | null } = { ...inicio, juego: null }
+    let lienzo: string | null = null
     const avisar = () =>
-      avisos.alMoverse([...vistos.values()].filter((p) => Date.now() - p.visto < VENCE_MS).map(({ ficha: f, x, y }) => ({ ficha: f, x, y })))
+      avisos.alMoverse([...vistos.values()].filter((p) => Date.now() - p.visto < VENCE_MS).map(({ ficha: f, x, y, juego }) => ({ ficha: f, x, y, juego })))
     const anunciar = () => {
       vistos.set(ficha, { ficha, ...posicion, visto: Date.now() })
       radio.postMessage({ tipo: 'pos', ficha, ...posicion })
       avisar()
     }
-    radio.onmessage = ({ data }: MessageEvent<{ tipo: 'pos'; ficha: string; x: number; y: number } | { tipo: 'picto'; ficha: string; picto: string }>) => {
+    const mandarLienzo = () => radio.postMessage({ tipo: 'lienzo', ficha, imagen: lienzo })
+    type Mensaje =
+      | { tipo: 'pos'; ficha: string; x: number; y: number; juego: string | null }
+      | { tipo: 'picto'; ficha: string; picto: string }
+      | { tipo: 'lienzo'; ficha: string; imagen: string | null }
+      | { tipo: 'pedir-lienzos' }
+    radio.onmessage = ({ data }: MessageEvent<Mensaje>) => {
       if (data.tipo === 'picto') return avisos.alDecir(data.ficha, data.picto)
-      vistos.set(data.ficha, { ficha: data.ficha, x: data.x, y: data.y, visto: Date.now() })
+      if (data.tipo === 'lienzo') return avisos.alPintar?.(data.ficha, data.imagen)
+      if (data.tipo === 'pedir-lienzos') return void (lienzo && mandarLienzo())
+      vistos.set(data.ficha, { ficha: data.ficha, x: data.x, y: data.y, juego: data.juego, visto: Date.now() })
       avisar()
     }
     const latido = window.setInterval(anunciar, 1000)
     anunciar()
+    radio.postMessage({ tipo: 'pedir-lienzos' })
     return {
       mover(x, y) {
-        posicion = { x, y }
+        posicion = { ...posicion, x, y }
+        anunciar()
+      },
+      jugar(juego) {
+        posicion = { ...posicion, juego }
         anunciar()
       },
       decir(picto) {
         radio.postMessage({ tipo: 'picto', ficha, picto })
+      },
+      pintar(imagen) {
+        lienzo = imagen
+        mandarLienzo()
       },
       cerrar() {
         window.clearInterval(latido)
@@ -661,7 +679,7 @@ export const repositorioDemo: Repositorio = {
     const estudianteId = alumnoConectado()
     const e = leer()
     const m = e.miembros.find((x) => x.estudianteId === estudianteId)
-    const sala = m && e.salas.find((s) => s.id === m.salaId && s.tipo === 'recreo' && s.actividad === 'parque')
+    const sala = m && e.salas.find((s) => s.id === m.salaId && s.tipo === 'recreo')
     if (!sala) throw new Error('sin_parque')
     const ultimo = e.mensajes.filter((x) => x.estudianteId === estudianteId).at(-1)
     if (ultimo && Date.now() - new Date(ultimo.enviadoEn).getTime() < 2000) return

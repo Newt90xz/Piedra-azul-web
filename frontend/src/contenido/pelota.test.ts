@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { INICIO_PELOTA, LIMITES, libre } from './parque.ts'
+import { LIMITES, ZONAS, libre } from './parque.ts'
+
+const INICIO_PELOTA = ZONAS.plaza.pelota!
 import { moverPelota, pelotaEn, quieta, type Pelota, type Pie } from './pelota.ts'
 
 const simular = (b: Pelota, segundos: number, pies: (t: number) => Pie[] = () => []) => {
@@ -38,13 +40,13 @@ describe('pelota', () => {
     expect(b.vx).toBeLessThan(0)
   })
 
-  it('no se mete en los juegos: rebota en ellos', () => {
-    // Rodando hacia el arenero.
-    let b: Pelota = { ...pelotaEn({ x: 32, y: 78 }), vx: -30 }
+  it('no se mete en lo que hay en la plaza: rebota', () => {
+    // Rodando hacia la banca (x 27.5 a 32.5, y 58 a 60).
+    let b: Pelota = { ...pelotaEn({ x: 40, y: 59.5 }), vx: -30 }
     for (let k = 0; k < 120; k++) {
       b = moverPelota(b, [], 1 / 60)
       expect(libre(b.x, b.y)).toBe(true)
     }
-    expect(b.x).toBeGreaterThan(24)
+    expect(b.x).toBeGreaterThan(32)
   })
 })
