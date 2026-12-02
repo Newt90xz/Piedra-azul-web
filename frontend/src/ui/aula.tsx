@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Icono, type NombreIcono } from './Icono.tsx'
 
@@ -125,4 +125,49 @@ export function useDialogo<T extends HTMLElement>() {
     }
   }, [])
   return ref
+}
+
+export const claseMenu = 'grid min-w-56 gap-0.5 rounded-2xl border border-borde bg-white p-1.5 shadow-[0_16px_32px_-12px_rgb(23_58_94/0.3)]'
+export const claseItemMenu = 'flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm font-semibold text-tinta hover:bg-fondo disabled:opacity-50'
+
+// Menú que se despliega bajo un botón. Se cierra al tocar fuera, con Escape o
+// cuando una opción llama a `cerrar`. El botón lo dibuja quien lo usa (con su
+// aria-expanded); la lista recibe `cerrar` para cerrarse al elegir.
+export function Desplegable({
+  boton,
+  children,
+  alinear = 'izquierda',
+  className = '',
+}: {
+  boton: (p: { abierto: boolean; alternar: () => void }) => ReactNode
+  children: (cerrar: () => void) => ReactNode
+  alinear?: 'izquierda' | 'derecha' | 'centro'
+  className?: string
+}) {
+  const [abierto, setAbierto] = useState(false)
+  const caja = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (!abierto) return
+    const alTocar = (e: PointerEvent) => {
+      if (!caja.current?.contains(e.target as Node)) setAbierto(false)
+    }
+    const alTeclear = (e: KeyboardEvent) => e.key === 'Escape' && setAbierto(false)
+    document.addEventListener('pointerdown', alTocar)
+    document.addEventListener('keydown', alTeclear)
+    return () => {
+      document.removeEventListener('pointerdown', alTocar)
+      document.removeEventListener('keydown', alTeclear)
+    }
+  }, [abierto])
+  const lado = { izquierda: 'left-0', derecha: 'right-0', centro: 'left-1/2 -translate-x-1/2' }[alinear]
+  return (
+    <span ref={caja} className={`relative inline-flex ${className}`}>
+      {boton({ abierto, alternar: () => setAbierto((x) => !x) })}
+      {abierto && (
+        <div role="menu" className={`absolute top-full z-30 mt-1.5 ${lado} ${claseMenu}`}>
+          {children(() => setAbierto(false))}
+        </div>
+      )}
+    </span>
+  )
 }

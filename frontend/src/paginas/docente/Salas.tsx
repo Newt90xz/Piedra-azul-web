@@ -1,4 +1,4 @@
-import { createContext, use, useEffect, useState, type DragEvent, type FormEvent, type ReactNode } from 'react'
+import { Fragment, createContext, use, useEffect, useState, type DragEvent, type FormEvent, type ReactNode } from 'react'
 import { useSesion } from '../../app/Sesion.tsx'
 import { palabrasDelTema } from '../../contenido/banco.ts'
 import {
@@ -30,7 +30,7 @@ import { useConsulta } from '../../lib/useConsulta.ts'
 import { Avatar } from '../../ui/Avatar.tsx'
 import { IconoParque } from '../../ui/Dibujos.tsx'
 import { Icono } from '../../ui/Icono.tsx'
-import { AvisoError, Boton, Encabezado, claseEntrada, claseTarjeta, useDialogo } from '../../ui/aula.tsx'
+import { Antetitulo, AvisoError, Boton, Desplegable, claseEntrada, claseItemMenu, claseTarjeta, useDialogo } from '../../ui/aula.tsx'
 import { ConfigurarActividad } from './ConfigurarActividad.tsx'
 
 const REFRESCO_MS = 5000
@@ -38,6 +38,16 @@ const TIPOS: Record<TipoSala, { nombre: string; icono: string; color: string }> 
   trabajo: { nombre: 'Actividades', icono: '📚', color: 'text-menta-oscuro' },
   recreo: { nombre: 'Recreo', icono: '🌳', color: 'text-[#7a5b00]' },
 }
+// Tamaño de cada tarjeta dentro de una ruta. Con ancho, la ruta va en fila y la
+// sala de actividades ocupa el doble que el recreo; si no, se apilan a lo ancho.
+const CLASE_EN_RUTA: Record<TipoSala, string> = {
+  trabajo: 'w-full @min-[52rem]:w-auto @min-[52rem]:min-w-0 @min-[52rem]:flex-[2_1_0%]',
+  recreo: 'w-full @min-[52rem]:w-auto @min-[52rem]:min-w-0 @min-[52rem]:max-w-sm @min-[52rem]:flex-[1_1_0%]',
+}
+// Rótulo pequeño en mayúsculas sobre cada bloque de una tarjeta.
+const claseRotulo = 'text-[11px] font-bold tracking-[0.12em] text-tinta-suave uppercase'
+// Contadores del encabezado.
+const claseDato = 'flex min-h-10 items-center gap-2 rounded-full border border-borde bg-white px-3.5 text-sm text-tinta-suave'
 // Destino «Sin sala»: soltar ahí saca al niño de su sala (en su tablet ve la espera con globos).
 const ESPERA = ''
 // Si el servidor nunca confirma un movimiento, el aviso «Conectándolo…» se quita igual.
@@ -116,6 +126,9 @@ export default function Salas() {
   const [pedidos, setPedidos] = useState<Record<string, string>>({})
   // Sala a la que se le está creando un recreo: se ve su esqueleto hasta que llega.
   const [creandoRecreo, setCreandoRecreo] = useState<string | null>(null)
+  const [ayuda, setAyuda] = useState(false)
+  // Dónde se abrió el formulario de sala nueva: con el botón de arriba o el del final.
+  const [nuevaSala, setNuevaSala] = useState<'arriba' | 'abajo' | null>(null)
   const { datos, error, recargar } = useConsulta(async (): Promise<Datos> => {
     // Vista en vivo: se repite cada pocos segundos, así que solo trae lo de hoy
     // y la última emoción de cada niño (no el historial completo).
@@ -204,7 +217,6 @@ export default function Salas() {
 
   const enDestino = (destino: string) => datos?.estudiantes.filter((e) => salaDe(e.id) === destino) ?? []
   const sinSala = enDestino(ESPERA)
-  const enEspera = sinSala.filter((e) => enLinea(datos?.conectados.get(e.id)))
   const enSalas = (datos?.estudiantes.length ?? 0) - sinSala.length
   const { rutas, sueltas } = armarRutas(datos?.salas ?? [])
   const anuncio = useAnuncioCambios(datos)
@@ -227,29 +239,73 @@ export default function Salas() {
     if (!listo) setCreandoRecreo(null)
   }
 
-  const tarjeta = (s: Sala) =>
+  const tarjeta = (s: Sala, className = CLASE_EN_RUTA[s.tipo]) =>
     datos &&
     (s.tipo === 'recreo' ? (
-      <TarjetaRecreo key={s.id} sala={s} dentro={enDestino(s.id)} datos={datos} ejecutar={ejecutar} />
+      <TarjetaRecreo key={s.id} sala={s} dentro={enDestino(s.id)} datos={datos} ejecutar={ejecutar} className={className} />
     ) : (
-      <TarjetaSala key={s.id} sala={s} dentro={enDestino(s.id)} datos={datos} ejecutar={ejecutar} creandoRecreo={creandoRecreo === s.id} alCrearRecreo={() => void crearRecreo(s)} />
+      <TarjetaSala key={s.id} sala={s} dentro={enDestino(s.id)} datos={datos} ejecutar={ejecutar} className={className} />
     ))
+  const conector = (desde: Sala) =>
+    datos && <Conector desde={desde} datos={datos} ejecutar={ejecutar} creandoRecreo={creandoRecreo === desde.id} alCrearRecreo={() => void crearRecreo(desde)} />
+  const conDispositivo = datos ? [...datos.conectados.values()].filter(enLinea).length : 0
+  const necesitanApoyo = datos ? avisosDe(datos).length : 0
+  const formSala = (donde: 'arriba' | 'abajo') =>
+    nuevaSala === donde && (
+      <CrearSala
+        cursoId={cursoId}
+        alCrear={async (nombre, tipo) => {
+          await ejecutar(() => repo.crearSala(cursoId, nombre, tipo))
+          setNuevaSala(null)
+        }}
+        alCerrar={() => setNuevaSala(null)}
+      />
+    )
 
   return (
     <MoverContexto value={{ elegido, elegir: setElegido, salaDe, pendiente, mover }}>
-      <Encabezado
-        antetitulo="Trabajo en aula"
-        titulo="Salas"
-        descripcion="Cada fila es una ruta: al terminar sus actividades, el niño pasa solo a la sala siguiente. Para mover a un niño, arrástralo o toca su manilla ⠿ y luego la sala."
-        accion={
-          datos && (
-            <p className="flex items-center gap-2 text-sm font-semibold text-tinta">
-              <span className={`size-2.5 rounded-full ${enEspera.length + enSalas ? 'bg-menta' : 'bg-borde'}`} aria-hidden="true" />
-              {[...datos.conectados.values()].filter(enLinea).length} con dispositivo · {enSalas} en salas · {sinSala.length} sin sala
-            </p>
-          )
-        }
-      />
+      <div className="mb-5 flex flex-wrap items-end gap-4">
+        <div className="min-w-0 flex-[1_1_26rem]">
+          <Antetitulo>Trabajo en aula</Antetitulo>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight text-tinta">Salas</h1>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-tinta-suave">
+            Cada fila es una ruta: al terminar su plan, los niños pasan solos a la sala siguiente.
+            <button
+              type="button"
+              aria-expanded={ayuda}
+              aria-controls="ayuda-salas"
+              onClick={() => setAyuda((x) => !x)}
+              className="inline-flex min-h-8 items-center gap-1 rounded-lg px-1.5 text-sm font-bold text-menta-oscuro underline hover:bg-menta-fondo"
+            >
+              <Icono nombre="ayuda" className="size-4" /> ¿Cómo funciona?
+            </button>
+          </p>
+        </div>
+        {datos && (
+          <ul aria-label="Resumen de la clase" className="flex flex-wrap gap-2">
+            <li className={claseDato}>
+              <span className={`size-2.5 rounded-full ${conDispositivo ? 'bg-menta' : 'bg-borde'}`} aria-hidden="true" />
+              <b className="text-base text-tinta">{conDispositivo}</b> con dispositivo
+            </li>
+            <li className={claseDato}>
+              <b className="text-base text-tinta">{enSalas}</b> en salas
+            </li>
+            <li className={claseDato}>
+              <b className="text-base text-tinta">{sinSala.length}</b> sin sala
+            </li>
+            {necesitanApoyo > 0 && (
+              <li className={`${claseDato} border-[#f0b97a] bg-[#fdf1e4] text-[#9a4d00]`}>
+                <b className="text-base">{necesitanApoyo}</b> {necesitanApoyo === 1 ? 'necesita' : 'necesitan'} apoyo
+              </li>
+            )}
+          </ul>
+        )}
+        <Boton onClick={() => setNuevaSala('arriba')}>
+          <Icono nombre="mas" /> Nueva sala
+        </Boton>
+      </div>
+      {ayuda && <AyudaSalas alCerrar={() => setAyuda(false)} />}
+      {formSala('arriba')}
       {accionError && (
         <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
           {accionError.includes('duplicate') ? 'Ya existe una sala con ese nombre.' : accionError}
@@ -268,42 +324,64 @@ export default function Salas() {
 
       {datos && (
         <>
-          <Avisos datos={datos} ejecutar={ejecutar} />
-          <VanMuyBien datos={datos} ejecutar={ejecutar} />
-          <SinSala ninos={sinSala} datos={datos} />
-          <div className="grid gap-6">
-            {rutas.map((r) => (
-              <section key={r.salas[0].id} aria-label={`Ruta de ${r.salas[0].nombre}`} className="flex flex-wrap items-start gap-x-2 gap-y-4">
-                {r.salas.map((s, i) => (
-                  <div key={s.id} className="flex items-start gap-2">
-                    {i > 0 && <Flecha />}
-                    {tarjeta(s)}
-                  </div>
-                ))}
-                {creandoRecreo === r.salas.at(-1)?.id && (
-                  <div className="flex items-start gap-2">
-                    <Flecha />
-                    <EsqueletoRecreo />
-                  </div>
-                )}
-                {r.compartida && (
-                  <div className="flex items-center gap-2">
-                    <Flecha />
-                    <p className="rounded-2xl border-2 border-dashed border-borde px-4 py-3 text-sm font-semibold text-tinta">
-                      <span aria-hidden="true">{TIPOS[r.compartida.tipo].icono}</span> {r.compartida.nombre}
-                      <span className="block text-xs font-normal text-tinta-suave">Compartida con otra ruta</span>
-                    </p>
-                  </div>
-                )}
-              </section>
-            ))}
-            {sueltas.length > 0 && (
-              <section aria-labelledby="titulo-sueltas" className="grid gap-3">
-                <h2 id="titulo-sueltas" className="text-sm font-bold text-tinta-suave">Recreos sin conectar</h2>
-                <div className="flex flex-wrap items-start gap-4">{sueltas.map(tarjeta)}</div>
-              </section>
-            )}
-            <CrearSala cursoId={cursoId} alCrear={(nombre, tipo) => ejecutar(() => repo.crearSala(cursoId, nombre, tipo))} />
+          {/* Los dos avisos lado a lado: una sola franja en vez de dos. */}
+          <div className="mb-5 grid gap-4 empty:hidden lg:grid-cols-[repeat(auto-fit,minmax(min(100%,26rem),1fr))]">
+            <Avisos datos={datos} ejecutar={ejecutar} />
+            <VanMuyBien datos={datos} ejecutar={ejecutar} />
+          </div>
+          {/* Rutas a todo el ancho y, en pantallas anchas, «Sin sala» como columna fija a la derecha. */}
+          <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
+            <SinSala ninos={sinSala} datos={datos} />
+            <div className="grid min-w-0 flex-1 gap-6 xl:order-1">
+              {rutas.map((r) => {
+                const ultima = r.salas[r.salas.length - 1]
+                return (
+                  // Con poco ancho la ruta se apila (sala, flecha hacia abajo, recreo).
+                  <section key={r.salas[0].id} aria-label={`Ruta de ${r.salas[0].nombre}`} className="@container relative has-[[role=menu]]:z-30">
+                    <div className="flex flex-col gap-3 @min-[52rem]:flex-row @min-[52rem]:items-stretch">
+                      {r.salas.map((s, i) => (
+                        <Fragment key={s.id}>
+                          {i > 0 && conector(r.salas[i - 1])}
+                          {tarjeta(s)}
+                        </Fragment>
+                      ))}
+                      {creandoRecreo === ultima.id ? (
+                        <>
+                          <Conector />
+                          <EsqueletoRecreo />
+                        </>
+                      ) : r.compartida ? (
+                        <>
+                          {conector(ultima)}
+                          <p className={`${CLASE_EN_RUTA.recreo} self-center rounded-2xl border-2 border-dashed border-borde px-4 py-3 text-sm font-semibold text-tinta`}>
+                            <span aria-hidden="true">{TIPOS[r.compartida.tipo].icono}</span> {r.compartida.nombre}
+                            <span className="block text-xs font-normal text-tinta-suave">Compartida con otra ruta</span>
+                          </p>
+                        </>
+                      ) : (
+                        ultima.tipo === 'trabajo' &&
+                        !ultima.siguienteSala && <FinRuta sala={ultima} datos={datos} ejecutar={ejecutar} alCrearRecreo={() => void crearRecreo(ultima)} />
+                      )}
+                    </div>
+                  </section>
+                )
+              })}
+              {sueltas.length > 0 && (
+                <section aria-labelledby="titulo-sueltas" className="relative grid gap-3 has-[[role=menu]]:z-30">
+                  <h2 id="titulo-sueltas" className="text-sm font-bold text-tinta-suave">Recreos sin conectar</h2>
+                  <div className="flex flex-wrap items-start gap-4">{sueltas.map((s) => tarjeta(s, 'w-80'))}</div>
+                </section>
+              )}
+              {formSala('abajo') || (
+                <button
+                  type="button"
+                  onClick={() => setNuevaSala('abajo')}
+                  className="flex min-h-14 items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-borde text-sm font-bold text-tinta-suave hover:border-menta hover:text-menta-oscuro"
+                >
+                  <Icono nombre="mas" className="size-4" /> Nueva sala (empieza una ruta nueva)
+                </button>
+              )}
+            </div>
           </div>
         </>
       )}
@@ -342,7 +420,7 @@ function cambiosEntre(antes: Datos, datos: Datos) {
 // La tarjeta del recreo mientras se crea: mismo tamaño, para que nada salte al llegar.
 function EsqueletoRecreo() {
   return (
-    <div role="status" aria-label="Creando el recreo" className={`${claseTarjeta} grid w-[22rem] animate-pulse content-start gap-3 p-4`}>
+    <div role="status" aria-label="Creando el recreo" className={`${claseTarjeta} ${CLASE_EN_RUTA.recreo} grid animate-pulse content-start gap-3 p-4`}>
       <div className="grid gap-2">
         <span className="h-5 w-32 rounded-lg bg-borde" />
         <span className="h-3 w-24 rounded-lg bg-borde/70" />
@@ -360,11 +438,156 @@ function EsqueletoRecreo() {
   )
 }
 
-function Flecha() {
+// Entre dos salas de una ruta: la flecha (hacia abajo si la ruta está apilada) y,
+// si la sala de origen es de actividades, a dónde pasan al terminar, para cambiarlo ahí.
+function Conector({ desde, datos, ejecutar, creandoRecreo = false, alCrearRecreo }: { desde?: Sala; datos?: Datos; ejecutar?: Ejecutar; creandoRecreo?: boolean; alCrearRecreo?: () => void }) {
   return (
-    <span aria-hidden="true" className="grid w-7 shrink-0 place-items-center self-center text-2xl font-bold text-menta-oscuro">
-      →
-    </span>
+    <div className="flex shrink-0 items-center justify-center gap-3 @min-[52rem]:w-28 @min-[52rem]:flex-col @min-[52rem]:gap-1.5">
+      <Icono nombre="flecha" className="size-8 rotate-90 text-menta-oscuro [stroke-width:2.4] @min-[52rem]:rotate-0" />
+      {desde?.tipo === 'trabajo' && datos && ejecutar && alCrearRecreo && (
+        <MenuDestino sala={desde} datos={datos} ejecutar={ejecutar} creandoRecreo={creandoRecreo} alCrearRecreo={alCrearRecreo} />
+      )}
+    </div>
+  )
+}
+
+// A dónde pasan los niños al terminar el plan, como menú. Lo más común, un
+// recreo, se crea y conecta de una vez.
+function MenuDestino({
+  sala,
+  datos,
+  ejecutar,
+  creandoRecreo,
+  alCrearRecreo,
+  enlace = false,
+}: {
+  sala: Sala
+  datos: Datos
+  ejecutar: Ejecutar
+  creandoRecreo: boolean
+  alCrearRecreo: () => void
+  enlace?: boolean
+}) {
+  const opciones = datos.salas.filter((s) => !hariaCirculo(datos.salas, sala.id, s.id))
+  const destino = datos.salas.find((s) => s.id === sala.siguienteSala)
+  const conectar = (id: string | null) => void ejecutar(() => repo.conectarSalas(sala.id, id))
+  return (
+    <Desplegable
+      alinear={enlace ? 'izquierda' : 'centro'}
+      boton={({ abierto, alternar }) =>
+        enlace ? (
+          <button type="button" aria-haspopup="menu" aria-expanded={abierto} onClick={alternar} className="min-h-10 rounded-lg px-2 text-sm font-bold text-menta-oscuro underline hover:bg-menta-fondo">
+            o enviarlos a otra sala
+          </button>
+        ) : (
+          <button
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={abierto}
+            disabled={creandoRecreo}
+            onClick={alternar}
+            aria-label={`Al terminar pasan a ${destino?.nombre ?? 'nadie: esperan a la docente'}. Cambiar`}
+            className={`flex min-h-12 max-w-40 flex-col items-center rounded-2xl border bg-white px-3 py-1 text-sm leading-tight font-semibold text-tinta hover:border-menta disabled:opacity-60 ${abierto ? 'border-menta' : 'border-borde'}`}
+          >
+            <span className="text-[11px] font-bold text-tinta-suave">Al terminar</span>
+            <span className="flex items-center gap-1 text-center">
+              {destino?.nombre ?? 'Esperan a la docente'}
+              <Icono nombre="abajo" className="size-3.5 shrink-0 [stroke-width:2.6]" />
+            </span>
+          </button>
+        )
+      }
+    >
+      {(cerrar) => (
+        <>
+          <p className={`${claseRotulo} px-3 pt-1.5 pb-1`}>Al terminar pasan a</p>
+          {[{ id: null as string | null, texto: 'Nadie: esperan a la docente' }, ...opciones.map((s) => ({ id: s.id as string | null, texto: `${TIPOS[s.tipo].icono} ${s.nombre}` }))].map((o) => {
+            const marcada = (sala.siguienteSala ?? null) === o.id
+            return (
+              <button
+                key={o.id ?? 'nadie'}
+                type="button"
+                role="menuitemradio"
+                aria-checked={marcada}
+                className={`${claseItemMenu} justify-between ${marcada ? 'bg-menta-fondo' : ''}`}
+                onClick={() => {
+                  cerrar()
+                  if (!marcada) conectar(o.id)
+                }}
+              >
+                {o.texto}
+                {marcada && <Icono nombre="check" className="size-4 text-menta-oscuro [stroke-width:2.6]" />}
+              </button>
+            )
+          })}
+          {!sala.siguienteSala && (
+            <>
+              <span aria-hidden="true" className="mx-1.5 my-1 h-px bg-borde" />
+              <button
+                type="button"
+                role="menuitem"
+                className={`${claseItemMenu} text-menta-oscuro`}
+                onClick={() => {
+                  cerrar()
+                  alCrearRecreo()
+                }}
+              >
+                <Icono nombre="mas" className="size-4" /> Crear un recreo y conectarlo
+              </button>
+            </>
+          )}
+        </>
+      )}
+    </Desplegable>
+  )
+}
+
+// Final de una ruta cuya sala de actividades no lleva a ninguna parte.
+function FinRuta({ sala, datos, ejecutar, alCrearRecreo }: { sala: Sala; datos: Datos; ejecutar: Ejecutar; alCrearRecreo: () => void }) {
+  return (
+    <>
+      <span aria-hidden="true" className="flex shrink-0 items-center justify-center @min-[52rem]:w-28">
+        <span className="h-8 border-l-[3px] border-dashed border-nino-borde @min-[52rem]:h-0 @min-[52rem]:w-16 @min-[52rem]:border-t-[3px] @min-[52rem]:border-l-0" />
+      </span>
+      <div className={`${CLASE_EN_RUTA.recreo} flex flex-col justify-center gap-2.5 rounded-3xl border-2 border-dashed border-borde p-5`}>
+        <p className="text-sm font-bold text-tinta-suave">Al terminar: esperan a la docente</p>
+        <Boton variante="suave" onClick={alCrearRecreo}>
+          <Icono nombre="mas" /> Crear un recreo y conectarlo
+        </Boton>
+        <span className="self-center">
+          <MenuDestino sala={sala} datos={datos} ejecutar={ejecutar} creandoRecreo={false} alCrearRecreo={alCrearRecreo} enlace />
+        </span>
+      </div>
+    </>
+  )
+}
+
+// «¿Cómo funciona?»: la instrucción larga, fuera del encabezado y a un toque.
+function AyudaSalas({ alCerrar }: { alCerrar: () => void }) {
+  const pasos = [
+    'Cada fila es una ruta: una sala de actividades y, a su derecha, la sala a la que pasan al terminar.',
+    'Para mover a un niño, arrástralo desde «Sin sala» hasta una sala. En tablet, toca su manilla ⠿ y luego toca la sala.',
+    'Al terminar su plan, el niño pasa solo a la sala que indica la flecha. Puedes cambiarla tocando la flecha.',
+  ]
+  return (
+    <section id="ayuda-salas" aria-labelledby="titulo-ayuda-salas" className="mb-5 grid max-w-3xl gap-3 rounded-3xl bg-celeste-fondo p-5">
+      <div className="flex items-center gap-2">
+        <h2 id="titulo-ayuda-salas" className="flex-1 font-bold text-tinta">
+          Cómo funcionan las salas
+        </h2>
+        <button type="button" aria-label="Cerrar la ayuda" onClick={alCerrar} className="grid size-10 place-items-center rounded-xl text-tinta hover:bg-white">
+          <Icono nombre="cerrar" className="size-4 [stroke-width:2.4]" />
+        </button>
+      </div>
+      <ol className="grid gap-2.5 text-sm text-tinta">
+        {pasos.map((p, i) => (
+          <li key={i} className="flex gap-2.5">
+            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-marino text-xs font-bold text-white">{i + 1}</span>
+            {p}
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 
@@ -378,18 +601,22 @@ const conDificultad = (e: Estudiante, dificultad: Exigencia | undefined): Estudi
 
 // Niños que repitieron 2 veces la misma actividad sin lograr la meta. Se le
 // sugiere a la docente bajarle la dificultad (solo a ese niño).
-function Avisos({ datos, ejecutar }: { datos: Datos; ejecutar: Ejecutar }) {
-  const avisos = datos.miembros.flatMap((m) => {
+function avisosDe(datos: Datos) {
+  return datos.miembros.flatMap((m) => {
     const sala = datos.salas.find((s) => s.id === m.salaId)
     const p = sala && avanceEn(sala, datos.progresoDe.get(m.estudianteId))
     const e = datos.estudiantes.find((x) => x.id === m.estudianteId)
     if (!sala || !p?.necesitaAyuda || !e) return []
     return [{ sala, p, e, paso: planDeSala(sala.plan)[p.paso] }]
   })
+}
+
+function Avisos({ datos, ejecutar }: { datos: Datos; ejecutar: Ejecutar }) {
+  const avisos = avisosDe(datos)
   if (avisos.length === 0) return null
 
   return (
-    <section aria-labelledby="titulo-avisos" className="mb-5 rounded-3xl border-2 border-[#f0b97a] bg-[#fdf1e4] p-4">
+    <section aria-labelledby="titulo-avisos" className="rounded-3xl border-2 border-[#f0b97a] bg-[#fdf1e4] p-4">
       <h2 id="titulo-avisos" className="mb-2 flex items-center gap-2 font-bold text-[#9a4d00]">
         <span aria-hidden="true">🙋</span> Necesitan tu apoyo ({avisos.length})
       </h2>
@@ -458,7 +685,7 @@ function VanMuyBien({ datos, ejecutar }: { datos: Datos; ejecutar: Ejecutar }) {
   if (sugeridos.length === 0) return null
 
   return (
-    <section aria-labelledby="titulo-van-bien" className="mb-5 rounded-3xl border-2 border-menta bg-menta-fondo/50 p-4">
+    <section aria-labelledby="titulo-van-bien" className="rounded-3xl border-2 border-menta bg-menta-fondo/50 p-4">
       <h2 id="titulo-van-bien" className="mb-2 flex items-center gap-2 font-bold text-menta-oscuro">
         <span aria-hidden="true">🚀</span> Van muy bien ({sugeridos.length})
       </h2>
@@ -517,7 +744,7 @@ function ZonaSoltar({ destino, nombre, className = '', children }: { destino: st
         if (!ev.currentTarget.contains(ev.relatedTarget as Node | null)) setEncima(false)
       }}
       onDrop={alSoltar}
-      className={`${claseTarjeta} transition-shadow ${encima ? 'ring-3 ring-menta ring-offset-2' : puedeRecibir ? 'ring-2 ring-menta/50' : ''} ${className}`}
+      className={`${claseTarjeta} transition-shadow has-[[role=menu]]:z-30 ${encima ? 'ring-3 ring-menta ring-offset-2' : puedeRecibir ? 'ring-2 ring-menta/50' : ''} ${className}`}
     >
       {puedeRecibir && (
         <button
@@ -535,7 +762,7 @@ function ZonaSoltar({ destino, nombre, className = '', children }: { destino: st
 }
 
 // Asa de la ficha de un niño: se arrastra o se toca para elegirlo.
-function useArrastrable(e: Estudiante) {
+function useArrastrable(e: Estudiante, compacta = false) {
   const { elegido, elegir } = useMover()
   const activo = elegido?.id === e.id
   return {
@@ -555,7 +782,7 @@ function useArrastrable(e: Estudiante) {
         aria-label={activo ? `Soltar a ${e.nombre}` : `Mover a ${e.nombre}`}
         title="Arrastra a otra sala, o toca aquí y luego toca la sala"
         onClick={() => elegir(activo ? null : e)}
-        className={`grid size-11 shrink-0 cursor-grab place-items-center rounded-lg active:cursor-grabbing ${activo ? 'bg-menta text-white' : 'text-tinta-suave hover:bg-white'}`}
+        className={`grid shrink-0 cursor-grab place-items-center rounded-lg active:cursor-grabbing ${compacta ? 'h-11 w-8' : 'size-11'} ${activo ? 'bg-menta text-white' : 'text-tinta-suave hover:bg-white'}`}
       >
         <Icono nombre="arrastrar" className="size-5 [stroke-width:3.2]" />
       </button>
@@ -577,42 +804,101 @@ function Conectando({ destino }: { destino: string }) {
 // vista al bajar por las salas: así siempre hay dónde soltar. No confundir con
 // las salas de recreo (Parque, Dibujo…). Primero los que tienen dispositivo.
 function SinSala({ ninos, datos }: { ninos: Estudiante[]; datos: Datos }) {
-  const ordenados = [...ninos].sort((a, b) => Number(enLinea(datos.conectados.get(b.id))) - Number(enLinea(datos.conectados.get(a.id))))
+  const [todos, setTodos] = useState(false)
+  const online = (e: Estudiante) => enLinea(datos.conectados.get(e.id))
+  const con = ninos.filter(online)
+  const sin = ninos.filter((e) => !online(e))
+  const contador = <span className="grid h-6 min-w-7 place-items-center rounded-full bg-celeste-fondo px-1.5 text-sm">{ninos.length}</span>
   return (
-    <ZonaSoltar destino={ESPERA} nombre="Sin sala" className="sticky top-2 z-20 mb-5 grid gap-3 px-4 py-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h2 className="shrink-0 font-bold text-tinta">
-          <span aria-hidden="true">⏳</span> Sin sala <span className="text-tinta-suave">({ninos.length})</span>
-        </h2>
+    <ZonaSoltar
+      destino={ESPERA}
+      nombre="Sin sala"
+      className="sticky top-2 z-20 px-4 py-3 xl:order-2 xl:top-4 xl:max-h-[calc(100dvh-2rem)] xl:w-72 xl:shrink-0 xl:overflow-y-auto xl:p-4"
+    >
+      {/* Pantalla angosta: una sola línea fija arriba, que se desliza de lado o se despliega. */}
+      <div className="flex items-center gap-3 xl:hidden">
+        <h2 className="flex shrink-0 items-center gap-2 font-bold text-tinta">Sin sala {contador}</h2>
         {ninos.length === 0 ? (
           <p className="text-sm text-tinta-suave">Todos están en una sala. Arrastra aquí a quien quieras sacar.</p>
         ) : (
-          <ul className="flex flex-wrap gap-2">
-            {ordenados.map((e) => (
-              <FichaSinSala key={e.id} e={e} online={enLinea(datos.conectados.get(e.id))} />
-            ))}
-          </ul>
+          <>
+            <ul className={`flex min-w-0 flex-1 gap-2 ${todos ? 'flex-wrap' : 'overflow-x-auto'}`}>
+              {[...con, ...sin].map((e) => (
+                <FichaSinSala key={e.id} e={e} online={online(e)} forma="chip" />
+              ))}
+            </ul>
+            <button
+              type="button"
+              aria-expanded={todos}
+              onClick={() => setTodos((x) => !x)}
+              className="flex min-h-10 shrink-0 items-center gap-1 self-start rounded-full border border-borde bg-white px-3 text-sm font-semibold text-tinta hover:border-menta"
+            >
+              {todos ? 'Ver menos' : 'Ver todos'}
+              <Icono nombre="abajo" className={`size-3.5 [stroke-width:2.6] ${todos ? 'rotate-180' : ''}`} />
+            </button>
+          </>
         )}
+      </div>
+
+      {/* Pantalla ancha: columna fija a la derecha, siempre a la vista para soltar. */}
+      <div className="hidden gap-3 xl:grid">
+        <div>
+          <h2 className="flex items-center gap-2 text-lg font-bold text-tinta">Sin sala {contador}</h2>
+          <p className="mt-1 text-sm text-tinta-suave">Arrastra a una sala, o toca la manilla ⠿ y luego la sala.</p>
+        </div>
+        {ninos.length === 0 && <p className="text-sm text-tinta-suave">Todos están en una sala.</p>}
+        {con.length > 0 && (
+          <div className="grid gap-1.5">
+            <p className={`${claseRotulo} flex items-center gap-1.5`}>
+              <span aria-hidden="true" className="size-2 rounded-full bg-menta" /> Con dispositivo · {con.length}
+            </p>
+            <ul className="grid gap-1">
+              {con.map((e) => (
+                <FichaSinSala key={e.id} e={e} online forma="fila" />
+              ))}
+            </ul>
+          </div>
+        )}
+        {sin.length > 0 && (
+          <div className="grid gap-1.5">
+            <p className={`${claseRotulo} flex items-center gap-1.5`}>
+              <span aria-hidden="true" className="size-2 rounded-full bg-borde" /> Sin dispositivo · {sin.length}
+            </p>
+            <ul className="grid grid-cols-2 gap-1">
+              {sin.map((e) => (
+                <FichaSinSala key={e.id} e={e} online={false} forma="mini" />
+              ))}
+            </ul>
+          </div>
+        )}
+        <p className="rounded-2xl border-2 border-dashed border-borde px-3 py-3.5 text-center text-xs text-tinta-suave">Suelta aquí para sacar a un niño de su sala</p>
       </div>
     </ZonaSoltar>
   )
 }
 
-function FichaSinSala({ e, online }: { e: Estudiante; online: boolean }) {
-  const { activo, fila, asa } = useArrastrable(e)
+// Ficha de un niño sin sala: «fila» (con dispositivo, en la columna), «mini»
+// (sin dispositivo, de a dos por fila) o «chip» (la franja de pantallas angostas).
+function FichaSinSala({ e, online, forma }: { e: Estudiante; online: boolean; forma: 'fila' | 'mini' | 'chip' }) {
+  const { activo, fila, asa } = useArrastrable(e, forma === 'mini')
   const { pendiente } = useMover()
   const destino = pendiente(e.id)
+  const fondo = activo ? 'bg-menta-fondo ring-2 ring-menta' : online ? 'bg-fondo' : 'bg-[#f7fafc]'
+  const nombre = online ? 'text-tinta' : 'text-tinta-suave'
+  if (forma === 'mini')
+    return (
+      <li {...fila} title={`${e.nombre} · sin dispositivo`} className={`flex min-w-0 items-center gap-1 rounded-xl pr-2 ${fondo} ${destino !== undefined ? 'animate-pulse' : ''}`}>
+        {asa}
+        <Avatar estudiante={e} className="size-6 shrink-0 text-sm opacity-70" />
+        <span className={`min-w-0 truncate text-[13px] font-semibold ${nombre}`}>{e.nombre}</span>
+      </li>
+    )
   return (
-    <li
-      {...fila}
-      className={`flex items-center gap-1.5 rounded-xl py-1 pr-3 pl-1 ${activo ? 'bg-menta-fondo ring-2 ring-menta' : 'bg-fondo'} ${online || destino !== undefined ? '' : 'opacity-60'}`}
-    >
+    <li {...fila} className={`flex shrink-0 items-center gap-1.5 pr-3 ${forma === 'chip' ? 'rounded-full' : 'rounded-xl'} ${fondo}`}>
       {asa}
-      <EnLinea e={e} online={online} className="size-8 text-lg" />
-      <span className="leading-tight">
-        <span className="block font-semibold text-tinta">{e.nombre}</span>
-        {destino !== undefined ? <Conectando destino={destino} /> : <span className="block text-xs text-tinta-suave">{online ? 'Esperando sala' : 'Sin dispositivo'}</span>}
-      </span>
+      <EnLinea e={e} online={online} className={forma === 'chip' ? 'size-7 text-base' : 'size-8 text-lg'} />
+      <span className={`min-w-0 flex-1 truncate text-sm font-semibold ${nombre}`}>{e.nombre}</span>
+      {destino !== undefined ? <Conectando destino={destino} /> : forma === 'fila' && <span className="text-xs text-tinta-suave">Esperando</span>}
     </li>
   )
 }
@@ -627,8 +913,8 @@ function EnLinea({ e, online, className = 'size-9 text-xl' }: { e: Estudiante; o
   )
 }
 
-// Bajo las rutas: una sala de actividades empieza una ruta nueva.
-function CrearSala({ cursoId, alCrear }: { cursoId: string; alCrear: (nombre: string, tipo: TipoSala) => Promise<void> }) {
+// Una sala de actividades nueva empieza una ruta nueva. Se abre con «Nueva sala».
+function CrearSala({ cursoId, alCrear, alCerrar }: { cursoId: string; alCrear: (nombre: string, tipo: TipoSala) => Promise<void>; alCerrar: () => void }) {
   const [nombre, setNombre] = useState('')
   const [tipo, setTipo] = useState<TipoSala>('trabajo')
   useEffect(() => setNombre(''), [cursoId])
@@ -641,11 +927,15 @@ function CrearSala({ cursoId, alCrear }: { cursoId: string; alCrear: (nombre: st
   }
 
   return (
-    <form onSubmit={(e) => void enviar(e)} className="flex flex-wrap items-center gap-3 rounded-3xl border-2 border-dashed border-borde p-4">
+    <form
+      onSubmit={(e) => void enviar(e)}
+      onKeyDown={(e) => e.key === 'Escape' && alCerrar()}
+      className="mb-5 flex flex-wrap items-center gap-3 rounded-3xl border-2 border-dashed border-menta bg-white p-4"
+    >
       <h2 className="font-bold text-tinta">Nueva sala</h2>
       <label className="min-w-56 flex-1 text-sm font-semibold text-tinta">
         <span className="sr-only">Nombre de la sala</span>
-        <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={40} placeholder="Nombre, ej.: Grupo Sílabas" className={claseEntrada} />
+        <input autoFocus value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={40} placeholder="Nombre, ej.: Grupo Sílabas" className={claseEntrada} />
       </label>
       <fieldset className="flex gap-2 text-sm font-semibold text-tinta">
         <legend className="sr-only">Tipo</legend>
@@ -663,80 +953,142 @@ function CrearSala({ cursoId, alCrear }: { cursoId: string; alCrear: (nombre: st
       <Boton type="submit" disabled={!nombre.trim()}>
         <Icono nombre="mas" /> Crear sala
       </Boton>
+      <Boton type="button" variante="suave" onClick={alCerrar}>
+        Cancelar
+      </Boton>
     </form>
   )
 }
 
 function EncabezadoSala({ sala, n, ejecutar }: { sala: Sala; n: number; ejecutar: Ejecutar }) {
-  const [confirmar, setConfirmar] = useState(false)
-  if (confirmar)
+  const [modo, setModo] = useState<'ver' | 'renombrar' | 'eliminar'>('ver')
+  const [nombre, setNombre] = useState(sala.nombre)
+  if (modo === 'eliminar')
     return (
       <div className="grid gap-2 rounded-xl bg-red-50 p-3 text-sm font-semibold text-tinta">
         ¿Eliminar «{sala.nombre}»? Los niños quedan sin sala.
         <span className="flex gap-2">
-          <Boton variante="secundario" onClick={() => void ejecutar(() => repo.eliminarSala(sala.id))}>
+          <button
+            type="button"
+            onClick={() => void ejecutar(() => repo.eliminarSala(sala.id))}
+            className="inline-flex min-h-11 items-center rounded-xl bg-[#b42318] px-4 text-sm font-semibold text-white hover:bg-[#912018]"
+          >
             Sí, eliminar
-          </Boton>
-          <Boton variante="suave" onClick={() => setConfirmar(false)}>
+          </button>
+          <Boton variante="suave" onClick={() => setModo('ver')}>
             Cancelar
           </Boton>
         </span>
       </div>
     )
+
+  const renombrar = async (e: FormEvent) => {
+    e.preventDefault()
+    const limpio = capitalizar(nombre.trim())
+    if (limpio && limpio !== sala.nombre) await ejecutar(() => repo.renombrarSala(sala.id, limpio))
+    setModo('ver')
+  }
+
   return (
-    <div className="flex items-start gap-2">
-      <div className="min-w-0 flex-1">
-        <h2 className="truncate text-lg font-bold text-tinta" title={sala.nombre}>
-          {sala.nombre}
-        </h2>
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="min-w-0 flex-[1_1_9rem]">
+        {modo === 'renombrar' ? (
+          <form onSubmit={(e) => void renombrar(e)} onKeyDown={(e) => e.key === 'Escape' && setModo('ver')} className="flex gap-1.5">
+            <input autoFocus value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={40} aria-label="Nuevo nombre de la sala" className={`${claseEntrada} py-1.5`} />
+            <Boton type="submit" className="px-3" disabled={!nombre.trim()}>
+              Guardar
+            </Boton>
+          </form>
+        ) : (
+          <h2 className="truncate text-lg font-bold text-tinta" title={sala.nombre}>
+            {sala.nombre}
+          </h2>
+        )}
         <p className={`text-xs font-bold ${TIPOS[sala.tipo].color}`}>
           <span aria-hidden="true">{TIPOS[sala.tipo].icono}</span> {TIPOS[sala.tipo].nombre} · {n} {n === 1 ? 'niño' : 'niños'}
         </p>
       </div>
-      <button
-        type="button"
-        aria-label={`Eliminar ${sala.nombre}`}
-        title="Eliminar sala"
-        onClick={() => setConfirmar(true)}
-        className="grid size-11 shrink-0 place-items-center rounded-xl text-tinta-suave hover:bg-red-50 hover:text-[#b42318]"
+      <TiempoSala sala={sala} ejecutar={ejecutar} />
+      {/* Renombrar y eliminar, dentro de un menú: ya no hay una ✕ junto al nombre. */}
+      <Desplegable
+        alinear="derecha"
+        boton={({ abierto, alternar }) => (
+          <button
+            type="button"
+            aria-label={`Más opciones de ${sala.nombre}`}
+            title="Renombrar o eliminar"
+            aria-haspopup="menu"
+            aria-expanded={abierto}
+            onClick={alternar}
+            className={`grid size-11 shrink-0 place-items-center rounded-xl text-tinta-suave hover:bg-fondo hover:text-tinta ${abierto ? 'bg-celeste-fondo text-tinta' : ''}`}
+          >
+            <Icono nombre="puntos" className="size-6 [stroke-width:3.4]" />
+          </button>
+        )}
       >
-        ✕
-      </button>
+        {(cerrar) => (
+          <>
+            <button
+              type="button"
+              role="menuitem"
+              className={claseItemMenu}
+              onClick={() => {
+                cerrar()
+                setNombre(sala.nombre)
+                setModo('renombrar')
+              }}
+            >
+              <Icono nombre="lapiz" className="size-4" /> Renombrar sala
+            </button>
+            <span aria-hidden="true" className="mx-1.5 my-1 h-px bg-borde" />
+            <button
+              type="button"
+              role="menuitem"
+              className={`${claseItemMenu} text-[#b42318]`}
+              onClick={() => {
+                cerrar()
+                setModo('eliminar')
+              }}
+            >
+              <Icono nombre="basura" className="size-4" /> Eliminar sala…
+            </button>
+          </>
+        )}
+      </Desplegable>
     </div>
   )
 }
 
-function TarjetaSala({
-  sala,
-  dentro,
-  datos,
-  ejecutar,
-  creandoRecreo,
-  alCrearRecreo,
-}: {
-  sala: Sala
-  dentro: Estudiante[]
-  datos: Datos
-  ejecutar: Ejecutar
-  creandoRecreo: boolean
-  alCrearRecreo: () => void
-}) {
+// Sala de actividades: con espacio, dos columnas (el plan y los niños).
+function TarjetaSala({ sala, dentro, datos, ejecutar, className = '' }: { sala: Sala; dentro: Estudiante[]; datos: Datos; ejecutar: Ejecutar; className?: string }) {
   const { pendiente } = useMover()
   const [editando, setEditando] = useState(false)
   const pasoDe = (id: string) => avanceEn(sala, datos.progresoDe.get(id))?.paso ?? 0
   const conAvance = dentro.filter((e) => pasoDe(e.id) > 0).length
+  const actividades = planDeSala(sala.plan).length
 
   return (
-    <ZonaSoltar destino={sala.id} nombre={sala.nombre} className="grid w-[22rem] content-start gap-3 p-4">
+    <ZonaSoltar destino={sala.id} nombre={sala.nombre} className={`@container relative flex flex-col gap-3.5 p-4 ${className}`}>
       <EncabezadoSala sala={sala} n={dentro.length} ejecutar={ejecutar} />
-      <TiempoSala sala={sala} ejecutar={ejecutar} />
-      <div className="grid gap-2">
-        <CaminoSala sala={sala} dentro={dentro} pasoDe={pasoDe} alEditar={() => setEditando(true)} />
-        {sala.plan.length > 0 && (
-          <Boton variante="suave" className="min-h-10" onClick={() => setEditando(true)}>
-            <Icono nombre="lapiz" /> Editar plan
-          </Boton>
-        )}
+      <div className="grid gap-4 @min-[34rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] @min-[34rem]:gap-5">
+        <div className="grid content-start gap-2.5 @min-[34rem]:border-r @min-[34rem]:border-borde @min-[34rem]:pr-5">
+          <p className={claseRotulo}>Plan{actividades > 0 && ` · ${actividades} ${actividades === 1 ? 'actividad' : 'actividades'}`}</p>
+          <CaminoSala sala={sala} dentro={dentro} pasoDe={pasoDe} alEditar={() => setEditando(true)} />
+          {sala.plan.length > 0 && (
+            <Boton variante="suave" className="min-h-10" onClick={() => setEditando(true)}>
+              <Icono nombre="lapiz" /> Editar plan
+            </Boton>
+          )}
+        </div>
+        <div className="grid min-w-0 content-start gap-2">
+          <p className={claseRotulo}>Niños ({dentro.length})</p>
+          <ListaNinos sala={sala} dentro={dentro} datos={datos} ejecutar={ejecutar} vacia="Arrastra aquí a los niños desde «Sin sala»." conHoy>
+            {(e) => {
+              const destino = pendiente(e.id)
+              return destino !== undefined ? <Conectando destino={destino} /> : <EstadoAvance sala={sala} p={avanceEn(sala, datos.progresoDe.get(e.id))} />
+            }}
+          </ListaNinos>
+        </div>
       </div>
       {editando && (
         <EditorPlan
@@ -747,26 +1099,14 @@ function TarjetaSala({
           alCerrar={() => setEditando(false)}
         />
       )}
-
-      <ListaNinos sala={sala} dentro={dentro} datos={datos} ejecutar={ejecutar} vacia="Arrastra aquí a los niños.">
-        {(e) => {
-          const destino = pendiente(e.id)
-          return destino !== undefined ? <Conectando destino={destino} /> : <EstadoAvance sala={sala} p={avanceEn(sala, datos.progresoDe.get(e.id))} />
-        }}
-      </ListaNinos>
-      <AlTerminar sala={sala} datos={datos} ejecutar={ejecutar} creandoRecreo={creandoRecreo} alCrearRecreo={alCrearRecreo} />
     </ZonaSoltar>
   )
 }
 
 const MINUTOS_SALA = [5, 10, 15, 20, 30, 45, 60]
 
-// Selector chico para las filas de ajustes de la tarjeta (etiqueta a la izquierda).
-const claseSelectChico =
-  'min-h-9 min-w-0 flex-1 rounded-lg border border-borde bg-white px-2 py-1 text-sm font-semibold text-tinta focus:border-menta focus:outline-none focus:ring-2 focus:ring-menta/30'
-
-// Cuánto dura abierta la sala. Al vencer, el servidor saca a todos a la espera
-// (ver migración 20261124120000) y la sala queda otra vez sin límite.
+// Cuánto dura abierta la sala, como chip en el encabezado. Al vencer, el servidor
+// saca a todos a la espera (ver migración 20261124120000) y la sala queda otra vez sin límite.
 function TiempoSala({ sala, ejecutar }: { sala: Sala; ejecutar: Ejecutar }) {
   const cierra = sala.cierraEn ? Date.parse(sala.cierraEn) : null
   const [ahora, setAhora] = useState(() => Date.now())
@@ -781,19 +1121,45 @@ function TiempoSala({ sala, ejecutar }: { sala: Sala; ejecutar: Ejecutar }) {
 
   if (cierra === null)
     return (
-      <label className="flex items-center gap-2 text-xs font-bold text-tinta-suave">
-        <span className="shrink-0">
-          <span aria-hidden="true">⏱</span> Tiempo
-        </span>
-        <select value="" onChange={(e) => e.target.value && programar(Number(e.target.value))} className={claseSelectChico}>
-          <option value="">Sin límite</option>
-          {MINUTOS_SALA.map((m) => (
-            <option key={m} value={m}>
-              Se cierra en {m} min
-            </option>
-          ))}
-        </select>
-      </label>
+      <Desplegable
+        alinear="derecha"
+        boton={({ abierto, alternar }) => (
+          <button
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={abierto}
+            aria-label="Tiempo de la sala: sin límite. Cambiar"
+            onClick={alternar}
+            className={`flex min-h-10 items-center gap-1.5 rounded-full border bg-white px-3 text-sm font-semibold whitespace-nowrap text-tinta hover:border-menta ${abierto ? 'border-menta' : 'border-borde'}`}
+          >
+            <Icono nombre="reloj" className="size-4" /> Sin límite <Icono nombre="abajo" className="size-3.5 [stroke-width:2.6]" />
+          </button>
+        )}
+      >
+        {(cerrar) => (
+          <div className="w-56">
+            <p className={`${claseRotulo} px-2 pt-1.5 pb-1`}>Se cierra en… (min)</p>
+            <div className="grid grid-cols-4 gap-1 p-1">
+              {MINUTOS_SALA.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="menuitem"
+                  aria-label={`Se cierra en ${m} minutos`}
+                  onClick={() => {
+                    cerrar()
+                    programar(m)
+                  }}
+                  className="min-h-10 rounded-full border border-borde bg-white text-sm font-semibold text-tinta hover:border-menta hover:bg-menta-fondo"
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+            <p className="px-2 pt-1 pb-1.5 text-xs text-tinta-suave">Al terminar el tiempo, todos vuelven a «Sin sala».</p>
+          </div>
+        )}
+      </Desplegable>
     )
 
   const resta = Math.max(0, cierra - ahora)
@@ -801,73 +1167,24 @@ function TiempoSala({ sala, ejecutar }: { sala: Sala; ejecutar: Ejecutar }) {
   const seg = Math.floor((resta % 60_000) / 1000)
   const poco = resta < 60_000
   return (
-    <div className={`flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-bold ${poco ? 'bg-[#fdf1e4] text-[#9a4d00]' : 'bg-menta-fondo text-tinta'}`}>
-      <span aria-hidden="true">⏱</span>
-      <span className="flex-1 tabular-nums" title="Al terminar el tiempo, todos vuelven a la espera.">
-        {resta === 0 ? 'Cerrando la sala…' : `Se cierra en ${min}:${String(seg).padStart(2, '0')}`}
+    <span className={`flex min-h-10 items-center gap-1 rounded-full py-1 pr-1 pl-3 text-sm font-bold ${poco ? 'bg-[#fdf1e4] text-[#9a4d00]' : 'bg-menta-fondo text-tinta'}`}>
+      <Icono nombre="reloj" className="size-4 shrink-0" />
+      <span className="tabular-nums whitespace-nowrap" title="Al terminar el tiempo, todos vuelven a «Sin sala».">
+        {resta === 0 ? 'Cerrando…' : `${min}:${String(seg).padStart(2, '0')}`}
       </span>
-      <Boton variante="suave" className="min-h-9 px-2 text-xs" onClick={() => programar(Math.min(480, Math.ceil(resta / 60_000) + 5))}>
-        +5 min
-      </Boton>
       <button
         type="button"
-        aria-label="Quitar el límite de tiempo"
-        title="Quitar el límite de tiempo"
-        onClick={() => programar(null)}
-        className="grid size-9 shrink-0 place-items-center rounded-lg text-tinta-suave hover:bg-white"
+        onClick={() => programar(Math.min(480, Math.ceil(resta / 60_000) + 5))}
+        className="min-h-8 rounded-full bg-white px-2 text-xs font-bold hover:bg-fondo"
       >
-        ✕
+        +5 min
       </button>
-    </div>
+      <button type="button" onClick={() => programar(null)} className="min-h-8 rounded-full px-2 text-xs font-bold underline hover:bg-white/60">
+        Quitar límite
+      </button>
+    </span>
   )
 }
-
-// A dónde pasan los niños al terminar el plan. Lo más común, un recreo, se crea
-// y conecta de una vez.
-function AlTerminar({ sala, datos, ejecutar, creandoRecreo, alCrearRecreo }: { sala: Sala; datos: Datos; ejecutar: Ejecutar; creandoRecreo: boolean; alCrearRecreo: () => void }) {
-  const opciones = datos.salas.filter((s) => !hariaCirculo(datos.salas, sala.id, s.id))
-  return (
-    <div className="grid gap-1.5 border-t border-borde pt-3">
-      <label className="flex items-center gap-2 text-xs font-bold text-tinta-suave">
-        <span className="shrink-0">Al terminar →</span>
-        <select
-          value={sala.siguienteSala ?? ''}
-          disabled={creandoRecreo}
-          onChange={(e) => void ejecutar(() => repo.conectarSalas(sala.id, e.target.value || null))}
-          className={claseSelectChico}
-        >
-          <option value="">Nadie: esperan a la docente</option>
-          {opciones.map((s) => (
-            <option key={s.id} value={s.id}>
-              {TIPOS[s.tipo].icono} {s.nombre}
-            </option>
-          ))}
-        </select>
-      </label>
-      {!sala.siguienteSala && (
-        <Boton
-          variante="suave"
-          disabled={creandoRecreo}
-          aria-busy={creandoRecreo}
-          onClick={alCrearRecreo}
-          className="cursor-pointer active:scale-[0.98] disabled:cursor-wait"
-        >
-          {creandoRecreo ? (
-            <>
-              <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-menta border-t-transparent" />
-              Creando el recreo…
-            </>
-          ) : (
-            <>
-              <Icono nombre="mas" /> Crear un recreo y conectarlo
-            </>
-          )}
-        </Boton>
-      )}
-    </div>
-  )
-}
-
 // Cómo se muestra un bloque del plan: un contenido o una actividad configurada.
 function datosBloque(b: BloquePlan) {
   if ('contenido' in b) {
@@ -974,6 +1291,7 @@ function ListaNinos({
   datos,
   ejecutar,
   vacia,
+  conHoy = false,
   children,
 }: {
   sala: Sala
@@ -981,6 +1299,7 @@ function ListaNinos({
   datos: Datos
   ejecutar: Ejecutar
   vacia: string
+  conHoy?: boolean
   children: (e: Estudiante) => ReactNode
 }) {
   const { mover } = useMover()
@@ -988,9 +1307,10 @@ function ListaNinos({
   if (dentro.length === 0) return <p className="rounded-2xl border-2 border-dashed border-borde px-4 py-6 text-center text-sm text-tinta-suave">{vacia}</p>
   return (
     <div className="grid gap-2">
-      <ul className="grid max-h-96 gap-1.5 overflow-y-auto">
+      {/* Sin scroll interno: la tarjeta crece y se baja con la página. */}
+      <ul className="grid gap-1.5">
         {dentro.map((e) => (
-          <FilaNino key={e.id} e={e} datos={datos} ejecutar={ejecutar}>
+          <FilaNino key={e.id} e={e} datos={datos} ejecutar={ejecutar} conHoy={conHoy}>
             {children(e)}
           </FilaNino>
         ))}
@@ -1036,14 +1356,13 @@ function EstadoAvance({ sala, p }: { sala: Sala; p: ProgresoSala | undefined }) 
   if (paso >= plan.length) return <span className="text-xs font-semibold text-menta-oscuro">✓ Terminó{sala.siguienteSala ? ' · pasando' : ' · esperando'}</span>
   const actual = plan[paso]
   const actividad = `${actual.contenido.titulo} · ${etiquetaPaso(actual.contenido, actual.numero)}`
-  // La actividad va en el título: en la tarjeta ya se ve su carita sobre el camino.
   return (
     <span className="grid gap-0.5 text-xs text-tinta-suave" title={actividad}>
       <span className="flex flex-wrap items-center gap-1.5">
         <span className="inline-block h-1.5 w-12 overflow-hidden rounded-full bg-white" aria-hidden="true">
           <span className="block h-full rounded-full bg-menta" style={{ width: `${(paso / plan.length) * 100}%` }} />
         </span>
-        Actividad {paso + 1} de {plan.length}
+        {actual.contenido.titulo} · Actividad {paso + 1} de {plan.length}
         {p?.necesitaAyuda ? (
           <b className="rounded-full bg-[#fdf1e4] px-1.5 text-[#9a4d00]">🙋 Necesita apoyo · intento {p.repeticiones + 1}</b>
         ) : (
@@ -1054,7 +1373,7 @@ function EstadoAvance({ sala, p }: { sala: Sala; p: ProgresoSala | undefined }) 
   )
 }
 
-function FilaNino({ e, datos, ejecutar, children }: { e: Estudiante; datos: Datos; ejecutar: Ejecutar; children: ReactNode }) {
+function FilaNino({ e, datos, ejecutar, conHoy, children }: { e: Estudiante; datos: Datos; ejecutar: Ejecutar; conHoy: boolean; children: ReactNode }) {
   const { activo, fila, asa } = useArrastrable(e)
   const { pendiente } = useMover()
   const partidas = datos.resultadosHoy.filter((r) => r.estudianteId === e.id)
@@ -1069,13 +1388,11 @@ function FilaNino({ e, datos, ejecutar, children }: { e: Estudiante; datos: Dato
     <li {...fila} className={`flex items-center gap-2 rounded-xl py-1.5 pr-2 pl-1 ${activo ? 'bg-menta-fondo ring-2 ring-menta' : 'bg-fondo'} ${pendiente(e.id) !== undefined ? 'animate-pulse' : ''}`}>
       {asa}
       <EnLinea e={e} online={online} className="size-9 text-xl" />
+      {/* El dispositivo se ve en el punto del avatar (con su texto al pasar el mouse): el nombre no se corta. */}
       <span className="min-w-0 flex-1 leading-tight">
-        <span className="flex items-baseline gap-1.5">
-          <span className="truncate font-semibold text-tinta">{e.nombre}</span>
-          {!online && <span className="shrink-0 text-xs text-tinta-suave">· sin dispositivo</span>}
-        </span>
+        <span className="block truncate font-semibold text-tinta">{e.nombre}</span>
         {children}
-        <span className="block text-xs text-tinta-suave">{hoy}</span>
+        {conHoy && <span className="block text-xs text-tinta-suave">{hoy}</span>}
       </span>
       {emocion && (
         <span title={`Se siente: ${EMOCIONES[emocion].texto}`} className="grid size-8 shrink-0 place-items-center rounded-lg" style={{ background: EMOCIONES[emocion].color }}>
@@ -1564,24 +1881,26 @@ function ElegirTema({ valor, alCambiar }: { valor?: Tema; alCambiar: (t?: Tema) 
 }
 
 // Recreo: el patio con zonas de juegos (paginas/aula/Playground.tsx).
-function TarjetaRecreo({ sala, dentro, datos, ejecutar }: { sala: Sala; dentro: Estudiante[]; datos: Datos; ejecutar: Ejecutar }) {
+function TarjetaRecreo({ sala, dentro, datos, ejecutar, className = '' }: { sala: Sala; dentro: Estudiante[]; datos: Datos; ejecutar: Ejecutar; className?: string }) {
   const { pendiente } = useMover()
   const origenes = datos.salas.filter((s) => s.siguienteSala === sala.id).length
   return (
-    <ZonaSoltar destino={sala.id} nombre={sala.nombre} className="grid w-[22rem] content-start gap-3 p-4">
+    <ZonaSoltar destino={sala.id} nombre={sala.nombre} className={`relative flex flex-col gap-3.5 p-4 ${className}`}>
       <EncabezadoSala sala={sala} n={dentro.length} ejecutar={ejecutar} />
-      <TiempoSala sala={sala} ejecutar={ejecutar} />
       <p className="flex items-start gap-2 text-xs text-tinta-suave">
         <IconoParque className="mt-0.5 size-[1.25em] shrink-0" />
         Patio compartido: caminan con su personaje, se saludan y entran a los juegos de cada zona (dibujo, globos y música).
       </p>
       <UltimosSaludos sala={sala} />
-      <ListaNinos sala={sala} dentro={dentro} datos={datos} ejecutar={ejecutar} vacia={origenes ? 'Aquí llegan solos al terminar.' : 'Conecta una sala a este recreo o arrastra niños aquí.'}>
-        {(e) => {
-          const destino = pendiente(e.id)
-          return destino !== undefined ? <Conectando destino={destino} /> : <span className="text-xs text-tinta-suave">En el patio</span>
-        }}
-      </ListaNinos>
+      <div className="grid gap-2">
+        <p className={claseRotulo}>Niños ({dentro.length})</p>
+        <ListaNinos sala={sala} dentro={dentro} datos={datos} ejecutar={ejecutar} vacia={origenes ? 'Aquí llegan solos al terminar.' : 'Conecta una sala a este recreo o arrastra niños aquí.'}>
+          {(e) => {
+            const destino = pendiente(e.id)
+            return destino !== undefined ? <Conectando destino={destino} /> : <span className="text-xs text-tinta-suave">En el patio</span>
+          }}
+        </ListaNinos>
+      </div>
     </ZonaSoltar>
   )
 }
