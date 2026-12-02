@@ -171,7 +171,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
 
       {/* Hoja */}
       <div className="relative min-h-0 min-w-0 flex-1">
-        <div className="tarjeta-nino relative h-full overflow-hidden rounded-[2rem] border-3 border-nino-azul bg-white" style={{ containerType: 'size' }}>
+        <div className="hoja-nino relative h-full overflow-hidden rounded-[2rem] bg-white" style={{ containerType: 'size' }}>
           {letra && (
             <span
               aria-hidden="true"
@@ -194,7 +194,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
 
         {bandeja && (
           <div role="group" aria-label={bandeja === 'sellos' ? 'Sellos' : 'Letras para repasar'} className="animate-pop absolute inset-x-0 top-3 flex justify-center px-3">
-            <div className="tarjeta-nino flex flex-wrap justify-center gap-2 rounded-3xl border-3 border-nino-azul bg-white p-3">
+            <div className="hoja-nino flex flex-wrap justify-center gap-2 rounded-3xl bg-white p-3">
               {bandeja === 'sellos'
                 ? SELLOS.map((s) => (
                     <BotonNino
@@ -243,7 +243,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
 
         {confirmarBorrar && (
           <div className="absolute inset-0 z-10 grid place-items-center rounded-[2rem] bg-nino-tinta/30">
-            <div className="tarjeta-nino animate-pop flex gap-6 rounded-[2rem] border-3 border-nino-azul bg-white p-6">
+            <div className="hoja-nino animate-pop flex gap-6 rounded-[2rem] bg-white p-6">
               <BotonNino voz="No, seguir dibujando" onClick={() => setConfirmarBorrar(false)} className="grid size-24 place-items-center bg-[#f6d1d1]">
                 <span aria-hidden="true" className="text-[1.6em]">✖️</span>
               </BotonNino>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LIMITES, LISTA_ZONAS, ZONAS, escalaEn, estaEn, llegadaA, libre, profundidad, puestoLibre, rutaEntre, type Punto, type ZonaId } from './parque.ts'
+import { LIMITES, LISTA_ZONAS, ZONAS, caballetesDe, escalaEn, estaEn, llegadaA, libre, profundidad, puestoLibre, rutaEntre, type Punto, type ZonaId } from './parque.ts'
 
 const pisa = (zona: ZonaId) => (p: Punto) =>
   [...ZONAS[zona].decorado, ...ZONAS[zona].lugares].some(
@@ -82,5 +82,18 @@ describe('patio por zonas', () => {
 
   it('quien está más abajo en el mapa queda delante', () => {
     expect(profundidad({ x: 50, y: 88 })).toBeGreaterThan(profundidad({ x: 50, y: 80 }))
+  })
+
+  it('todos ven el mismo dibujo en el mismo caballete, sin importar quién llegó primero', () => {
+    const a = caballetesDe(['f3', 'f1', 'f2'], 6)
+    const b = caballetesDe(['f2', 'f3', 'f1'], 6)
+    expect([...a.entries()].sort()).toEqual([...b.entries()].sort())
+    expect(new Set(a.values()).size).toBe(3)
+  })
+
+  it('si hay más dibujos que caballetes, los que sobran quedan fuera', () => {
+    const a = caballetesDe(['a', 'b', 'c', 'd'], 2)
+    expect(a.size).toBe(2)
+    expect(new Set(a.values())).toEqual(new Set([0, 1]))
   })
 })

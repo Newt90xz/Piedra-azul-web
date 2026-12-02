@@ -313,6 +313,23 @@ export function llegadaA(zona: ZonaId, desde: ZonaId, azar = Math.random): Punto
   return dentroDelMapa({ x: p.x + (azar() - 0.5) * 4, y: p.y + (azar() - 0.5) * 6 })
 }
 
+// Qué caballete le toca a cada uno (índice en `lienzos`). Depende solo de quiénes
+// dibujan, no del orden en que llegaron a cada pantalla: así todos ven el mismo
+// dibujo en el mismo caballete. Cada ficha tiene un caballete preferido (por su
+// código) y, si está tomado, usa el siguiente libre. Los que no caben quedan fuera.
+export function caballetesDe(fichas: string[], cantidad: number): Map<string, number> {
+  const asignados = new Map<string, number>()
+  const tomados = new Set<number>()
+  for (const f of [...new Set(fichas)].sort()) {
+    if (tomados.size >= cantidad) break
+    let i = [...f].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % cantidad
+    while (tomados.has(i)) i = (i + 1) % cantidad
+    tomados.add(i)
+    asignados.set(f, i)
+  }
+  return asignados
+}
+
 export const dentroDelMapa = ({ x, y }: Punto): Punto => ({
   x: Math.min(LIMITES.xMax, Math.max(LIMITES.xMin, x)),
   y: Math.min(LIMITES.yMax, Math.max(LIMITES.yMin, y)),

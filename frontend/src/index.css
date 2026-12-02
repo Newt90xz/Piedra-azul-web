@@ -101,6 +101,11 @@ body {
   transform: translateY(6px);
   box-shadow: 0 0 0 3px var(--color-contorno), 0 2px 0 3px var(--color-contorno);
 }
+/* Superficie que no se toca como botón (la hoja de dibujo, una bandeja): mismo
+   contorno de caricatura, pero quieta, sin levantarse ni hundirse. */
+.nino .hoja-nino {
+  box-shadow: 0 0 0 3px var(--color-contorno), 0 6px 0 3px rgb(36 52 71 / 0.18);
+}
 /* Tarjeta de pictograma (actividades/rondas.tsx: TarjetaPictograma), como las
    impresas: marco de color, el dibujo arriba y la palabra abajo. Es contenedor
    (cqi = su ancho): el dibujo mide según el ancho de la tarjeta, así todas las

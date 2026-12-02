@@ -4,6 +4,7 @@ import { PICTOS_MENSAJE, pictoMensaje, type PictoMensaje } from '../../contenido
 import {
   ASPECTO,
   HOJA_CABALLETE,
+  caballetesDe,
   LISTA_ZONAS,
   ZONAS,
   capaDe,
@@ -76,8 +77,8 @@ export default function Playground() {
   const destino = useRef<Lugar | null>(null)
   // Dónde pisa cada niño, cuadro a cuadro: con esto patean la pelota.
   const [pies] = useState(() => new Map<string, Punto>())
-  // Los dibujos de la zona (por ficha; el propio es 'yo'), en el orden en que aparecieron.
-  const [lienzos, setLienzos] = useState<Record<string, { imagen: string; desde: number }>>({})
+  // Los dibujos de la zona, por ficha (el propio es 'yo').
+  const [lienzos, setLienzos] = useState<Record<string, string>>({})
   const miLienzo = useRef<string | null>(null)
   const [mirando, setMirando] = useState<{ nombre: string; imagen: string } | null>(null)
   const juegoActual = useRef(abierto)
@@ -104,7 +105,7 @@ export default function Playground() {
   const anotarLienzo = (quien: string, img: string | null) =>
     setLienzos((l) => {
       if (!img) return Object.fromEntries(Object.entries(l).filter(([k]) => k !== quien))
-      return { ...l, [quien]: { imagen: img, desde: l[quien]?.desde ?? Date.now() } }
+      return { ...l, [quien]: img }
     })
 
   // Un canal por zona: cada uno ve solo a quienes están en su zona. Dentro de un
@@ -160,7 +161,7 @@ export default function Playground() {
     hablar(ZONAS[nueva].voz)
     // Los de la zona anterior no se ven en la nueva: el canal nuevo avisa quiénes están.
     setOtros([])
-    setLienzos((l): Record<string, { imagen: string; desde: number }> => (l.yo ? { yo: l.yo } : {}))
+    setLienzos((l): Record<string, string> => (l.yo ? { yo: l.yo } : {}))
     aparecerEn(llegadaA(nueva, zona))
     setZona(nueva)
   }
@@ -235,12 +236,13 @@ export default function Playground() {
   if (abierto === 'musica') return <PantallaJuego alVolver={volverAlPatio}><Musica /></PantallaJuego>
   if (abierto === 'globos') return <PantallaJuego alVolver={volverAlPatio}><MiniJuego saludo={SALUDO_RECREO_GLOBOS} /></PantallaJuego>
 
-  // Un caballete por dibujo, primero el que apareció antes. Solo de quienes están en la zona.
+  // Un caballete por dibujo, solo de quienes están en la zona. El propio va con su
+  // ficha real: así cae en el mismo caballete que ven los demás.
   const nombreDe = (f: string) => (f === 'yo' ? estudiante.nombre : (miembros?.find((m) => m.ficha === f)?.nombre ?? ''))
-  const colgados = Object.entries(lienzos)
-    .filter(([f]) => f === 'yo' || otros.some((o) => o.ficha === f))
-    .sort((a, b) => a[1].desde - b[1].desde)
-    .slice(0, z.lienzos?.length ?? 0)
+  const dibujando = Object.keys(lienzos).filter((f) => f === 'yo' || otros.some((o) => o.ficha === f))
+  const fichaDe = (f: string) => (f === 'yo' ? (ficha ?? 'yo') : f)
+  const lugarDe = caballetesDe(dibujando.map(fichaDe), z.lienzos?.length ?? 0)
+  const colgados = new Map(dibujando.flatMap((f) => (lugarDe.has(fichaDe(f)) ? [[lugarDe.get(fichaDe(f))!, f] as const] : [])))
 
   const propio: MiembroParque = {
     ficha: 'yo',
@@ -276,14 +278,15 @@ export default function Playground() {
             <LugarPatio key={l.id} lugar={l} alTocar={() => tocarLugar(l)} />
           ))}
           {z.lienzos?.map((c, i) => {
-            const colgado = colgados[i]
+            const quien = colgados.get(i)
+            const dibujo = quien ? lienzos[quien] : undefined
             return (
               <Caballete
                 key={i}
                 caballete={c}
-                dibujo={colgado?.[1].imagen}
-                nombre={colgado ? nombreDe(colgado[0]) : undefined}
-                alMirar={() => colgado && setMirando({ nombre: nombreDe(colgado[0]), imagen: colgado[1].imagen })}
+                dibujo={dibujo}
+                nombre={quien ? nombreDe(quien) : undefined}
+                alMirar={() => quien && dibujo && setMirando({ nombre: nombreDe(quien), imagen: dibujo })}
               />
             )
           })}
