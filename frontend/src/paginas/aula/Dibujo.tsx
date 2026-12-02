@@ -17,6 +17,8 @@ const TAM_SELLO = 0.09
 // cuánto se espera tras el último cambio antes de mandarla.
 const ANCHO_COPIA = 220
 const ESPERA_COPIA_MS = 500
+// Mientras traza: una copia cada este tiempo como máximo (el canal en vivo es de toda la zona).
+const COPIA_EN_VIVO_MS = 700
 
 type Punto = [number, number]
 type Trazo =
@@ -55,11 +57,12 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
 
   // Tras cada trazo, sello, deshacer u hoja nueva, comparte la copia en chico.
   const avisar = useRef(alCambiar)
+  const ultimaCopia = useRef(0)
   useEffect(() => {
     avisar.current = alCambiar
   })
   useEffect(() => {
-    const t = window.setTimeout(() => avisar.current?.(cantidad > 0 && lienzo.current ? copiaChica(lienzo.current) : null), ESPERA_COPIA_MS)
+    const t = window.setTimeout(() => avisar.current?.(cantidad > 0 && lienzo.current ? copiaChica(lienzo.current, trazos.current) : null), ESPERA_COPIA_MS)
     return () => window.clearTimeout(t)
   }, [cantidad])
 
@@ -119,6 +122,12 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
     const r = e.currentTarget.getBoundingClientRect()
     for (const ev of eventos) t.puntos.push([(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height])
     redibujar()
+    // Mientras traza, los demás también lo ven avanzar (no más de una copia cada tanto).
+    const ahora = performance.now()
+    if (lienzo.current && ahora - ultimaCopia.current > COPIA_EN_VIVO_MS) {
+      ultimaCopia.current = ahora
+      avisar.current?.(copiaChica(lienzo.current, [...trazos.current, t]))
+    }
   }
 
   const alSubir = () => {
@@ -311,8 +320,8 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
 
 // Lo dibujado (sin el blanco que sobra alrededor), sobre fondo blanco y achicado:
 // unos pocos KB para mandarlo por el canal en vivo, y llena el caballete.
-function copiaChica(c: HTMLCanvasElement) {
-  const caja = cajaDibujada(c)
+function copiaChica(c: HTMLCanvasElement, lista: Trazo[]) {
+  const caja = cajaDibujada(c, lista)
   if (!caja) return null
   const copia = document.createElement('canvas')
   copia.width = ANCHO_COPIA
@@ -326,27 +335,26 @@ function copiaChica(c: HTMLCanvasElement) {
 }
 
 // El rectángulo con algo pintado, con un margen y casi cuadrado (como la hoja del
-// caballete). Revisa uno de cada pocos píxeles: basta para encontrar el borde.
-function cajaDibujada(c: HTMLCanvasElement) {
-  const ctx = c.getContext('2d')
-  if (!ctx || !c.width || !c.height) return null
-  const { data } = ctx.getImageData(0, 0, c.width, c.height)
-  const salto = 3
-  let x0 = c.width
-  let y0 = c.height
-  let x1 = -1
-  let y1 = -1
-  for (let y = 0; y < c.height; y += salto) {
-    for (let x = 0; x < c.width; x += salto) {
-      if (data[(y * c.width + x) * 4 + 3] > 20) {
-        if (x < x0) x0 = x
-        if (x > x1) x1 = x
-        if (y < y0) y0 = y
-        if (y > y1) y1 = y
-      }
-    }
+// caballete). Sale de los trazos guardados, sin leer píxeles: es barato y se
+// puede hacer mientras el niño dibuja. La goma no cuenta (no agrega dibujo).
+function cajaDibujada(c: HTMLCanvasElement, lista: Trazo[]) {
+  if (!c.width || !c.height) return null
+  const lado = Math.min(c.width, c.height)
+  let x0 = Infinity
+  let y0 = Infinity
+  let x1 = -Infinity
+  let y1 = -Infinity
+  const incluir = (x: number, y: number, radio: number) => {
+    x0 = Math.min(x0, x * c.width - radio)
+    x1 = Math.max(x1, x * c.width + radio)
+    y0 = Math.min(y0, y * c.height - radio)
+    y1 = Math.max(y1, y * c.height + radio)
   }
-  if (x1 < 0) return null
+  for (const t of lista) {
+    if (t.tipo === 'sello') incluir(t.x, t.y, (lado * TAM_SELLO) / 2)
+    else if (!t.borrar) for (const [x, y] of t.puntos) incluir(x, y, (t.grosor * lado) / 2)
+  }
+  if (x1 < x0) return null
   const margen = Math.min(c.width, c.height) * 0.05
   let ancho = x1 - x0 + 2 * margen
   let alto = y1 - y0 + 2 * margen

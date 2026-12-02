@@ -239,7 +239,10 @@ export default function Playground() {
   // Un caballete por dibujo, solo de quienes están en la zona. El propio va con su
   // ficha real: así cae en el mismo caballete que ven los demás.
   const nombreDe = (f: string) => (f === 'yo' ? estudiante.nombre : (miembros?.find((m) => m.ficha === f)?.nombre ?? ''))
-  const dibujando = Object.keys(lienzos).filter((f) => f === 'yo' || otros.some((o) => o.ficha === f))
+  // Quien está dibujando ocupa su caballete aunque la hoja siga en blanco.
+  const dibujando = [
+    ...new Set([...Object.keys(lienzos).filter((f) => f === 'yo' || otros.some((o) => o.ficha === f)), ...otros.filter((o) => o.juego === 'dibujo').map((o) => o.ficha)]),
+  ]
   const fichaDe = (f: string) => (f === 'yo' ? (ficha ?? 'yo') : f)
   const lugarDe = caballetesDe(dibujando.map(fichaDe), z.lienzos?.length ?? 0)
   const colgados = new Map(dibujando.flatMap((f) => (lugarDe.has(fichaDe(f)) ? [[lugarDe.get(fichaDe(f))!, f] as const] : [])))
@@ -380,11 +383,18 @@ function Caballete({
       style={{ left: `${caballete.x}%`, top: `${caballete.y}%`, width: `${caballete.ancho}%`, zIndex: capaDe(caballete) }}
     >
       <img src={imagen(caballete.img)} alt="" className="block w-full" />
-      {dibujo && nombre && (
+      {nombre && (
         <>
-          <button {...voz} aria-label={dibujoDe(nombre)} onClick={alMirar} className="pointer-events-auto absolute cursor-zoom-in overflow-hidden bg-white" style={hoja}>
-            <img src={dibujo} alt="" className="size-full object-contain" />
-          </button>
+          {dibujo ? (
+            <button {...voz} aria-label={dibujoDe(nombre)} onClick={alMirar} className="pointer-events-auto absolute cursor-zoom-in overflow-hidden bg-white" style={hoja}>
+              <img src={dibujo} alt="" className="size-full object-contain" />
+            </button>
+          ) : (
+            // Ya la ocupó y todavía no pinta: un pincel esperando.
+            <span aria-hidden="true" className="absolute grid place-items-center bg-white text-[1.6cqw]" style={hoja}>
+              🖌️
+            </span>
+          )}
           <span className="absolute top-[99%] left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-[0.4cqw] text-[1.05cqw] leading-tight font-bold whitespace-nowrap">
             {nombre}
           </span>

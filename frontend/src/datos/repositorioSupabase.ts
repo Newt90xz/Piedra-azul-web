@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type RealtimeChannel } from '@supabase/supabase-js'
 import type { BancoRemoto } from '../contenido/banco.ts'
 import { nuevoId } from '../lib/id.ts'
 import { contenidosDePlan, pasosDeContenidos } from '../contenido/contenidos.ts'
@@ -60,6 +60,8 @@ function fetchConLimite(entrada: RequestInfo | URL, opciones: RequestInit = {}) 
 }
 
 const supabase = createClient<Database>(url, clavePublica, { global: { fetch: fetchConLimite } })
+// Cada cuánto se vuelve a anunciar la posición en el patio (ver conectarParque).
+const LATIDO_PARQUE_MS = 8000
 
 type FilaEstudiante = Database['public']['Tables']['estudiantes']['Row']
 
@@ -688,47 +690,80 @@ export const repositorioSupabase: Repositorio = {
   // llega tarde; nada pasa por la base (RNF-09). El nombre del canal es secreto y
   // lo entrega parque_alumno: los niños no tienen sesión para un canal privado.
   conectarParque(canal, ficha, inicio, avisos) {
+    const nombre = `parque:${canal}`
     let posicion: { x: number; y: number; juego: string | null } = { ...inicio, juego: null }
     // El último dibujo propio: se vuelve a mandar cuando alguien llega y lo pide.
     let lienzo: string | null = null
-    const sala = supabase.channel(`parque:${canal}`, { config: { presence: { key: ficha } } })
-    const mandarLienzo = () => void sala.send({ type: 'broadcast', event: 'lienzo', payload: { ficha, imagen: lienzo } })
-    sala
-      .on('presence', { event: 'sync' }, () => {
-        const estado = sala.presenceState<{ x: number; y: number; juego?: string | null }>()
+    let sala: RealtimeChannel | null = null
+    let unido = false
+    let cerrado = false
+    const anunciar = () => {
+      if (sala && unido) void sala.track(posicion)
+    }
+    const mandar = (event: string, payload: object) => {
+      if (sala && unido) void sala.send({ type: 'broadcast', event, payload })
+    }
+    const mandarLienzo = () => mandar('lienzo', { ficha, imagen: lienzo })
+
+    // realtime-js devuelve el mismo canal si se pide otro con el mismo nombre
+    // mientras el anterior todavía se está cerrando (al volver a montar el patio o
+    // al reconectar): el nuevo moría con él y el niño desaparecía para los demás.
+    // Se espera a que el anterior termine de cerrarse antes de abrir uno limpio.
+    const previo = supabase.getChannels().find((c) => c.topic === `realtime:${nombre}`)
+    void (previo ? supabase.removeChannel(previo) : Promise.resolve()).then(() => {
+      if (cerrado) return
+      const s = supabase.channel(nombre, { config: { presence: { key: ficha } } })
+      sala = s
+      s.on('presence', { event: 'sync' }, () => {
+        const estado = s.presenceState<{ x: number; y: number; juego?: string | null }>()
         avisos.alMoverse(
-          Object.entries(estado).flatMap(([f, [p]]): PosicionParque[] => (p ? [{ ficha: f, x: p.x, y: p.y, juego: p.juego ?? null }] : [])),
+          // La última anunciada de cada niño (puede haber dos mientras se reemplaza).
+          Object.entries(estado).flatMap(([f, metas]): PosicionParque[] => {
+            const p = metas.at(-1)
+            return p ? [{ ficha: f, x: p.x, y: p.y, juego: p.juego ?? null }] : []
+          }),
         )
       })
-      .on('broadcast', { event: 'picto' }, ({ payload }: { payload: { ficha: string; picto: string } }) => avisos.alDecir(payload.ficha, payload.picto))
-      .on('broadcast', { event: 'lienzo' }, ({ payload }: { payload: { ficha: string; imagen: string | null } }) => avisos.alPintar?.(payload.ficha, payload.imagen))
-      .on('broadcast', { event: 'pedir-lienzos' }, () => {
-        if (lienzo) mandarLienzo()
-      })
-      // También al reconectar: el canal olvida la posición de quien se cayó.
-      .subscribe((estado) => {
-        if (estado !== 'SUBSCRIBED') return
-        void sala.track(posicion)
-        void sala.send({ type: 'broadcast', event: 'pedir-lienzos', payload: {} })
-      })
+        .on('broadcast', { event: 'picto' }, ({ payload }: { payload: { ficha: string; picto: string } }) => avisos.alDecir(payload.ficha, payload.picto))
+        .on('broadcast', { event: 'lienzo' }, ({ payload }: { payload: { ficha: string; imagen: string | null } }) => avisos.alPintar?.(payload.ficha, payload.imagen))
+        .on('broadcast', { event: 'pedir-lienzos' }, () => {
+          if (lienzo) mandarLienzo()
+        })
+        // También al reconectar: el canal olvida la posición de quien se cayó.
+        .subscribe((estado) => {
+          unido = estado === 'SUBSCRIBED'
+          if (estado !== 'SUBSCRIBED') {
+            if (estado !== 'CLOSED') console.warn(`[patio] canal en vivo: ${estado}`)
+            return
+          }
+          anunciar()
+          mandar('pedir-lienzos', {})
+          if (lienzo) mandarLienzo()
+        })
+    })
+    // Si el servidor perdió su posición (una reconexión a medias), vuelve a aparecer solo.
+    const latido = window.setInterval(anunciar, LATIDO_PARQUE_MS)
+
     return {
       mover(x, y) {
         posicion = { ...posicion, x, y }
-        void sala.track(posicion)
+        anunciar()
       },
       jugar(juego) {
         posicion = { ...posicion, juego }
-        void sala.track(posicion)
+        anunciar()
       },
       decir(picto) {
-        void sala.send({ type: 'broadcast', event: 'picto', payload: { ficha, picto } })
+        mandar('picto', { ficha, picto })
       },
       pintar(imagen) {
         lienzo = imagen
         mandarLienzo()
       },
       cerrar() {
-        void supabase.removeChannel(sala)
+        cerrado = true
+        window.clearInterval(latido)
+        if (sala) void supabase.removeChannel(sala)
       },
     }
   },
