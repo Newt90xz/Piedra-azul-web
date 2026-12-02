@@ -225,6 +225,8 @@ export interface PerfilAlumno {
   color: string
   // Ya entró desde otro dispositivo: no se puede tomar hasta que salga o la docente lo libere.
   ocupado: boolean
+  // Su curso pide la clave de emojis para entrar (la docente lo activa por curso).
+  pideClave: boolean
 }
 
 // Dispositivo de alumno con sesión abierta (en espera o en una sala).

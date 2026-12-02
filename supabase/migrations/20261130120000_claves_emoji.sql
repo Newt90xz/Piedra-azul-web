@@ -4,6 +4,11 @@
 -- 3 errores seguidos bloquean el perfil 5 minutos (la docente puede desbloquearlo
 -- antes): así un compañero no puede probar combinaciones hasta acertar.
 --
+-- OPCIONAL POR CURSO (cursos.pide_clave, apagado por defecto). Mientras un curso
+-- no la active, sus niños entran como antes: entrar_alumno(uuid) sigue igual y
+-- las versiones de la app sin claves funcionan sin cambios. Al activarla, ese
+-- curso solo deja entrar con entrar_alumno(uuid, text[]) y la clave correcta.
+--
 -- Mismos emojis que frontend/src/contenido/claves.ts.
 
 create function privado.emojis_clave() returns text[]
@@ -78,23 +83,71 @@ select id, privado.nueva_clave() from public.estudiantes
 on conflict (estudiante_id) do nothing;
 
 -- ---------------------------------------------------------------------------
--- Entrar con clave (rol anon)
+-- Entrar (rol anon)
 -- ---------------------------------------------------------------------------
 
--- Devuelve el token del dispositivo, o null si la clave no es la del niño. No
--- lanza error con la clave incorrecta: un error desharía la cuenta de fallos.
+-- La docente decide si su curso pide clave. Apagado: todo sigue como antes.
+alter table public.cursos add column pide_clave boolean not null default false;
+
+-- Abre la sesión del dispositivo (lo común a entrar con y sin clave). Quien
+-- llama ya tomó el candado del niño y revisó que el perfil existe.
+create function privado.abrir_sesion_alumno(p_estudiante uuid) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_token uuid := gen_random_uuid();
+  v_visto timestamptz;
+begin
+  select visto_en into v_visto from public.sesiones_alumno where estudiante_id = p_estudiante;
+  if found and v_visto > now() - interval '10 minutes' then
+    raise exception 'perfil_ocupado';
+  end if;
+  insert into public.sesiones_alumno (estudiante_id, token_hash)
+  values (p_estudiante, privado.hash_token(v_token))
+  on conflict (estudiante_id) do update
+    set token_hash = excluded.token_hash, iniciada_en = now(), visto_en = now();
+  -- La anterior quedó abierta si el dispositivo se apagó sin salir.
+  update public.sesiones_registro set fin = visto_en where estudiante_id = p_estudiante and fin is null;
+  insert into public.sesiones_registro (estudiante_id) values (p_estudiante);
+  return v_token;
+end;
+$$;
+revoke all on function privado.abrir_sesion_alumno(uuid) from public, anon, authenticated;
+
+-- Sin clave: igual que antes (20261103180000), salvo en un curso que pide clave.
+create or replace function public.entrar_alumno(p_estudiante uuid)
+returns uuid
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_pide boolean;
+begin
+  -- Dos dispositivos que eligen al mismo niño a la vez.
+  perform pg_advisory_xact_lock(hashtextextended(p_estudiante::text, 0));
+  select c.pide_clave into v_pide
+  from public.estudiantes e join public.cursos c on c.id = e.curso_id
+  where e.id = p_estudiante and e.activo;
+  if not found then
+    raise exception 'perfil_invalido';
+  end if;
+  if v_pide then
+    raise exception 'clave_requerida';
+  end if;
+  return privado.abrir_sesion_alumno(p_estudiante);
+end;
+$$;
+
+-- Con clave. Devuelve el token del dispositivo, o null si la clave no es la del
+-- niño (no lanza error: un error desharía la cuenta de fallos). La clave se
+-- revisa aunque el curso no la pida.
 -- Errores: perfil_invalido, perfil_bloqueado, perfil_ocupado.
-drop function public.entrar_alumno(uuid);
 create function public.entrar_alumno(p_estudiante uuid, p_clave text[])
 returns uuid
 language plpgsql security definer set search_path = ''
 as $$
 declare
-  v_token uuid := gen_random_uuid();
-  v_visto timestamptz;
   c public.claves_alumno;
 begin
-  -- Dos dispositivos que eligen al mismo niño a la vez (y que los intentos se cuenten uno a uno).
+  -- Mismo candado que sin clave: además, los intentos se cuentan uno a uno.
   perform pg_advisory_xact_lock(hashtextextended(p_estudiante::text, 0));
   if not exists (select 1 from public.estudiantes where id = p_estudiante and activo) then
     raise exception 'perfil_invalido';
@@ -116,25 +169,32 @@ begin
     return null;
   end if;
 
-  select visto_en into v_visto from public.sesiones_alumno where estudiante_id = p_estudiante;
-  if found and v_visto > now() - interval '10 minutes' then
-    raise exception 'perfil_ocupado';
-  end if;
-
   update public.claves_alumno set fallos = 0, bloqueada_hasta = null where estudiante_id = p_estudiante;
-  insert into public.sesiones_alumno (estudiante_id, token_hash)
-  values (p_estudiante, privado.hash_token(v_token))
-  on conflict (estudiante_id) do update
-    set token_hash = excluded.token_hash, iniciada_en = now(), visto_en = now();
-  -- La anterior quedó abierta si el dispositivo se apagó sin salir.
-  update public.sesiones_registro set fin = visto_en where estudiante_id = p_estudiante and fin is null;
-  insert into public.sesiones_registro (estudiante_id) values (p_estudiante);
-  return v_token;
+  return privado.abrir_sesion_alumno(p_estudiante);
 end;
 $$;
 
-revoke execute on function public.entrar_alumno(uuid, text[]) from public;
-grant execute on function public.entrar_alumno(uuid, text[]) to anon, authenticated;
+revoke execute on function public.entrar_alumno(uuid), public.entrar_alumno(uuid, text[]) from public;
+grant execute on function public.entrar_alumno(uuid), public.entrar_alumno(uuid, text[]) to anon, authenticated;
+
+-- La lista de perfiles avisa si cada niño debe tocar su clave. Las versiones de
+-- la app sin claves ignoran la columna nueva.
+drop function public.perfiles_alumnos();
+create function public.perfiles_alumnos()
+returns table (id uuid, nombre text, personaje jsonb, color text, ocupado boolean, pide_clave boolean)
+language sql stable security definer set search_path = ''
+as $$
+  select e.id, e.nombre, e.personaje, e.color,
+         coalesce(s.visto_en > now() - interval '10 minutes', false),
+         c.pide_clave
+  from public.estudiantes e
+  join public.cursos c on c.id = e.curso_id
+  left join public.sesiones_alumno s on s.estudiante_id = e.id
+  where e.activo
+  order by e.nombre, e.id;
+$$;
+revoke execute on function public.perfiles_alumnos() from public;
+grant execute on function public.perfiles_alumnos() to anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Docente

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { repo } from '../../datos/index.ts'
-import { PREGUNTA_PERFIL, nombreEnPerfil, saludoAlumno } from '../../contenido/frases.ts'
+import { AVISOS_ENTRADA, NO_SE_PUDO_ENTRAR, PREGUNTA_PERFIL, nombreEnPerfil, saludoAlumno } from '../../contenido/frases.ts'
 import type { PerfilAlumno } from '../../dominio/tipos.ts'
 import { hablar } from '../../lib/audio.ts'
 import { useConsulta } from '../../lib/useConsulta.ts'
@@ -10,8 +10,9 @@ import { FondoNino } from '../../ui/fondoNino.tsx'
 import { BotonNino, ErrorNino, PantallaNino } from '../../ui/nino.tsx'
 import { TecladoClave } from './TecladoClave.tsx'
 
-// Dispositivo del alumno: el niño toca su perfil, toca su clave de emojis y pasa
-// a la sala de espera, donde la docente lo asigna a una sala. No elige sala ni actividad.
+// Dispositivo del alumno: el niño toca su perfil (y su clave de emojis, si su
+// curso la pide) y pasa a la sala de espera, donde la docente lo asigna a una
+// sala. No elige sala ni actividad.
 
 const REFRESCO_MS = 4000
 // Lo que dura el saludo antes de pasar a su inicio.
@@ -42,8 +43,9 @@ export default function Entrada() {
 function ElegirPerfil() {
   const navegar = useNavigate()
   const [rechazado, setRechazado] = useState<string | null>(null)
-  // Perfil que tocó: falta su clave.
+  // Perfil que tocó y cuyo curso pide clave: falta su clave.
   const [elegido, setElegido] = useState<PerfilAlumno | null>(null)
+  const [enviando, setEnviando] = useState(false)
   const [saludo, setSaludo] = useState<{ perfil: PerfilAlumno; desde: DOMRect } | null>(null)
   const { datos: perfiles, error, recargar } = useConsulta(() => repo.perfilesAlumnos(), [])
 
@@ -54,12 +56,27 @@ function ElegirPerfil() {
   })
   useEffect(() => hablar(PREGUNTA_PERFIL), [])
 
-  const elegir = (p: PerfilAlumno) => {
+  const elegir = async (p: PerfilAlumno, boton: HTMLElement) => {
     setRechazado(null)
-    setElegido(p)
+    if (p.pideClave) return setElegido(p)
+    setEnviando(true)
+    try {
+      await repo.entrarComoAlumno(p.id)
+    } catch (e) {
+      const motivo = (e as Error).message
+      // La docente activó la clave mientras la lista estaba abierta.
+      if (motivo === 'clave_requerida') return setElegido({ ...p, pideClave: true })
+      setRechazado(p.id)
+      hablar(AVISOS_ENTRADA[motivo] ?? NO_SE_PUDO_ENTRAR)
+      recargar()
+      return
+    } finally {
+      setEnviando(false)
+    }
+    entrar(p, (boton.querySelector('[data-avatar]') ?? boton).getBoundingClientRect())
   }
 
-  // Clave correcta: el avatar crece hasta el centro y saluda; luego pasa a su inicio.
+  // Entró: el avatar crece hasta el centro y saluda; luego pasa a su inicio.
   const entrar = (p: PerfilAlumno, desde: DOMRect) => {
     setElegido(null)
     setSaludo({ perfil: p, desde })
@@ -84,8 +101,8 @@ function ElegirPerfil() {
                 rechaza). Si quedó tomado por error, la docente lo libera. */}
             <BotonNino
               voz={nombreEnPerfil(p.nombre, p.ocupado)}
-              disabled={p.ocupado || !!saludo}
-              onClick={() => elegir(p)}
+              disabled={p.ocupado || !!saludo || enviando}
+              onClick={(e) => void elegir(p, e.currentTarget)}
               className={`relative flex w-full flex-col items-center gap-3 p-5 disabled:opacity-50 ${rechazado === p.id ? 'animate-sacudir' : ''} ${
                 saludo?.perfil.id === p.id ? 'invisible' : ''
               }`}

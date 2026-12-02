@@ -94,6 +94,9 @@ export interface Repositorio {
   // Lo saca de su sala: vuelve a la espera.
   desconectarEstudiante(estudianteId: string): Promise<void>
   vaciarSala(salaId: string): Promise<void>
+  // Si el curso pide la clave de emojis al entrar. null: la base aún no tiene las claves.
+  pideClaveCurso(cursoId: string): Promise<boolean | null>
+  configurarPideClave(cursoId: string, pedir: boolean): Promise<void>
   // Claves de emojis de los niños del curso (para verlas e imprimirlas).
   clavesCurso(cursoId: string): Promise<ClaveAlumno[]>
   // Clave nueva al azar: la anterior deja de servir. También quita el bloqueo.
@@ -116,10 +119,11 @@ export interface Repositorio {
   // entrega una credencial que guarda el repositorio (como la sesión de la
   // docente) y que exigen las demás llamadas del alumno.
   perfilesAlumnos(): Promise<PerfilAlumno[]>
-  // `clave`: ids de EMOJIS_CLAVE en el orden en que los tocó. Rechaza con
-  // Error('clave_incorrecta' | 'perfil_bloqueado' | 'perfil_ocupado' | 'perfil_invalido').
+  // `clave`: ids de EMOJIS_CLAVE en el orden en que los tocó; sin clave, si su
+  // curso no la pide. Rechaza con Error('clave_incorrecta' | 'clave_requerida' |
+  // 'perfil_bloqueado' | 'perfil_ocupado' | 'perfil_invalido').
   // Tras 3 claves incorrectas seguidas el perfil queda bloqueado 5 minutos.
-  entrarComoAlumno(estudianteId: string, clave: string[]): Promise<void>
+  entrarComoAlumno(estudianteId: string, clave?: string[]): Promise<void>
   // Alumno conectado desde este dispositivo, o null.
   alumnoDelDispositivo(): string | null
   // Cierra la sesión del dispositivo y olvida la credencial (aunque falle el aviso al servidor).

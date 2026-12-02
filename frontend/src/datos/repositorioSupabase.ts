@@ -498,6 +498,16 @@ export const repositorioSupabase: Repositorio = {
     )
     return filas.map((f): Conectado => ({ estudianteId: f.estudiante_id, desde: f.iniciada_en, vistoEn: f.visto_en }))
   },
+  async pideClaveCurso(cursoId) {
+    const { data, error } = await supabase.from('cursos').select('pide_clave').eq('id', cursoId).maybeSingle()
+    // 42703: la columna no existe (falta la migración de claves).
+    if (error?.code === '42703') return null
+    if (error) throw Object.assign(new Error(error.message), { code: error.code })
+    return data?.pide_clave ?? false
+  },
+  async configurarPideClave(cursoId, pedir) {
+    sinError(await supabase.from('cursos').update({ pide_clave: pedir }).eq('id', cursoId))
+  },
   async clavesCurso(cursoId) {
     const filas = sinError(
       await supabase
@@ -580,12 +590,16 @@ export const repositorioSupabase: Repositorio = {
         personaje: aPersonaje(f.personaje),
         color: f.color,
         ocupado: f.ocupado,
+        pideClave: f.pide_clave ?? false,
       }),
     )
   },
   async entrarComoAlumno(estudianteId, clave) {
-    // null: clave incorrecta (la base no lanza error para no deshacer la cuenta de fallos).
-    const { data: token, error } = await supabase.rpc('entrar_alumno', { p_estudiante: estudianteId, p_clave: clave })
+    // Sin clave: la función de siempre (también en una base sin la migración de claves).
+    // Con clave, null = incorrecta (la base no lanza error para no deshacer la cuenta de fallos).
+    const { data: token, error } = clave
+      ? await supabase.rpc('entrar_alumno', { p_estudiante: estudianteId, p_clave: clave })
+      : await supabase.rpc('entrar_alumno', { p_estudiante: estudianteId })
     if (error) throw Object.assign(new Error(error.message), { code: error.code })
     if (!token) throw new Error('clave_incorrecta')
     guardarCredencial({ estudianteId, token })

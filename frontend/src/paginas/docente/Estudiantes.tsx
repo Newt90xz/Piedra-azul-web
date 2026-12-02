@@ -22,7 +22,7 @@ export default function Estudiantes() {
         accion={
           <span className="flex flex-wrap gap-2">
             <BotonEnlace to="/docente/claves" variante="suave">
-              Imprimir claves
+              Claves de entrada
             </BotonEnlace>
             <BotonEnlace to="/docente/estudiantes/nuevo">
               <Icono nombre="mas" /> Añadir estudiante
