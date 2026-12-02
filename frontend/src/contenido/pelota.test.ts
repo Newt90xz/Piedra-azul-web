@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { INICIO_PELOTA, LIMITES, libre } from './parque.ts'
+import { CANCHA, LIMITES, arcoCon, libre } from './parque.ts'
 import { moverPelota, pelotaEn, quieta, type Pelota, type Pie } from './pelota.ts'
+
+// En el pasto abierto del parque (la pelota de verdad está en la cancha).
+const INICIO_PELOTA = { x: 50, y: 82 }
 
 const simular = (b: Pelota, segundos: number, pies: (t: number) => Pie[] = () => []) => {
   const dt = 1 / 60
@@ -39,12 +42,22 @@ describe('pelota', () => {
   })
 
   it('no se mete en los juegos: rebota en ellos', () => {
-    // Rodando hacia el arenero.
-    let b: Pelota = { ...pelotaEn({ x: 32, y: 78 }), vx: -30 }
+    // Rodando hacia la fuente.
+    let b: Pelota = { ...pelotaEn({ x: 38, y: 56.5 }), vx: 30 }
     for (let k = 0; k < 120; k++) {
       b = moverPelota(b, [], 1 / 60)
       expect(libre(b.x, b.y)).toBe(true)
     }
-    expect(b.x).toBeGreaterThan(24)
+    expect(b.x).toBeLessThan(45)
+  })
+
+  it('en la cancha entra al arco en vez de rebotar', () => {
+    let b: Pelota = { ...pelotaEn({ x: 14, y: 68 }), vx: -40 }
+    let entro = false
+    for (let k = 0; k < 60; k++) {
+      b = moverPelota(b, [], 1 / 60, CANCHA.libreBalon)
+      entro ||= arcoCon(CANCHA, b) === 0
+    }
+    expect(entro).toBe(true)
   })
 })

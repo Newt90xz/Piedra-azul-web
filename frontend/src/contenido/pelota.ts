@@ -1,4 +1,4 @@
-import { ASPECTO, LIMITES, escalaEn, libre, type Punto } from './parque.ts'
+import { ASPECTO, LIMITES, PARQUE, escalaEn, type Punto } from './parque.ts'
 
 // La pelota del parque: cuando un niño pasa por encima sale empujada hacia donde
 // él iba, bota un poco si el golpe fue fuerte, rebota en los bordes y en los
@@ -37,7 +37,8 @@ export const pelotaEn = (p: Punto): Pelota => ({ x: p.x, y: p.y, vx: 0, vy: 0, a
 
 export const quieta = (b: Pelota) => b.vx === 0 && b.vy === 0 && b.alto === 0 && b.vAlto === 0
 
-export function moverPelota(antes: Pelota, pies: Pie[], dt: number): Pelota {
+// `libre`: por dónde puede ir la pelota en el mapa (en la cancha entra a los arcos).
+export function moverPelota(antes: Pelota, pies: Pie[], dt: number, libre = PARQUE.libreBalon): Pelota {
   let { x, y, vx, vy, alto, vAlto, giro } = antes
 
   // Los niños la empujan: el pie es un círculo y la pelota sale por el otro lado

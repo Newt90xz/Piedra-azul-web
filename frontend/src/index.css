@@ -392,13 +392,26 @@ body {
   to { transform: translateY(calc(var(--brazo) * sin(var(--grados)))); }
 }
 .juega-balancin { transform: translateY(calc(var(--brazo) * sin(var(--reposo)))); animation: juega-balancin 1s ease-in-out infinite alternate; }
+/* Resbalín: sube por la escalera (lento), se tira por la curva (cada vez más
+   rápido), salta al pasto y vuelve caminando a la escalera, mirando hacia allá.
+   Los puntos (--r0 a --r6) los pone Playground desde parque.ts: recorrido.
+   Se mueve con «translate» (no «transform»): así darse vuelta (scale) no
+   invierte también el camino. */
 @keyframes juega-resbalin {
-  0% { transform: translate(-120%, -135%); opacity: 0; }
-  12% { transform: translate(-120%, -135%); opacity: 1; }
-  70% { transform: translate(0, 0); opacity: 1; }
-  100% { transform: translate(0, 0); opacity: 1; }
+  0%, 5% { translate: 0 0; scale: 1 1; }
+  30% { translate: var(--r0x) var(--r0y); }
+  36% { translate: var(--r1x) var(--r1y); }
+  42% { translate: var(--r2x) var(--r2y); }
+  46% { translate: var(--r3x) var(--r3y); }
+  50% { translate: var(--r4x) var(--r4y); }
+  54% { translate: var(--r5x) var(--r5y); }
+  60% { translate: var(--r6x) var(--r6y); scale: 1 1; }
+  60.5% { scale: -1 1; }
+  64% { translate: var(--r6x) var(--r6y); }
+  99.5% { translate: 0 0; scale: -1 1; }
+  100% { translate: 0 0; scale: 1 1; }
 }
-.juega-resbalin { animation: juega-resbalin 2.4s cubic-bezier(0.5, 0, 0.8, 0.6) infinite; }
+.juega-resbalin { animation: juega-resbalin 6s linear infinite; }
 @keyframes juega-cama {
   0%, 100% { transform: translateY(0) scale(1.08, 0.92); }
   12% { transform: translateY(-6%) scale(0.96, 1.05); }
@@ -408,11 +421,22 @@ body {
 .juega-cama { transform-origin: 50% 100%; animation: juega-cama 0.95s ease-in-out infinite; }
 .juega-cama.juega-puesto-1 { animation-delay: -0.3s; }
 .juega-cama.juega-puesto-2 { animation-delay: -0.6s; }
-@keyframes juega-arenero {
-  from { transform: rotate(-5deg); }
-  to { transform: rotate(5deg) translateY(3%); }
+.juega-cama.juega-puesto-3 { animation-delay: -0.45s; }
+.juega-cama.juega-puesto-4 { animation-delay: -0.15s; }
+/* Banca: sube hasta el asiento (--sube, de Playground) y se sienta: el cuerpo
+   baja y las piernas se doblan, más cortas, con los pies colgando. */
+.juega-banca { transform: translateY(var(--sube)); }
+.monito-sentado-arriba { clip-path: inset(0 0 23.5% 0); transform: translateY(12%); }
+.monito-sentado-piernas { clip-path: inset(76% 0 0 0); transform-origin: 50% 100%; transform: scaleY(0.5); }
+
+/* Gol en la cancha. */
+.parque-gol { text-shadow: 0 0.3cqw 0 #2b4a6b, 0 0 1.2cqw rgb(0 0 0 / 0.35); animation: parque-gol 1.8s ease-out forwards; }
+@keyframes parque-gol {
+  0% { transform: scale(0.3); opacity: 0; }
+  15% { transform: scale(1.15); opacity: 1; }
+  25%, 80% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.05) translateY(-20%); opacity: 0; }
 }
-.juega-arenero { transform-origin: 50% 100%; animation: juega-arenero 0.7s ease-in-out infinite alternate; }
 
 /* Marca de a dónde va y flecha sobre el niño propio. */
 .parque-destino { width: 4cqw; height: 1.8cqw; margin: -0.9cqw 0 0 -2cqw; border: 0.25cqw solid #fff; border-radius: 50%; animation: parque-destino 0.7s ease-out forwards; }
@@ -438,7 +462,9 @@ body {
 .parque-icono-resbalin > span { background: #f2a13c; }
 .parque-icono-balancin > span { background: #e8674d; }
 .parque-icono-cama > span { background: #6a6fd6; }
-.parque-icono-arenero > span { background: #c9923f; }
+.parque-icono-banca > span { background: #c47f45; }
+.parque-icono-cancha > span { background: #2e9d5b; }
+.parque-icono-parque > span { background: #4fb783; }
 
 .nino[data-reducir='si'] *,
 .nino[data-reducir='si'] *::before,

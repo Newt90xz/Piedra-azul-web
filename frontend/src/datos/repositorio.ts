@@ -2,6 +2,7 @@ import type {
   ActividadRecreo,
   Ajustes,
   AvisosParque,
+  EscenaParque,
   Conectado,
   ConexionParque,
   Curso,
@@ -133,7 +134,7 @@ export interface Repositorio {
   enviarMensaje(picto: string): Promise<void>
   // Parque: quiénes están en la sala y su canal en tiempo real. Las posiciones no se guardan (RNF-09).
   datosParque(): Promise<DatosParque>
-  conectarParque(canal: string, ficha: string, inicio: { x: number; y: number }, avisos: AvisosParque): ConexionParque
+  conectarParque(canal: string, ficha: string, inicio: { x: number; y: number; escena?: EscenaParque }, avisos: AvisosParque): ConexionParque
 }
 
 export type NuevoEstudiante = Omit<Estudiante, 'id' | 'monedas'>

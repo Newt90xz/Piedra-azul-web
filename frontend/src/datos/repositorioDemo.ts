@@ -10,6 +10,7 @@ import type {
   MiembroSala,
   Observacion,
   PlantillaActividad,
+  EscenaParque,
   PosicionParque,
   ProgresoSala,
   RegistroEmocion,
@@ -540,22 +541,22 @@ export const repositorioDemo: Repositorio = {
     const vistos = new Map<string, PosicionParque & { visto: number }>()
     let posicion = inicio
     const avisar = () =>
-      avisos.alMoverse([...vistos.values()].filter((p) => Date.now() - p.visto < VENCE_MS).map(({ ficha: f, x, y }) => ({ ficha: f, x, y })))
+      avisos.alMoverse([...vistos.values()].filter((p) => Date.now() - p.visto < VENCE_MS).map(({ ficha: f, x, y, escena }) => ({ ficha: f, x, y, escena })))
     const anunciar = () => {
       vistos.set(ficha, { ficha, ...posicion, visto: Date.now() })
       radio.postMessage({ tipo: 'pos', ficha, ...posicion })
       avisar()
     }
-    radio.onmessage = ({ data }: MessageEvent<{ tipo: 'pos'; ficha: string; x: number; y: number } | { tipo: 'picto'; ficha: string; picto: string }>) => {
+    radio.onmessage = ({ data }: MessageEvent<{ tipo: 'pos'; ficha: string; x: number; y: number; escena?: EscenaParque } | { tipo: 'picto'; ficha: string; picto: string }>) => {
       if (data.tipo === 'picto') return avisos.alDecir(data.ficha, data.picto)
-      vistos.set(data.ficha, { ficha: data.ficha, x: data.x, y: data.y, visto: Date.now() })
+      vistos.set(data.ficha, { ficha: data.ficha, x: data.x, y: data.y, escena: data.escena, visto: Date.now() })
       avisar()
     }
     const latido = window.setInterval(anunciar, 1000)
     anunciar()
     return {
-      mover(x, y) {
-        posicion = { x, y }
+      mover(x, y, escena) {
+        posicion = { x, y, escena }
         anunciar()
       },
       decir(picto) {

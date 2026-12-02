@@ -4,17 +4,15 @@ import {
   ASPECTO,
   BALANCIN,
   COLUMPIO,
-  DECORADO,
-  INICIO_PELOTA,
-  JUEGOS_PARQUE,
+  MAPAS,
+  arcoCon,
   capaDe,
   dentroDelMapa,
   escalaEn,
-  juegoEn,
-  profundidad,
   puestoLibre,
-  rutaEntre,
+  type Escena,
   type JuegoParque,
+  type Mapa,
   type Punto,
 } from '../../contenido/parque.ts'
 import { RADIO_PELOTA, moverPelota, pelotaEn, quieta, type Pie } from '../../contenido/pelota.ts'
@@ -33,7 +31,9 @@ import { Tienda } from './Tienda.tsx'
 // objetos tapan a quien pasa detrás y se camina rodeándolos. Tocar un juego lleva
 // al niño hasta él. Se conversa solo con pictogramas predefinidos que suenan al
 // tocarlos: nada que leer ni escribir, y nada que moderar. El columpio y el
-// balancín se mueven con quien juega en ellos, y la pelota rueda si la patean.
+// balancín se mueven con quien juega en ellos; en el resbalín se sube por la
+// escalera y en las bancas se sientan. Un letrero lleva a la cancha de fútbol,
+// otra escena con su pelota y dos arcos.
 
 const REFRESCO_MS = 5000
 const VELOCIDAD = 14 // % del mapa por segundo, a tamaño normal
@@ -47,7 +47,9 @@ const ANCHO_NINO = 6.2
 const PASO_MAXIMO = 60
 
 const imagen = (n: string) => `${import.meta.env.BASE_URL}parque/${n}.svg`
-const inicioAlAzar = (): Punto => ({ x: 30 + Math.random() * 36, y: 62 + Math.random() * 6 })
+const inicioAlAzar = (): Punto => ({ x: 30 + Math.random() * 36, y: 64 + Math.random() * 8 })
+const cerca = (a: Punto, b: Punto) => Math.hypot(a.x - b.x, a.y - b.y) < 0.3
+const GOL_MS = 1800
 
 // El niño, las cadenas, el asiento y la tabla empiezan a moverse en momentos
 // distintos. Adelantar cada animación según el reloj común deja a todas las
@@ -72,10 +74,15 @@ export default function Playground() {
   const [dichos, setDichos] = useState<Record<string, string>>({})
   const [paginaPictos, setPaginaPictos] = useState(0)
   const [marca, setMarca] = useState<(Punto & { n: number }) | null>(null)
+  const [escena, setEscena] = useState<Escena>('parque')
+  const [gol, setGol] = useState(0)
+  const mapa = MAPAS[escena]
   const conexion = useRef<ConexionParque | null>(null)
   // Dónde parte al conectarse o reconectarse (mover ya avisa los cambios).
   const posicion = useRef(yo)
-  const vaALaTienda = useRef(false)
+  const escenaActual = useRef(escena)
+  // La tienda o el letrero al que va: al llegar se abre o se cambia de escena.
+  const vaA = useRef<JuegoParque | null>(null)
   // Qué puesto usa cada niño ('columpio:0'): el columpio y el balancín se
   // mueven solo con alguien encima.
   const [jugando, setJugando] = useState<Record<string, string>>({})
@@ -104,7 +111,7 @@ export default function Playground() {
   // Sin canal (sin conexión o aún cargando) el niño igual camina solo.
   useEffect(() => {
     if (!canal || !ficha) return
-    const c = repo.conectarParque(canal, ficha, posicion.current, {
+    const c = repo.conectarParque(canal, ficha, { ...posicion.current, escena: escenaActual.current }, {
       alMoverse: (lista) => setOtros(lista.filter((p) => p.ficha !== ficha)),
       alDecir: decirEnPantalla,
     })
@@ -118,15 +125,30 @@ export default function Playground() {
   const caminarA = (destino: Punto) => {
     posicion.current = destino
     setYo(destino)
-    conexion.current?.mover(destino.x, destino.y)
+    conexion.current?.mover(destino.x, destino.y, escena)
   }
+
+  // Al llegar a un letrero: aparece en la otra escena, junto a su letrero de vuelta.
+  const cambiarEscena = (nueva: Escena) => {
+    const llegada = MAPAS[nueva].llegada
+    escenaActual.current = nueva
+    posicion.current = llegada
+    setEscena(nueva)
+    setYo(llegada)
+    setMarca(null)
+    conexion.current?.mover(llegada.x, llegada.y, nueva)
+    hablar(nueva === 'cancha' ? '¡A la cancha! Patea la pelota al arco.' : '¡De vuelta en el parque!')
+  }
+
+  // Los demás que están en esta misma escena.
+  const aqui = otros.filter((o) => (o.escena ?? 'parque') === escena)
 
   const tocarPasto = (e: MouseEvent<HTMLButtonElement>) => {
     // Enter o espacio sobre el botón no traen un punto: se camina con las flechas.
     if (e.detail === 0) return
     const r = e.currentTarget.getBoundingClientRect()
     const destino = dentroDelMapa({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 })
-    vaALaTienda.current = false
+    vaA.current = null
     setMarca({ ...destino, n: (marca?.n ?? 0) + 1 })
     caminarA(destino)
   }
@@ -142,25 +164,37 @@ export default function Playground() {
     const paso = pasos[e.key]
     if (!paso) return
     e.preventDefault()
-    vaALaTienda.current = false
+    vaA.current = null
     caminarA(dentroDelMapa({ x: yo.x + paso[0], y: yo.y + paso[1] }))
   }
 
-  const tocarJuego = (j: JuegoParque) => {
+  // `puesto`: el asiento que tocó (columpio o banca); sin él, el primero libre.
+  const tocarJuego = (j: JuegoParque, puesto?: number) => {
     efecto('toque', silenciado)
     hablar(j.voz)
-    const ya = j.puestos.some((p) => Math.hypot(p.x - yo.x, p.y - yo.y) < 0.3)
-    if (j.id === 'tienda' && ya) return setTienda(true)
-    if (ya) return
-    vaALaTienda.current = j.id === 'tienda'
+    const donde = j.puestos.findIndex((p) => cerca(p, yo))
+    if (donde >= 0 && j.tipo === 'tienda') return setTienda(true)
+    if (donde >= 0 && j.destino) return cambiarEscena(j.destino)
+    if (donde >= 0 && (puesto === undefined || puesto === donde)) return
+    const meta = puesto === undefined ? puestoLibre(j, aqui) : j.puestos[puesto]
+    if (aqui.some((o) => cerca(o, meta))) return hablar('Ese está ocupado.')
+    vaA.current = j.tipo === 'tienda' || j.destino ? j : null
     setMarca(null)
-    caminarA(puestoLibre(j, otros))
+    caminarA(meta)
   }
 
   const alLlegar = () => {
-    if (!vaALaTienda.current) return
-    vaALaTienda.current = false
-    setTienda(true)
+    const j = vaA.current
+    if (!j) return
+    vaA.current = null
+    if (j.tipo === 'tienda') setTienda(true)
+    else if (j.destino) cambiarEscena(j.destino)
+  }
+
+  const alGol = () => {
+    setGol((n) => n + 1)
+    efecto('premio', silenciado)
+    hablar('¡Gol!')
   }
 
   const enviar = (p: PictoMensaje) => {
@@ -194,36 +228,43 @@ export default function Playground() {
           onKeyDown={conFlechas}
           style={{ containerType: 'size', width: 'min(100cqw, calc(100cqh * 16 / 9))' }}
         >
-          <img src={imagen('fondo')} alt="" className="absolute inset-0 size-full" />
+          <img src={imagen(mapa.fondo)} alt="" className="absolute inset-0 size-full" />
           <button aria-label="Caminar por el parque. También puedes usar las flechas." onClick={tocarPasto} className="absolute inset-0 size-full cursor-pointer" />
           {marca && <span key={marca.n} aria-hidden="true" className="parque-destino absolute" style={{ left: `${marca.x}%`, top: `${marca.y}%` }} />}
-          {DECORADO.map((d, i) => (
+          {mapa.decorado.map((d, i) => (
             <img
-              key={i}
-              src={imagen(d.img)}
+              key={`${escena}-${i}`}
+              // La fuente con el agua corriendo, salvo con «reducir animaciones».
+              src={imagen(d.img === 'pileta' && !reducido ? 'pileta_agua' : d.img)}
               alt=""
-              className="pointer-events-none absolute -translate-x-1/2 -translate-y-[97%]"
+              className={`pointer-events-none absolute -translate-x-1/2 -translate-y-[97%] ${d.espejo ? '-scale-x-100' : ''}`}
               style={{ left: `${d.x}%`, top: `${d.y}%`, width: `${d.ancho}%`, zIndex: Math.round(d.y * 10) }}
             />
           ))}
-          {JUEGOS_PARQUE.map((j) => (
+          {mapa.juegos.map((j) => (
             <Juego
-              key={j.id}
+              key={`${escena}-${j.id}`}
               juego={j}
               ocupados={Object.values(jugando).flatMap((c) => (c.startsWith(`${j.id}:`) ? [Number(c.split(':')[1])] : []))}
-              alTocar={() => tocarJuego(j)}
+              alTocar={(puesto) => tocarJuego(j, puesto)}
             />
           ))}
-          <Pelota pies={pies} reducido={reducido} />
+          {mapa.pelota && <Pelota key={escena} mapa={mapa} pies={pies} reducido={reducido} alGol={alGol} />}
           {miembros
             ?.filter((m) => !m.mia)
             .flatMap((m) => {
-              const p = otros.find((o) => o.ficha === m.ficha)
+              const p = aqui.find((o) => o.ficha === m.ficha)
               return p
-                ? [<Monito key={m.ficha} miembro={m} destino={p} picto={dichos[m.ficha]} reducido={reducido} pies={pies} alJugar={anotarJuego} />]
+                ? [<Monito key={`${escena}-${m.ficha}`} mapa={mapa} miembro={m} destino={p} picto={dichos[m.ficha]} reducido={reducido} pies={pies} alJugar={anotarJuego} />]
                 : []
             })}
-          <Monito miembro={propio} destino={yo} picto={dichos.yo} reducido={reducido} alLlegar={alLlegar} pies={pies} alJugar={anotarJuego} />
+          {/* Con la escena en la clave: al cambiar de escena aparece en su llegada, sin caminar. */}
+          <Monito key={`yo-${escena}`} mapa={mapa} miembro={propio} destino={yo} picto={dichos.yo} reducido={reducido} alLlegar={alLlegar} pies={pies} alJugar={anotarJuego} />
+          {gol > 0 && (
+            <span key={gol} aria-hidden="true" className="parque-gol pointer-events-none absolute inset-x-0 top-[30%] text-center text-[7cqw] font-bold text-white" style={{ zIndex: SOBRE_TODO + 2 }}>
+              ⚽ ¡GOL! 🎉
+            </span>
+          )}
           {/* Lo más cercano: tapa un poco el borde y hace ver el mapa más hondo. */}
           <img src={imagen('primer_plano')} alt="" className="pointer-events-none absolute bottom-0 left-0 w-[20%]" style={{ zIndex: SOBRE_TODO }} />
           <img src={imagen('primer_plano')} alt="" className="pointer-events-none absolute right-0 bottom-0 w-[20%] -scale-x-100" style={{ zIndex: SOBRE_TODO }} />
@@ -309,19 +350,37 @@ function TablaBalancin({ juego, ocupado }: { juego: JuegoParque; ocupado: boolea
   )
 }
 
-function Juego({ juego, ocupados, alTocar }: { juego: JuegoParque; ocupados: number[]; alTocar: () => void }) {
+// Dónde se toca cada asiento (alto y ancho en % del mapa, y cuánto sobre el
+// puesto): así se elige cuál columpio o qué lado de la banca.
+const ASIENTOS: Partial<Record<JuegoParque['tipo'], { alto: number; ancho: number; sube: number }>> = {
+  columpio: { alto: 9, ancho: 4.2, sube: 4 },
+  banca: { alto: 6, ancho: 2.4, sube: 3 },
+}
+
+function Juego({ juego, ocupados, alTocar }: { juego: JuegoParque; ocupados: number[]; alTocar: (puesto?: number) => void }) {
   const voz = useVozAlApuntar(juego.voz)
+  const asiento = ASIENTOS[juego.tipo]
   return (
     <>
       <Dibujo juego={juego} img={juego.img} />
-      {juego.id === 'columpio' && juego.puestos.map((_, k) => <AsientoColumpio key={k} juego={juego} puesto={k} ocupado={ocupados.includes(k)} />)}
-      {juego.id === 'balancin' && <TablaBalancin juego={juego} ocupado={ocupados.length > 0} />}
+      {juego.tipo === 'columpio' && juego.puestos.map((_, k) => <AsientoColumpio key={k} juego={juego} puesto={k} ocupado={ocupados.includes(k)} />)}
+      {juego.tipo === 'balancin' && <TablaBalancin juego={juego} ocupado={ocupados.length > 0} />}
+      {asiento &&
+        juego.puestos.map((p, k) => (
+          <button
+            key={k}
+            aria-label={`${juego.voz}: asiento ${k + 1}`}
+            onClick={() => alTocar(k)}
+            className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-[40%]"
+            style={{ left: `${p.x}%`, top: `${p.y - asiento.sube}%`, width: `${asiento.ancho}%`, height: `${asiento.alto}%`, zIndex: capaDe(juego) + 5 }}
+          />
+        ))}
       {/* El ícono flota sobre el juego y es lo que se toca: al menos 64 px (RNF-02). */}
       <button
         {...voz}
         aria-label={juego.voz}
-        onClick={alTocar}
-        className={`parque-icono parque-icono-${juego.id} absolute grid size-[max(64px,5.4cqw)] -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center`}
+        onClick={() => alTocar()}
+        className={`parque-icono parque-icono-${juego.tipo} absolute grid size-[max(64px,5.4cqw)] -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center`}
         style={{ left: `${juego.marca.x}%`, top: `${juego.marca.y}%`, zIndex: SOBRE_TODO - 1 }}
       >
         <span className="grid size-[78%] place-items-center rounded-full border-[3px] border-white shadow-[0_3px_0_rgba(60,50,80,0.35)]">
@@ -334,21 +393,31 @@ function Juego({ juego, ocupados, alTocar }: { juego: JuegoParque; ocupados: num
 
 const ubicar = (p: Punto) => `translate(calc(${p.x}cqw - 50%), calc(${p.y}cqh - 100%)) scale(${escalaEn(p.y)})`
 
-const pintar = (el: HTMLElement, p: Punto) => {
+const pintar = (el: HTMLElement, p: Punto, mapa: Mapa) => {
   el.style.transform = ubicar(p)
-  el.style.zIndex = String(profundidad(p))
+  el.style.zIndex = String(mapa.profundidad(p))
 }
 
 // Cómo se mueve el niño en el columpio o el balancín para ir pegado a su puesto.
 // Lo que se mide en el mapa se divide por su escala: el dibujo se achica después.
 function pose(juego: JuegoParque, p: Punto): CSSProperties | undefined {
+  const escala = escalaEn(p.y)
+  // Resbalín: los puntos del recorrido, para la animación (sube, se tira, vuelve).
+  if (juego.recorrido) {
+    return Object.fromEntries(juego.recorrido.flatMap((r, i) => [[`--r${i}x`, `${r.x / escala}cqw`], [`--r${i}y`, `${r.y / escala}cqh`]])) as CSSProperties
+  }
+  // Banca: sube hasta que su cadera (ya sentado, piernas dobladas) quede en el asiento.
+  if (juego.asiento !== undefined) {
+    const alto = (ANCHO_NINO * escala * 1.015) / ASPECTO
+    const pies = juego.y - juego.asiento + alto * 0.12
+    return { '--sube': `${(pies - p.y) / escala}cqh` } as CSSProperties
+  }
   const eje = juego.eje
   if (!eje) return undefined
-  const escala = escalaEn(p.y)
   // Cuánto más arriba que sus pies está la barra de la que cuelga.
-  if (juego.id === 'columpio') return { ...vaiven(COLUMPIO), '--cuerda': `${(p.y - eje.y) / escala}cqh` } as CSSProperties
+  if (juego.tipo === 'columpio') return { ...vaiven(COLUMPIO), '--cuerda': `${(p.y - eje.y) / escala}cqh` } as CSSProperties
   // Cuánto se aleja del perno: tanto sube o baja su punta de la tabla.
-  if (juego.id === 'balancin') {
+  if (juego.tipo === 'balancin') {
     return { ...vaiven(BALANCIN), '--reposo': `${BALANCIN.reposo}deg`, '--brazo': `${(p.x - eje.x) / ASPECTO / escala}cqh` } as CSSProperties
   }
   return undefined
@@ -359,6 +428,7 @@ const tienePiernas = (p: Personaje) =>
   !p.puestos.vehiculo && !p.apoyos.includes('silla_ruedas') && !['vestido_princesa', 'vestido_estrellas', 'cola_sirena'].includes(articulo(p.puestos.traje)?.id ?? '')
 
 function Monito({
+  mapa,
   miembro,
   destino,
   picto,
@@ -367,6 +437,7 @@ function Monito({
   pies,
   alJugar,
 }: {
+  mapa: Mapa
   miembro: MiembroParque
   destino: Punto
   picto?: string
@@ -378,7 +449,7 @@ function Monito({
   const nodo = useRef<HTMLDivElement>(null)
   const actual = useRef(destino)
   // La posición la lleva cuadro a cuadro el efecto de abajo, sin pasar por React.
-  const [inicial] = useState(() => ({ transform: ubicar(destino), zIndex: profundidad(destino) }))
+  const [inicial] = useState(() => ({ transform: ubicar(destino), zIndex: mapa.profundidad(destino) }))
   const [caminando, setCaminando] = useState(false)
   const [mirada, setMirada] = useState(1)
   const [llegado, setLlegado] = useState(destino)
@@ -403,13 +474,13 @@ function Monito({
     const objetivo = { x, y }
     if (reducido) {
       actual.current = objetivo
-      pintar(el, objetivo)
+      pintar(el, objetivo, mapa)
       pies.set(ficha, objetivo)
       setLlegado(objetivo)
       avisar.current?.()
       return
     }
-    const ruta = rutaEntre(actual.current, objetivo)
+    const ruta = mapa.rutaEntre(actual.current, objetivo)
     if (ruta.length === 0) return
     let i = 0
     let antes = performance.now()
@@ -434,7 +505,7 @@ function Monito({
           queda = 0
         }
       }
-      pintar(el, actual.current)
+      pintar(el, actual.current, mapa)
       pies.set(ficha, actual.current)
       if (i < ruta.length) {
         cuadro = requestAnimationFrame(avanzar)
@@ -446,12 +517,15 @@ function Monito({
     }
     cuadro = requestAnimationFrame(avanzar)
     return () => cancelAnimationFrame(cuadro)
-  }, [x, y, reducido, pies, ficha])
+  }, [x, y, reducido, pies, ficha, mapa])
 
   const personaje = miembro.personaje ?? personajePorDefecto(miembro.nombre)
   const dicho = picto ? pictoMensaje(picto) : undefined
-  const juego = !caminando ? juegoEn(llegado) : null
+  const juego = !caminando ? mapa.juegoEn(llegado) : null
   const conPiernas = caminando && tienePiernas(personaje)
+  const sentado = juego?.tipo === 'banca'
+  // En el resbalín y la banca mira de frente (en el resbalín se da vuelta solo al volver).
+  const deFrente = juego?.tipo === 'resbalin' || sentado
   const puesto = juego ? `${juego.tipo}:${juego.puesto}` : ''
   // Avisa dónde juega para que el columpio o el balancín se muevan con él.
   useEffect(() => {
@@ -467,7 +541,8 @@ function Monito({
           <span aria-hidden="true">{dicho.emoji}</span>
         </span>
       )}
-      {miembro.mia && !dicho && <span aria-hidden="true" className="parque-yo absolute bottom-[92%] left-1/2" />}
+      {/* En el resbalín el niño se aleja de su puesto: la flecha y el nombre no lo siguen, se esconden. */}
+      {miembro.mia && !dicho && juego?.tipo !== 'resbalin' && <span aria-hidden="true" className="parque-yo absolute bottom-[92%] left-1/2" />}
       <span aria-hidden="true" className="monito-sombra absolute bottom-[2%] left-1/2 h-[10%] w-[58%] -translate-x-1/2 rounded-[50%]" />
       {/* Tocar a un compañero dice su nombre; el propio no tapa el pasto. */}
       <div
@@ -477,8 +552,14 @@ function Monito({
         ref={meneo}
         style={juego ? pose(juego.juego, llegado) : undefined}
       >
-        <div style={{ transform: `scaleX(${mirada})` }}>
-          {conPiernas ? (
+        <div style={{ transform: `scaleX(${deFrente ? 1 : mirada})` }}>
+          {sentado ? (
+            // Sentado: el cuerpo baja y las piernas se doblan (se ven más cortas), con los pies colgando.
+            <div className="relative">
+              <DibujoPersonaje personaje={personaje} color={miembro.color} className="monito-sentado-arriba relative" />
+              <DibujoPersonaje personaje={personaje} color={miembro.color} className="monito-sentado-piernas absolute inset-0" />
+            </div>
+          ) : conPiernas ? (
             <div className="relative">
               <DibujoPersonaje personaje={personaje} color={miembro.color} className="monito-parte-arriba relative" />
               <DibujoPersonaje personaje={personaje} color={miembro.color} className="monito-pierna-izq absolute inset-0" />
@@ -490,7 +571,7 @@ function Monito({
         </div>
       </div>
       <span
-        className={`absolute top-[97%] left-1/2 -translate-x-1/2 rounded-full px-[0.5cqw] text-[1.25cqw] leading-tight font-bold whitespace-nowrap ${miembro.mia ? 'bg-nino-amarillo' : 'bg-white/90 opacity-0 group-hover:opacity-100'}`}
+        className={`absolute top-[97%] left-1/2 -translate-x-1/2 rounded-full px-[0.5cqw] text-[1.25cqw] leading-tight font-bold whitespace-nowrap ${miembro.mia && juego?.tipo !== 'resbalin' ? 'bg-nino-amarillo' : 'bg-white/90 opacity-0 group-hover:opacity-100'}`}
         style={{ transition: 'opacity 0.15s' }}
       >
         {miembro.nombre}
@@ -502,14 +583,22 @@ function Monito({
 // La pelota: la física está en pelota.ts; aquí se le pasa dónde pisa cada niño y
 // a qué velocidad va, y se dibuja cuadro a cuadro sin pasar por React. Cada
 // pantalla la mueve por su cuenta con los niños que ve.
-function Pelota({ pies, reducido }: { pies: Map<string, Punto>; reducido: boolean }) {
+function Pelota({ mapa, pies, reducido, alGol }: { mapa: Mapa; pies: Map<string, Punto>; reducido: boolean; alGol: () => void }) {
   const nodo = useRef<HTMLDivElement>(null)
   const bola = useRef<HTMLDivElement>(null)
   const sombra = useRef<HTMLSpanElement>(null)
-  const [inicial] = useState(() => ({ transform: ubicar(INICIO_PELOTA), zIndex: capaDe(INICIO_PELOTA) + 1 }))
+  const inicio = mapa.pelota!
+  const [inicial] = useState(() => ({ transform: ubicar(inicio), zIndex: capaDe(inicio) + 1 }))
+  const avisarGol = useRef(alGol)
+  useEffect(() => {
+    avisarGol.current = alGol
+  })
 
   useEffect(() => {
-    let pelota = pelotaEn(INICIO_PELOTA)
+    let pelota = pelotaEn(inicio)
+    // Tras un gol, la pelota vuelve al centro un rato después.
+    let celebrando = false
+    let volver = 0
     const antes = new Map<string, Punto>()
     let previo = performance.now()
     let cuadro = 0
@@ -527,8 +616,16 @@ function Pelota({ pies, reducido }: { pies: Map<string, Punto>; reducido: boolea
         lista.push({ x: p.x, y: p.y, vx, vy })
       }
       const antesDelPaso = pelota
-      pelota = moverPelota(pelota, lista, dt)
+      pelota = moverPelota(pelota, lista, dt, mapa.libreBalon)
       if (reducido) pelota = { ...pelota, vx: 0, vy: 0, alto: 0, vAlto: 0 }
+      if (!celebrando && arcoCon(mapa, pelota) >= 0) {
+        celebrando = true
+        avisarGol.current()
+        volver = window.setTimeout(() => {
+          pelota = pelotaEn(inicio)
+          celebrando = false
+        }, GOL_MS)
+      }
       const el = nodo.current
       if (el && !(quieta(pelota) && quieta(antesDelPaso) && pelota.x === antesDelPaso.x && pelota.y === antesDelPaso.y)) {
         const escala = escalaEn(pelota.y)
@@ -541,8 +638,11 @@ function Pelota({ pies, reducido }: { pies: Map<string, Punto>; reducido: boolea
       cuadro = requestAnimationFrame(paso)
     }
     cuadro = requestAnimationFrame(paso)
-    return () => cancelAnimationFrame(cuadro)
-  }, [pies, reducido])
+    return () => {
+      cancelAnimationFrame(cuadro)
+      window.clearTimeout(volver)
+    }
+  }, [pies, reducido, mapa, inicio])
 
   return (
     <div ref={nodo} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 origin-bottom" style={{ ...inicial, width: `${RADIO_PELOTA * 2}cqw` }}>

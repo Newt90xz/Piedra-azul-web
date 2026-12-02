@@ -285,11 +285,15 @@ export interface DatosParque {
   miembros: MiembroParque[]
 }
 
-// x e y en porcentaje del parque.
+// En qué escena del recreo está: el parque o la cancha de fútbol.
+export type EscenaParque = 'parque' | 'cancha'
+
+// x e y en porcentaje del mapa de su escena (sin escena: el parque).
 export interface PosicionParque {
   ficha: string
   x: number
   y: number
+  escena?: EscenaParque
 }
 
 export interface AvisosParque {
@@ -299,7 +303,7 @@ export interface AvisosParque {
 }
 
 export interface ConexionParque {
-  mover: (x: number, y: number) => void
+  mover: (x: number, y: number, escena?: EscenaParque) => void
   decir: (picto: string) => void
   cerrar: () => void
 }

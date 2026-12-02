@@ -18,6 +18,7 @@ import type {
   PerfilAlumno,
   Personaje,
   PlantillaActividad,
+  EscenaParque,
   PosicionParque,
   ProgresoSala,
   RegistroEmocion,
@@ -623,9 +624,9 @@ export const repositorioSupabase: Repositorio = {
     const sala = supabase.channel(`parque:${canal}`, { config: { presence: { key: ficha } } })
     sala
       .on('presence', { event: 'sync' }, () => {
-        const estado = sala.presenceState<{ x: number; y: number }>()
+        const estado = sala.presenceState<{ x: number; y: number; escena?: EscenaParque }>()
         avisos.alMoverse(
-          Object.entries(estado).flatMap(([f, [p]]): PosicionParque[] => (p ? [{ ficha: f, x: p.x, y: p.y }] : [])),
+          Object.entries(estado).flatMap(([f, [p]]): PosicionParque[] => (p ? [{ ficha: f, x: p.x, y: p.y, escena: p.escena }] : [])),
         )
       })
       .on('broadcast', { event: 'picto' }, ({ payload }: { payload: { ficha: string; picto: string } }) => avisos.alDecir(payload.ficha, payload.picto))
@@ -634,8 +635,8 @@ export const repositorioSupabase: Repositorio = {
         if (estado === 'SUBSCRIBED') void sala.track(posicion)
       })
     return {
-      mover(x, y) {
-        posicion = { x, y }
+      mover(x, y, escena) {
+        posicion = { x, y, escena }
         void sala.track(posicion)
       },
       decir(picto) {
