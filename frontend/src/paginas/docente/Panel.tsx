@@ -86,7 +86,9 @@ export default function Panel() {
           </Resumen>
           <Resumen icono="grafico" titulo="Esta semana" to="/docente/avance" boton="Ver avance →">
             <b className="text-3xl text-tinta">{datos?.jugaron ?? 0}</b> de {datos?.total ?? 0} jugaron
-            <span className="block text-sm">{datos?.partidas ?? 0} partidas desde el lunes</span>
+            <span className="block text-sm">
+              {datos?.partidas ?? 0} {datos?.partidas === 1 ? 'partida' : 'partidas'} desde el lunes
+            </span>
           </Resumen>
         </div>
       </div>
