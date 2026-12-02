@@ -77,7 +77,7 @@ let columnasResultado = 0
 // La unión con estudiantes solo hace falta para filtrar por curso: por estudiante,
 // cada fila se ahorraría una consulta a estudiantes (y su RLS).
 const POR_CURSO = ', estudiantes!inner(curso_id)'
-// Sin la migración 20261111160000 la base no tiene ultimas_emociones_curso: se usa la vista, como antes.
+// Sin la migración 20261201130000 la base no tiene ultimas_emociones_curso: se usa la vista, como antes.
 let conUltimasEmocionesCurso = true
 // Sin la migración de métricas, los resultados se guardan sin su foto de la partida.
 let conContexto = true

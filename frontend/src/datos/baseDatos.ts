@@ -494,7 +494,7 @@ export type Database = {
         Returns: { paso: number; repeticiones: number }[]
       }
       salir_alumno: { Args: { p_estudiante: string; p_token: string }; Returns: undefined }
-      // Migración 20261111160000 (rendimiento): puede no estar aplicada.
+      // Migración 20261201130000 (rendimiento): puede no estar aplicada.
       ultimas_emociones_curso: {
         Args: { p_curso: string }
         Returns: { emocion: Database['public']['Enums']['emocion']; estudiante_id: string; fecha: string }[]
