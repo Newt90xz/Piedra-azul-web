@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { LIMITES, ZONAS, libre } from './parque.ts'
-
-const INICIO_PELOTA = ZONAS.plaza.pelota!
+import { LIMITES, ZONAS, arcoCon, libre } from './parque.ts'
 import { moverPelota, pelotaEn, quieta, type Pelota, type Pie } from './pelota.ts'
+
+// Un punto libre del pasto de la plaza.
+const INICIO_PELOTA = { x: 50, y: 82 }
 
 const simular = (b: Pelota, segundos: number, pies: (t: number) => Pie[] = () => []) => {
   const dt = 1 / 60
@@ -48,5 +49,17 @@ describe('pelota', () => {
       expect(libre(b.x, b.y)).toBe(true)
     }
     expect(b.x).toBeGreaterThan(32)
+  })
+
+  it('en la cancha entra al arco y cuenta como gol', () => {
+    const cancha = ZONAS.futbol
+    // Rodando fuerte hacia el arco de la izquierda, a la altura de su boca.
+    let b: Pelota = { ...pelotaEn({ x: 30, y: 70 }), vx: -60 }
+    let gol = -1
+    for (let k = 0; k < 240 && gol < 0; k++) {
+      b = moverPelota(b, [], 1 / 60, 'futbol')
+      gol = arcoCon(cancha, b)
+    }
+    expect(gol).toBe(0)
   })
 })

@@ -160,9 +160,9 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
   return (
     // Pantalla horizontal: colores a la izquierda y herramientas a la derecha.
     // Vertical (tablet de pie): colores arriba y herramientas abajo, la hoja al medio.
-    <main className="flex h-full flex-col gap-3 px-4 py-3 landscape:flex-row">
+    <main className="flex h-full flex-col gap-4 px-5 py-3 landscape:flex-row">
       {/* Colores */}
-      <div role="group" aria-label="Colores" className="flex shrink-0 flex-wrap justify-center gap-2 landscape:grid landscape:grid-cols-2 landscape:content-center">
+      <div role="group" aria-label="Colores" className="flex shrink-0 flex-wrap justify-center gap-2.5 px-1 landscape:grid landscape:grid-cols-2 landscape:content-center landscape:justify-items-center landscape:self-center">
         {COLORES.map((c) => {
           const activo = herramienta === 'lapiz' && color === c.color
           return (
@@ -171,7 +171,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
               voz={c.nombre}
               aria-pressed={activo}
               onClick={() => elegirColor(c.color)}
-              className={`size-14 rounded-full border-white ${activo ? 'ring-4 ring-nino-tinta ring-offset-2' : ''}`}
+              className={`size-12 rounded-full border-white ${activo ? 'ring-4 ring-nino-tinta ring-offset-2' : ''}`}
               style={{ background: c.color }}
             />
           )
@@ -214,7 +214,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
                         setHerramienta('sello')
                         setBandeja(null)
                       }}
-                      className={`grid size-14 place-items-center text-[1.4em] ${herramienta === 'sello' && sello === s ? 'bg-nino-amarillo' : ''}`}
+                      className={`grid size-12 place-items-center text-[1.4em] ${herramienta === 'sello' && sello === s ? 'bg-nino-amarillo' : ''}`}
                     >
                       <span aria-hidden="true">{s}</span>
                     </BotonNino>
@@ -227,7 +227,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
                         setLetra(null)
                         setBandeja(null)
                       }}
-                      className={`grid size-14 place-items-center ${letra === null ? 'bg-nino-amarillo' : ''}`}
+                      className={`grid size-12 place-items-center ${letra === null ? 'bg-nino-amarillo' : ''}`}
                     >
                       <span aria-hidden="true" className="text-[1.2em]">⬜</span>
                     </BotonNino>,
@@ -240,7 +240,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
                           setBandeja(null)
                           hablar('Sigue la letra con tu dedo.')
                         }}
-                        className={`grid size-14 place-items-center text-[1.2em] font-bold ${letra === l ? 'bg-nino-amarillo' : ''}`}
+                        className={`grid size-12 place-items-center text-[1.2em] font-bold ${letra === l ? 'bg-nino-amarillo' : ''}`}
                       >
                         {l}
                       </BotonNino>
@@ -265,7 +265,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
       </div>
 
       {/* Herramientas */}
-      <div role="group" aria-label="Herramientas" className="flex shrink-0 flex-wrap justify-center gap-2 landscape:grid landscape:grid-cols-2 landscape:content-center">
+      <div role="group" aria-label="Herramientas" className="flex shrink-0 flex-wrap justify-center gap-2.5 px-1 landscape:grid landscape:grid-cols-2 landscape:content-center landscape:justify-items-center landscape:self-center">
         {GROSORES.map((g, i) => {
           const activo = herramienta === 'lapiz' && grosor === g.valor
           return (
@@ -277,9 +277,9 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
                 setGrosor(g.valor)
                 setHerramienta('lapiz')
               }}
-              className={`grid size-14 place-items-center ${activo ? 'bg-nino-amarillo' : ''}`}
+              className={`grid size-12 place-items-center ${activo ? 'bg-nino-amarillo' : ''}`}
             >
-              <span aria-hidden="true" className="rounded-full" style={{ background: color, width: `${8 + i * 9}px`, height: `${8 + i * 9}px` }} />
+              <span aria-hidden="true" className="rounded-full" style={{ background: color, width: `${6 + i * 8}px`, height: `${6 + i * 8}px` }} />
             </BotonNino>
           )
         })}
@@ -287,7 +287,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
           voz="Goma"
           aria-pressed={herramienta === 'goma'}
           onClick={() => setHerramienta('goma')}
-          className={`grid size-14 place-items-center text-[1.3em] ${herramienta === 'goma' ? 'bg-nino-amarillo' : ''}`}
+          className={`grid size-12 place-items-center text-[1.3em] ${herramienta === 'goma' ? 'bg-nino-amarillo' : ''}`}
         >
           <span aria-hidden="true">🧽</span>
         </BotonNino>
@@ -295,7 +295,7 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
           voz="Sellos"
           aria-pressed={herramienta === 'sello'}
           onClick={() => setBandeja(bandeja === 'sellos' ? null : 'sellos')}
-          className={`grid size-14 place-items-center text-[1.3em] ${herramienta === 'sello' ? 'bg-nino-amarillo' : ''}`}
+          className={`grid size-12 place-items-center text-[1.3em] ${herramienta === 'sello' ? 'bg-nino-amarillo' : ''}`}
         >
           <span aria-hidden="true">{herramienta === 'sello' ? sello : '⭐'}</span>
         </BotonNino>
@@ -303,14 +303,14 @@ export default function Dibujo({ alCambiar }: { alCambiar?: (imagen: string | nu
           voz="Repasar letras"
           aria-pressed={letra !== null}
           onClick={() => setBandeja(bandeja === 'letras' ? null : 'letras')}
-          className={`grid size-14 place-items-center text-[1.1em] font-bold ${letra ? 'bg-nino-lila' : ''}`}
+          className={`grid size-12 place-items-center text-[1.1em] font-bold ${letra ? 'bg-nino-lila' : ''}`}
         >
           {letra ?? 'Aa'}
         </BotonNino>
-        <BotonNino voz="Deshacer" disabled={!hayTrazos} onClick={deshacer} className="grid size-14 place-items-center disabled:opacity-40">
+        <BotonNino voz="Deshacer" disabled={!hayTrazos} onClick={deshacer} className="grid size-12 place-items-center disabled:opacity-40">
           <span aria-hidden="true" className="text-[1.3em]">↩️</span>
         </BotonNino>
-        <BotonNino voz="Hoja nueva" disabled={!hayTrazos} onClick={() => setConfirmarBorrar(true)} className="grid size-14 place-items-center bg-[#f6d1d1] disabled:opacity-40">
+        <BotonNino voz="Hoja nueva" disabled={!hayTrazos} onClick={() => setConfirmarBorrar(true)} className="grid size-12 place-items-center bg-[#f6d1d1] disabled:opacity-40">
           <span aria-hidden="true" className="text-[1.3em]">🗑️</span>
         </BotonNino>
       </div>

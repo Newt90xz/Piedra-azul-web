@@ -13,7 +13,7 @@ export interface Punto {
   y: number
 }
 
-export type ZonaId = 'plaza' | 'dibujo' | 'globos' | 'musica'
+export type ZonaId = 'plaza' | 'dibujo' | 'globos' | 'musica' | 'futbol'
 // Lo que se abre a pantalla completa desde el patio.
 export type JuegoPatio = 'tienda' | 'dibujo' | 'globos' | 'musica'
 
@@ -24,6 +24,8 @@ interface Objeto extends Punto {
   pie?: [number, number]
   // Dibujado al revés (un letrero que apunta a la derecha).
   voltear?: boolean
+  // Arco de fútbol: los niños no lo atraviesan, pero la pelota sí entra.
+  porteria?: boolean
 }
 
 // Lo que se puede tocar: el niño camina hasta `puesto` y, al llegar, entra al
@@ -54,10 +56,19 @@ export interface Zona {
   fondo: string
   decorado: Objeto[]
   lugares: Lugar[]
-  // Solo la plaza tiene pelota (ver pelota.ts).
+  // Dónde parte la pelota, si la zona tiene (ver pelota.ts).
   pelota?: Punto
+  // Arcos de fútbol: si la pelota entra a uno de estos rectángulos, es gol.
+  arcos?: Arco[]
   // Caballetes donde se ven los dibujos de quienes están en la zona, en orden de llegada.
   lienzos?: Objeto[]
+}
+
+export interface Arco {
+  x0: number
+  x1: number
+  y0: number
+  y1: number
 }
 
 // Dónde va la hoja dentro de caballete_vacio.svg, en % del dibujo.
@@ -82,7 +93,11 @@ const HORIZONTE: Objeto[] = [
   { img: 'arbol_2', x: 96, y: 38, ancho: 5.5 },
 ]
 
-const COLOR = { plaza: '#4fb783', dibujo: '#f2789a', globos: '#5ba8e6', musica: '#f2a13c', tienda: '#e8674d' }
+const COLOR = { plaza: '#4fb783', dibujo: '#f2789a', globos: '#5ba8e6', musica: '#f2a13c', futbol: '#2e9d5b', tienda: '#e8674d' }
+
+// Arco de fútbol de costado (dibujo de Alonso): el de la izquierda y el mismo en
+// espejo a la derecha, con la boca sobre la línea del costado de la cancha.
+const ARCO = { x: 4.36, y: 74, ancho: 10.66 }
 
 // Letrero del borde izquierdo o derecho que lleva a otra zona. El niño camina
 // hasta el borde y aparece en la otra zona junto a su letrero de vuelta.
@@ -114,7 +129,6 @@ export const ZONAS: Record<ZonaId, Zona> = {
     icono: 'plaza',
     color: COLOR.plaza,
     fondo: 'fondo',
-    pelota: { x: 50, y: 82 },
     decorado: [
       ...HORIZONTE,
       { img: 'arbusto', x: 25, y: 41, ancho: 5 },
@@ -127,8 +141,6 @@ export const ZONAS: Record<ZonaId, Zona> = {
       { img: 'flores', x: 65, y: 55, ancho: 6 },
       { img: 'flores', x: 18, y: 88, ancho: 8 },
       { img: 'flores', x: 20, y: 52, ancho: 6 },
-      { img: 'arco', x: 40, y: 72, ancho: 7 },
-      { img: 'arco', x: 58, y: 72, ancho: 7 },
     ],
     lugares: [
       {
@@ -162,6 +174,23 @@ export const ZONAS: Record<ZonaId, Zona> = {
         puesto: { x: 55, y: 38.5 },
         lleva: 'musica',
         llegada: { x: 55, y: 45 },
+      },
+      // Junto a la cancha pintada en la plaza: la de verdad, con arcos, es otra zona.
+      {
+        id: 'a-futbol',
+        img: 'letrero',
+        voltear: true,
+        x: 25,
+        y: 76,
+        ancho: 5,
+        pie: [1.5, 1],
+        voz: 'Cancha de fútbol',
+        icono: 'cancha',
+        color: COLOR.futbol,
+        marca: { x: 25, y: 59 },
+        puesto: { x: 27.5, y: 81 },
+        lleva: 'futbol',
+        llegada: { x: 27, y: 84 },
       },
     ],
   },
@@ -298,7 +327,50 @@ export const ZONAS: Record<ZonaId, Zona> = {
       },
     ],
   },
+  // La cancha de fútbol de Alonso (rama rediseno-plan-y-camino): pelota y dos arcos que cuentan goles.
+  futbol: {
+    id: 'futbol',
+    nombre: 'Cancha de fútbol',
+    voz: 'La cancha de fútbol',
+    icono: 'cancha',
+    color: COLOR.futbol,
+    fondo: 'cancha',
+    pelota: { x: 50, y: 68 },
+    decorado: [
+      { img: 'arbol_2', x: 5, y: 40, ancho: 6 },
+      { img: 'arbol_1', x: 22, y: 38, ancho: 5 },
+      { img: 'arbol_2', x: 78, y: 38, ancho: 5 },
+      { img: 'arbol_1', x: 95, y: 40, ancho: 6 },
+      { img: 'arco_lado', ...ARCO, pie: [6, 12], porteria: true },
+      { img: 'arco_lado', ...ARCO, x: 100 - ARCO.x, pie: [6, 12], voltear: true, porteria: true },
+    ],
+    // Detrás de la boca de cada arco.
+    arcos: [
+      { x0: 0, x1: 6.8, y0: 62, y1: 74 },
+      { x0: 93.2, x1: 100, y0: 62, y1: 74 },
+    ],
+    lugares: [
+      {
+        id: 'a-plaza',
+        img: 'letrero_abajo',
+        x: 50,
+        y: 42,
+        ancho: 5,
+        pie: [3, 1.5],
+        voz: 'Volver a la plaza',
+        icono: 'plaza',
+        color: COLOR.plaza,
+        marca: { x: 50, y: 26 },
+        puesto: { x: 50, y: 43.6 },
+        lleva: 'plaza',
+        llegada: { x: 50, y: 48 },
+      },
+    ],
+  },
 }
+
+// ¿La pelota entró a un arco? Devuelve cuál (0 izquierda, 1 derecha) o -1.
+export const arcoCon = (zona: Zona, p: Punto) => (zona.arcos ?? []).findIndex((a) => p.x > a.x0 && p.x < a.x1 && p.y > a.y0 && p.y < a.y1)
 
 export const LISTA_ZONAS = Object.values(ZONAS)
 
@@ -345,6 +417,7 @@ interface Caja {
   x1: number
   y0: number
   y1: number
+  porteria: boolean
 }
 
 const obstaculos = new Map<ZonaId, Caja[]>()
@@ -352,14 +425,21 @@ function obstaculosDe(zona: ZonaId) {
   let o = obstaculos.get(zona)
   if (!o) {
     const z = ZONAS[zona]
-    o = [...z.decorado, ...(z.lienzos ?? []), ...z.lugares].flatMap((x) => (x.pie ? [{ x0: x.x - x.pie[0] / 2, x1: x.x + x.pie[0] / 2, y0: x.y - x.pie[1], y1: x.y }] : []))
+    o = [...z.decorado, ...(z.lienzos ?? []), ...z.lugares].flatMap((x) =>
+      x.pie ? [{ x0: x.x - x.pie[0] / 2, x1: x.x + x.pie[0] / 2, y0: x.y - x.pie[1], y1: x.y, porteria: !!('porteria' in x && x.porteria) }] : [],
+    )
     obstaculos.set(zona, o)
   }
   return o
 }
 
-export const libre = (x: number, y: number, zona: ZonaId = 'plaza') =>
-  x >= LIMITES.xMin && x <= LIMITES.xMax && y >= LIMITES.yMin && y <= LIMITES.yMax && !obstaculosDe(zona).some((o) => x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1)
+const dentroDeLimites = (x: number, y: number) => x >= LIMITES.xMin && x <= LIMITES.xMax && y >= LIMITES.yMin && y <= LIMITES.yMax
+
+export const libre = (x: number, y: number, zona: ZonaId = 'plaza') => dentroDeLimites(x, y) && !obstaculosDe(zona).some((o) => x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1)
+
+// Por dónde rueda la pelota: choca con todo, menos con los arcos, donde entra.
+export const libreBalon = (x: number, y: number, zona: ZonaId = 'plaza') =>
+  dentroDeLimites(x, y) && !obstaculosDe(zona).some((o) => !o.porteria && x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1)
 
 const grillas = new Map<ZonaId, boolean[]>()
 function grillaDe(zona: ZonaId) {
