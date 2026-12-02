@@ -1,7 +1,10 @@
 import type { ParametrosJuego, PlantillaActividad } from '../dominio/tipos.ts'
 import { ALFABETO } from './banco.ts'
 import { CONSONANTES_ALFABETO, escuchaLaLetra, escuchaLaSilaba, silabasDe, type Categoria, type Ronda } from './actividades.ts'
+import type { NivelExigencia } from './exigencia.ts'
 import type { Area, CodigoOA } from './contenidos.ts'
+import { TEMAS, esTema, type Tema } from './temas.ts'
+import { MIN_PALABRAS_TEMA, cualEs, cualNoVa, temasPreguntables } from './vocabulario.ts'
 
 // Actividades que configura la docente: la mecánica está en código y ella elige
 // con qué se juega (RF-15). Cada configuración se puede guardar como plantilla y
@@ -21,10 +24,12 @@ export interface JuegoConfigurable {
   categoria: Categoria
   area: Area
   oa: CodigoOA[]
+  // Qué elige la docente: letras del alfabeto, consonantes y vocales (sílabas) o temas de palabras.
+  eleccion: 'letras' | 'silabas' | 'temas'
   porDefecto: ParametrosJuego
   // Qué falta para poder jugarla; null si está lista.
   validar: (p: ParametrosJuego) => string | null
-  generar: (p: ParametrosJuego) => Ronda[]
+  generar: (p: ParametrosJuego, nivel?: NivelExigencia) => Ronda[]
   // Lo elegido, en corto, para el plan de la docente: «M, P, S».
   resumen: (p: ParametrosJuego) => string
 }
@@ -35,6 +40,7 @@ export function listaDe(p: ParametrosJuego, clave: string) {
   return Array.isArray(lista) ? lista.filter((l): l is string => typeof l === 'string') : []
 }
 export const letrasDe = (p: ParametrosJuego) => listaDe(p, 'letras')
+export const temasDe = (p: ParametrosJuego): Tema[] => (Array.isArray(p.temas) ? p.temas.filter(esTema) : [])
 
 export const TODAS_LAS_LETRAS = ALFABETO.map((l) => l.id)
 export const VOCALES_ALFABETO = ['a', 'e', 'i', 'o', 'u']
@@ -52,6 +58,7 @@ export const JUEGOS_CONFIGURABLES: JuegoConfigurable[] = [
     categoria: 'letras',
     area: 'letras',
     oa: ['OA 7'],
+    eleccion: 'letras',
     porDefecto: { letras: TODAS_LAS_LETRAS },
     validar: (p) => {
       const letras = ALFABETO.filter((l) => letrasDe(p).includes(l.id))
@@ -77,10 +84,11 @@ export const JUEGOS_CONFIGURABLES: JuegoConfigurable[] = [
     ejemploNombre: 'Sílabas de la semana',
     instrucciones: 'Escucha la sílaba y tócala.',
     icono: '🔡',
-    color: 'var(--color-nino-menta)',
+    color: 'var(--color-nino-azul)',
     categoria: 'silabas',
     area: 'silabas',
     oa: ['OA 7', 'OA 3'],
+    eleccion: 'silabas',
     porDefecto: { consonantes: ['m', 'p', 'l', 's', 't'], vocales: VOCALES_ALFABETO },
     validar: (p) => {
       if (listaDe(p, 'consonantes').length === 0) return 'Elige al menos una consonante.'
@@ -98,9 +106,60 @@ export const JUEGOS_CONFIGURABLES: JuegoConfigurable[] = [
       return listaDe(p, 'vocales').length === VOCALES_ALFABETO.length ? consonantes : `${consonantes} con ${mayus('vocales')}`
     },
   },
+  {
+    id: 'cual-es',
+    titulo: 'Adivina cuál es',
+    descripcion: 'Se pregunta «¿Cuál es una fruta?» y el niño toca la única del tema, entre dibujos de otros temas que no se confunden con él.',
+    ayuda: 'Elige los temas o usa una plantilla',
+    ejemploNombre: 'Frutas y animales',
+    instrucciones: 'Escucha la pregunta y toca el dibujo que corresponde.',
+    icono: '🔎',
+    color: 'var(--color-nino-menta)',
+    categoria: 'vocabulario',
+    area: 'vocabulario',
+    oa: ['OA 4'],
+    eleccion: 'temas',
+    porDefecto: { temas: ['frutas', 'transporte', 'animales'] },
+    validar: validarTemas,
+    generar: (p, nivel) => cualEs(temasDe(p), nivel),
+    resumen: resumenTemas,
+  },
+  {
+    id: 'cual-no-va',
+    titulo: 'Encuentra el que no va',
+    descripcion: 'Tres dibujos de un tema y uno de otro: el niño toca el que no va («¿Cuál no es una fruta?»).',
+    ayuda: 'Elige los temas o usa una plantilla',
+    ejemploNombre: 'Frutas y animales',
+    instrucciones: 'Escucha la pregunta y toca el dibujo que no va con los otros.',
+    icono: '🙅',
+    color: 'var(--color-nino-lila)',
+    categoria: 'vocabulario',
+    area: 'vocabulario',
+    oa: ['OA 4'],
+    eleccion: 'temas',
+    porDefecto: { temas: ['frutas', 'transporte', 'animales'] },
+    validar: validarTemas,
+    generar: (p, nivel) => cualNoVa(temasDe(p), nivel),
+    resumen: resumenTemas,
+  },
 ]
 
 export const juegoConfigurable = (id: string) => JUEGOS_CONFIGURABLES.find((j) => j.id === id)
+
+function validarTemas(p: ParametrosJuego) {
+  const elegidos = temasDe(p)
+  if (elegidos.length === 0) return 'Elige al menos un tema.'
+  const preguntables = temasPreguntables()
+  const sinPalabras = elegidos.filter((t) => !preguntables.includes(t))
+  if (sinPalabras.length > 0) return `«${sinPalabras.map((t) => TEMAS[t].nombre).join('», «')}» no se puede preguntar: necesita al menos ${MIN_PALABRAS_TEMA} palabras claras.`
+  return null
+}
+
+function resumenTemas(p: ParametrosJuego) {
+  return temasDe(p)
+    .map((t) => TEMAS[t].nombre)
+    .join(', ')
+}
 
 // Plantillas listas para usar, iguales para todas las docentes. Las propias se
 // guardan en la base (plantillas_actividad).
@@ -112,4 +171,9 @@ export const PLANTILLAS_SISTEMA: PlantillaActividad[] = [
   { id: 'sistema-silabas-mplst', nombre: 'Sílabas con M, P, L, S, T', juegoId: 'escucha-silaba', parametros: { consonantes: ['m', 'p', 'l', 's', 't'], vocales: VOCALES_ALFABETO }, sistema: true },
   { id: 'sistema-silabas-mp', nombre: 'Sílabas con M y P', juegoId: 'escucha-silaba', parametros: { consonantes: ['m', 'p'], vocales: VOCALES_ALFABETO }, sistema: true },
   { id: 'sistema-silabas-todas', nombre: 'Todas las consonantes', juegoId: 'escucha-silaba', parametros: { consonantes: CONSONANTES_ALFABETO, vocales: VOCALES_ALFABETO }, sistema: true },
+  // Una por tema en cada actividad de vocabulario.
+  ...temasPreguntables().flatMap((t): PlantillaActividad[] => [
+    { id: `sistema-cual-es-${t}`, nombre: `${TEMAS[t].nombre} · ¿cuál es?`, juegoId: 'cual-es', parametros: { temas: [t] }, sistema: true },
+    { id: `sistema-no-va-${t}`, nombre: `${TEMAS[t].nombre} · ¿cuál no va?`, juegoId: 'cual-no-va', parametros: { temas: [t] }, sistema: true },
+  ]),
 ]

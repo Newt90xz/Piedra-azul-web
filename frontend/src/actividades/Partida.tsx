@@ -1,25 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { actividad, instruccionesDe, type Ronda } from '../contenido/actividades.ts'
 import { categoriaDe } from '../contenido/contenidos.ts'
-import { nivelDe } from '../contenido/exigencia.ts'
+import { frasePremio, type VariantePremio } from '../contenido/frases.ts'
+import { BONO_RACHA, PRACTICA, PUNTAJE, nivelDe, type NivelExigencia } from '../contenido/exigencia.ts'
 import { guardarResultadoConRespaldo } from '../datos/pendientes.ts'
 import type { ContextoPartida, IntentoRonda } from '../dominio/tipos.ts'
-import { efecto, hablar } from '../lib/audio.ts'
+import { callarAlApuntar, detener, efecto, hablar, precargar } from '../lib/audio.ts'
+import { Moneda } from '../ui/Dibujos.tsx'
 import { Icono } from '../ui/Icono.tsx'
 import { BotonNino, useNino } from '../ui/nino.tsx'
 import { RondaActual } from './rondas.tsx'
-
-// Ciclo de una micro-partida (anatomía de las actividades, sección 2):
-// 1.er intento = 3 estrellas y +10 monedas; tras una pista = 2 y +5;
-// con la respuesta revelada = 1 y +2. Tres aciertos seguidos dan bono de racha.
-const PUNTAJE = [
-  { estrellas: 3, monedas: 10 },
-  { estrellas: 2, monedas: 5 },
-  { estrellas: 1, monedas: 2 },
-]
-const BONO_RACHA = 2
-// Práctica (no se puede fallar): solo la recompensa base por completar, sin racha.
-const PRACTICA = { estrellas: 3, monedas: 2 }
 
 interface Registro {
   item: string
@@ -48,6 +38,8 @@ export function Partida({
   instrucciones,
   icono,
   contexto,
+  desafio,
+  palabra = true,
 }: {
   actividadId: string
   rondas: Ronda[]
@@ -61,6 +53,10 @@ export function Partida({
   alSalir?: () => void
   // Foto de la partida: sala, contenido, parámetros…
   contexto?: ContextoPartida
+  // La dificultad con que se armó la partida; sin esto, intermedia.
+  desafio?: NivelExigencia
+  // Las tarjetas de pictograma muestran su palabra; en falso, solo como ayuda tras un error.
+  palabra?: boolean
 }) {
   const { estudiante, silenciado, recargar } = useNino()
   // `error`: la última respuesta equivocada de esta ronda (se reemplaza en cada fallo).
@@ -75,16 +71,25 @@ export function Partida({
   const tituloObjetivo = objetivo ?? datosActividad?.objetivo
   const comoSeJuega = instruccionesDe(rondas, instrucciones ?? datosActividad?.instrucciones)
   // Desafíos por nivel de exigencia: tras cuántos errores se ilumina la respuesta.
-  const { revelarTras } = nivelDe(estudiante.ajustes.exigencia)
+  const { revelarTras } = desafio ?? nivelDe(undefined)
   // Antes de la primera ronda se muestra cómo se juega; el botón «?» la vuelve a abrir.
   const [verInstrucciones, setVerInstrucciones] = useState(Boolean(comoSeJuega))
 
   const ronda = rondas[estado.indice]
 
+  // En la actividad solo habla el enunciado: apuntar opciones o botones no dice nada.
+  useEffect(callarAlApuntar, [])
+
   useEffect(() => {
-    if (!ronda || verInstrucciones) return
+    if (!ronda) return
+    if (verInstrucciones) return precargar([ronda.instruccion])
     inicioRonda.current = Date.now()
     hablar(ronda.instruccion)
+    // Mientras el niño responde, se deja lista la voz de lo que viene.
+    const siguiente = rondas[estado.indice + 1]
+    precargar([ronda.refuerzo ?? '', siguiente?.instruccion ?? ''])
+    // Solo al cambiar de ronda (o al cerrar las instrucciones), nunca en cada render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ronda, verInstrucciones])
 
   // Fin: RF-12, se guarda fecha, intentos por ronda y tiempo empleado. El id se
@@ -95,11 +100,12 @@ export function Partida({
     const promedio = registro.reduce((s, r) => s + r.estrellas, 0) / Math.max(1, registro.length)
     const fin: FinPartida = {
       resultadoId: crypto.randomUUID(),
-      // Acertada = resuelta antes de que se iluminara la respuesta.
+      // Acertada = al primer intento: al segundo, con las opciones que ya se
+      // descartaron, se llega tocando al azar (exigencia.ts: metaDe).
       rondas: registro.map((r) => ({
         item: r.item,
         intentos: r.intentos,
-        acertada: r.intentos <= revelarTras,
+        acertada: r.intentos === 1,
         error: r.error,
         categoria: categoriaDe(actividadId),
         tiempoMs: r.tiempoMs,
@@ -124,6 +130,11 @@ export function Partida({
 
   const avanzar = (desde: number) =>
     setEstado((e) => (e.indice === desde ? { indice: desde + 1, intentos: 0, resuelta: false } : e))
+  // «Siguiente»: no espera a que termine la felicitación; la corta y pasa.
+  const seguir = () => {
+    detener()
+    avanzar(estado.indice)
+  }
 
   const intentar = (correcto: boolean, respuesta?: string) => {
     if (estado.resuelta || !ronda) return
@@ -142,14 +153,9 @@ export function Partida({
     setRegistro((r) => [...r, { item: ronda.item, intentos, error: estado.error, estrellas: p.estrellas, monedas: p.monedas + bono, tiempoMs: Date.now() - inicioRonda.current }])
     setEstado({ ...estado, intentos, resuelta: true })
     efecto('acierto', silenciado)
-    const desde = estado.indice
-    if (ronda.refuerzo) {
-      hablar(ronda.refuerzo, { alTerminar: () => window.setTimeout(() => avanzar(desde), 500) })
-    } else {
-      window.setTimeout(() => avanzar(desde), 500)
-    }
-    // Respaldo por si el audio no avisa que terminó.
-    window.setTimeout(() => avanzar(desde), 6000)
+    // No pasa sola: espera «Siguiente», así el niño alcanza a mirar los otros
+    // pictogramas con sus palabras.
+    if (ronda.refuerzo) hablar(ronda.refuerzo)
   }
 
   if (!ronda) return null
@@ -166,7 +172,7 @@ export function Partida({
     )
 
   return (
-    <main className="animate-pantalla mx-auto flex h-full max-w-5xl flex-col px-6 py-4">
+    <main className="animate-pantalla relative mx-auto flex h-full max-w-5xl flex-col px-6 py-4">
       {/* El objetivo va en la misma fila que los botones: así la ronda tiene todo el alto. */}
       <div className="mb-3 flex shrink-0 items-center gap-4">
         {alSalir && (
@@ -182,8 +188,8 @@ export function Partida({
             <span aria-hidden="true">?</span>
           </BotonNino>
         )}
-        {tituloObjetivo ? (
-          <h1 className="line-clamp-2 min-w-0 flex-1 text-center text-[1.15em] leading-tight font-bold text-tinta">{tituloObjetivo}</h1>
+        {ronda.titulo || tituloObjetivo ? (
+          <h1 className="line-clamp-2 min-w-0 flex-1 text-center text-[1.15em] leading-tight font-bold text-tinta">{ronda.titulo ?? tituloObjetivo}</h1>
         ) : (
           <span className="flex-1" />
         )}
@@ -208,9 +214,28 @@ export function Partida({
           resuelta={estado.resuelta}
           revelar={!estado.resuelta && estado.intentos >= revelarTras}
           errores={Math.max(0, estado.intentos - (estado.resuelta ? 1 : 0))}
+          mostrarPalabra={palabra}
           alIntentar={intentar}
         />
       </div>
+      {/* Al acertar: la única forma de pasar (corta la voz si sigue hablando).
+          En la esquina de abajo a la derecha (hacia donde se avanza), angosto para no
+          tapar la palabra de la última tarjeta. Sin `key`:
+          se desmonta al pasar de ronda, y repetir la clave de la ronda (hermanas
+          con la misma clave) dejaba la ronda anterior pegada en pantalla. */}
+      {estado.resuelta && (
+        <BotonNino
+          voz="Siguiente"
+          leerAlApuntar={false}
+          onClick={seguir}
+          className="animate-pop absolute right-3 bottom-4 z-10 grid h-24 w-28 place-content-center justify-items-center gap-0.5 rounded-3xl border-nino-ok bg-nino-menta"
+        >
+          <Icono nombre="derecha" className="size-12" />
+          <span aria-hidden="true" className="text-[0.5em] leading-none font-bold">
+            SIGUIENTE
+          </span>
+        </BotonNino>
+      )}
     </main>
   )
 }
@@ -268,20 +293,14 @@ export function Premio({
   children,
 }: {
   monedas: number
-  variante: 'logrado' | 'repetir' | 'juego'
+  variante: VariantePremio
   children: ReactNode
 }) {
   const { silenciado } = useNino()
 
   useEffect(() => {
     efecto('premio', silenciado)
-    hablar(
-      variante === 'logrado'
-        ? `¡Lo lograste! Ganaste ${monedas} monedas.`
-        : variante === 'repetir'
-          ? `¡Ganaste ${monedas} monedas! Vamos a intentarlo otra vez.`
-          : `¡Muy bien! Ganaste ${monedas} monedas.`,
-    )
+    hablar(frasePremio(variante, monedas))
     // Solo al aparecer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -290,7 +309,9 @@ export function Premio({
     <main className="animate-pantalla mx-auto grid h-full max-w-3xl content-center justify-items-center gap-8 px-6 py-6 text-center">
       <div className="relative grid place-items-center">
         <span aria-hidden="true" className="premio-brillo absolute size-[7em] rounded-full" />
-        <span aria-hidden="true" className="premio-moneda relative text-[5em] leading-none">🪙</span>
+        <span aria-hidden="true" className="premio-moneda relative text-[5em] leading-none">
+          <Moneda />
+        </span>
       </div>
       <p
         className="animate-pop inline-flex items-center gap-3 rounded-full border-3 border-[#e6c84d] bg-nino-amarillo px-10 py-3 text-[2em] font-bold"

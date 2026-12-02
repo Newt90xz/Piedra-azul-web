@@ -77,6 +77,9 @@ body {
 /* Ajustes por estudiante (RF-21), aplicados por <NinoShell>. */
 .nino {
   --color-contorno: #2b4a6b;
+  /* Marco de las tarjetas de pictograma y lado del dibujo grande (estímulo). */
+  --color-picto: #e9773a;
+  --picto: clamp(5rem, min(38vw, 18dvh), 11rem);
   font-family: var(--font-escolar);
   font-size: 28px;
   background:
@@ -98,35 +101,40 @@ body {
   transform: translateY(6px);
   box-shadow: 0 0 0 3px var(--color-contorno), 0 2px 0 3px var(--color-contorno);
 }
-.nino .estimulo-imagen {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: row;
-  min-width: 0;
-  max-width: 100%;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5em;
-  width: fit-content;
-  max-width: clamp(7rem, 38vw, 11rem);
-  transition: max-width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+/* Tarjeta de pictograma (actividades/rondas.tsx: TarjetaPictograma), como las
+   impresas: marco de color, el dibujo arriba y la palabra abajo. Es contenedor
+   (cqi = su ancho): el dibujo mide según el ancho de la tarjeta, así todas las
+   opciones de una ronda quedan del mismo tamaño, y la palabra se achica si es
+   larga (--letras) en vez de cortarse. */
+.nino .tarjeta-picto {
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.1em;
+  width: 100%;
+  padding: 0.3em 0.3em 0.1em;
+  border: 0.12em solid var(--color-picto);
+  border-radius: 0.45em;
+  background: #fff;
 }
-.nino .estimulo-imagen-expandido {
-  max-width: min(16em, calc(100vw - 7rem));
+.nino .tarjeta-picto-imagen { width: 100%; height: min(62cqi, 24dvh); object-fit: contain; }
+.nino span.tarjeta-picto-imagen { display: grid; place-items: center; font-size: 2.6em; height: min(62cqi, 24dvh); }
+.nino .tarjeta-picto-franja { display: flex; width: 100%; height: 0.95em; align-items: center; justify-content: center; overflow: hidden; }
+.nino .tarjeta-picto-palabra {
+  /* Con margen: las letras de esta fuente miden hasta ~0.75em de ancho. */
+  font-size: min(0.75em, calc(125cqi / var(--letras)));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
 }
-.nino .estimulo-palabra {
-  flex: 0 1 auto;
-  max-width: 0;
-  overflow: hidden;
-  opacity: 0;
-  transition:
-    max-width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.25s ease;
-}
-.nino .estimulo-palabra-visible {
-  max-width: max(0px, calc(100vw - 7rem - clamp(7rem, 38vw, 11rem) - 0.5em));
-  opacity: 1;
-}
+/* La del estímulo: el dibujo grande de siempre (--picto) y un ancho fijo. */
+.nino .tarjeta-picto-grande { width: calc(var(--picto) + 1.2em); padding: 0.35em 0.45em 0.15em; }
+.nino .tarjeta-picto-grande .tarjeta-picto-franja { height: 1.2em; }
+.nino .tarjeta-picto-grande .tarjeta-picto-palabra { font-size: min(0.95em, calc(125cqi / var(--letras))); }
+/* La sílaba tapada: una caja del ancho de sus letras (las letras van, pero transparentes). */
+.nino .tarjeta-picto-tapa { color: transparent; background: var(--color-contorno); border-radius: 0.15em; }
 /* Escribir: el teclado ocupa espacio, así que el dibujo se limita también por el alto. */
 .nino .escribir-pictograma {
   width: clamp(5rem, 22dvh, 9rem);
@@ -135,15 +143,11 @@ body {
 }
 .nino .estimulo-imagen-pictograma {
   /* También limitado por el alto: en pantallas bajas no empuja ni tapa el título. */
-  width: clamp(5rem, min(38vw, 18dvh), 11rem);
-  height: clamp(5rem, min(38vw, 18dvh), 11rem);
+  width: var(--picto);
+  height: var(--picto);
   max-width: 100%;
   flex: 0 0 auto;
-  font-size: clamp(5rem, min(38vw, 18dvh), 11rem);
-}
-@media (prefers-reduced-motion: reduce) {
-  .nino .estimulo-imagen,
-  .nino .estimulo-palabra { transition: none; }
+  font-size: var(--picto);
 }
 .nino .encabezado-nino {
   background: linear-gradient(90deg, var(--color-nino-azul), #fff 45%, var(--color-nino-menta));
@@ -215,6 +219,13 @@ body {
   75% { transform: translate(-8vw, -5vh) rotate(10deg) scale(1.1); }
 }
 .flota { animation: subir linear infinite; cursor: pointer; opacity: 0.85; }
+/* Estaciones: hojas de otoño y nieve de invierno caen meciéndose. */
+@keyframes caer {
+  from { transform: translate(0, 0); }
+  50% { transform: translate(1.5rem, 62vh); }
+  to { transform: translate(0, 125vh); }
+}
+.cae { animation: caer linear infinite; cursor: pointer; opacity: 0.85; }
 .balanceo { animation: balanceo 4s ease-in-out infinite; }
 .nube {
   position: absolute;
@@ -316,33 +327,20 @@ body {
 @keyframes aqui-contorno {
   from, to { box-shadow: 0 0 0 3px var(--color-contorno); }
 }
-@keyframes aqui-cerca {
-  0%, 100% { opacity: 0.9; }
-  50% { opacity: 0.3; }
+.camino-aqui { animation: aqui 1.6s ease-in-out infinite; }
+/* El personaje mientras camina a la siguiente actividad: da saltitos. */
+@keyframes caminar {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-0.25em) rotate(3deg); }
 }
-@keyframes aqui-lejos {
-  0%, 100% { opacity: 0; }
-  50% { opacity: 0.3; }
-}
-.camino-aqui { position: relative; animation: aqui-contorno 1.6s linear infinite; }
-.camino-aqui::before,
-.camino-aqui::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  border-radius: 50%;
-  opacity: 0;
-  pointer-events: none;
-}
-/* inset desde el borde interior: 3 px de borde + 3 px de contorno. */
-.camino-aqui::before { inset: -6px; box-shadow: 0 0 0 5px rgb(255 229 138); animation: aqui-cerca 1.6s ease-in-out infinite; }
-.camino-aqui::after { inset: -11px; box-shadow: 0 0 0 6px rgb(255 229 138); animation: aqui-lejos 1.6s ease-in-out infinite; }
+.camino-caminar { animation: caminar 0.32s ease-in-out infinite; }
 
 .protector { background: radial-gradient(circle at 50% 40%, #35588a, #14213d 75%); border: 0; }
 .rebote { animation: rebotar ease-in-out infinite; }
 .nino[data-tamano='grande'] { font-size: 32px; }
 .nino[data-tamano='muy-grande'] { font-size: 38px; }
 .nino[data-contraste='alto'] {
+  --color-picto: #000000;
   --color-nino-fondo: #ffffff;
   --color-nino-tinta: #000000;
   --color-nino-azul: #ffffff;
@@ -377,11 +375,33 @@ body {
 .monito-desliza { animation: monito-desliza 0.6s ease-in-out infinite; }
 
 /* Jugando: lo decide el puesto donde está parado, así todos ven lo mismo. */
+/* Columpio y balancín: el niño y las piezas del juego se mueven juntos. Ángulo,
+   duración y retraso los pone Playground (de COLUMPIO y BALANCIN en parque.ts),
+   así todas las piezas de un mismo juego van al mismo compás. */
 @keyframes juega-columpio {
-  from { transform: rotate(-20deg); }
-  to { transform: rotate(20deg); }
+  from { transform: rotate(calc(-1 * var(--grados))); }
+  to { transform: rotate(var(--grados)); }
 }
-.juega-columpio { transform-origin: 50% -90%; animation: juega-columpio 1.1s ease-in-out infinite alternate; }
+/* El niño gira en torno a la barra: --cuerda es cuánto más arriba que sus pies está. */
+.juega-columpio { transform-origin: 50% calc(100% - var(--cuerda)); animation: juega-columpio 1s ease-in-out infinite alternate; }
+/* Cadenas y asiento: el dibujo tiene la barra en (140, 34) de 420 × 340. */
+.columpio-pieza { transform-origin: 33.333% 10%; }
+.columpio-pieza.mece { animation: juega-columpio 1s ease-in-out infinite alternate; }
+
+/* La tabla gira en el perno: (210, 92) de 420 × 180. */
+@keyframes balancin-tabla {
+  from { transform: rotate(calc(-1 * var(--grados))); }
+  to { transform: rotate(var(--grados)); }
+}
+.balancin-tabla { transform-origin: 50% 51.111%; transform: rotate(var(--reposo)); }
+.balancin-tabla.mece { animation: balancin-tabla 1s ease-in-out infinite alternate; }
+/* El niño sube y baja lo mismo que su punta de la tabla: --brazo es cuánto se
+   aleja del perno, con signo (a la izquierda, negativo). */
+@keyframes juega-balancin {
+  from { transform: translateY(calc(var(--brazo) * sin(-1 * var(--grados)))); }
+  to { transform: translateY(calc(var(--brazo) * sin(var(--grados)))); }
+}
+.juega-balancin { transform: translateY(calc(var(--brazo) * sin(var(--reposo)))); animation: juega-balancin 1s ease-in-out infinite alternate; }
 @keyframes juega-resbalin {
   0% { transform: translate(-120%, -135%); opacity: 0; }
   12% { transform: translate(-120%, -135%); opacity: 1; }
@@ -389,12 +409,6 @@ body {
   100% { transform: translate(0, 0); opacity: 1; }
 }
 .juega-resbalin { animation: juega-resbalin 2.4s cubic-bezier(0.5, 0, 0.8, 0.6) infinite; }
-@keyframes juega-balancin {
-  from { transform: translateY(14%); }
-  to { transform: translateY(-20%); }
-}
-.juega-balancin { animation: juega-balancin 1s ease-in-out infinite alternate; }
-.juega-balancin.juega-puesto-1 { animation-direction: alternate-reverse; }
 @keyframes juega-cama {
   0%, 100% { transform: translateY(0) scale(1.08, 0.92); }
   12% { transform: translateY(-6%) scale(0.96, 1.05); }

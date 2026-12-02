@@ -2,11 +2,12 @@
 
 import type { Categoria } from '../contenido/actividades.ts'
 import type { EspacioOpcional } from '../contenido/tienda.ts'
+import type { Tema } from '../contenido/temas.ts'
 
-export type ModoImagen = 'foto' | 'picto' | 'mixto'
 export type TamanoLetra = 'normal' | 'grande' | 'muy-grande'
 export type Emocion = 'alegria' | 'calma' | 'tristeza' | 'enojo'
-export type Tematica = 'animales' | 'dinosaurios' | 'futbol' | 'oceano' | 'vehiculos' | 'piratas'
+// «estaciones»: el fondo cambia solo con la estación del año (contenido/estaciones.ts).
+export type Tematica = 'animales' | 'dinosaurios' | 'futbol' | 'oceano' | 'vehiculos' | 'piratas' | 'estaciones'
 // Nivel de exigencia de los desafíos (contenido/exigencia.ts): cuántas opciones,
 // rondas y ayudas tiene cada actividad, y cuánto hay que lograr para pasar.
 export type Exigencia = 'inicial' | 'intermedio' | 'avanzado'
@@ -27,15 +28,17 @@ export interface Curso {
 
 // RF-21: ajustes que se aplican solos al entrar el estudiante.
 export interface Ajustes {
-  modoImagen: ModoImagen
   tamanoLetra: TamanoLetra
   altoContraste: boolean
   reducirAnimaciones: boolean
   silenciarEfectos: boolean
   tematica: Tematica
-  exigencia: Exigencia
+  // Dificultad de las actividades solo para este niño (contenido/exigencia.ts);
+  // sin esto, la que fijó la docente en el plan de la sala.
+  dificultad?: Exigencia
+  // Desde cuándo rige: para sugerir subirla se mira solo lo que jugó después.
+  dificultadDesde?: string
 }
-
 // RF-24: personaje por capas. Solo guarda ids (contenido/tienda.ts), sin datos del niño.
 export interface Personaje {
   // 1 a 6 (contenido/personaje.ts).
@@ -60,8 +63,6 @@ export interface Estudiante {
   color: string
   fotoUrl?: string
   activo: boolean
-  // RF-09 / RF-15: nivel más alto habilitado por avance o por la docente.
-  nivelHabilitado: Nivel
   monedas: number
   personaje?: Personaje
   ajustes: Ajustes
@@ -80,6 +81,9 @@ export interface Palabra {
   texto: string
   silabas: string[]
   imagen: Imagen
+  // Tema de vocabulario (contenido/temas.ts). Todas las del código lo tienen;
+  // una que llega de la base sin tema queda solo en el banco general.
+  tema?: Tema
 }
 
 export interface Letra {
@@ -172,6 +176,14 @@ export interface PasoSala {
   parametros?: ParametrosJuego
   // Nombre de la plantilla de la que salió, para reconocerla en el plan.
   titulo?: string
+  // Dificultad que fijó la docente para esta actividad en esta sala; sin esto, intermedia.
+  exigencia?: Exigencia
+  // Solo actividades de contenido: tema de las palabras que eligió la docente
+  // (se prefieren las de ese tema y se completa con otras si no alcanzan).
+  tema?: Tema
+  // Sin la palabra bajo el dibujo (más difícil): sale solo como ayuda tras un
+  // error. Sin esto, las tarjetas de pictograma muestran su palabra.
+  sinPalabra?: true
 }
 
 // Una configuración guardada para reutilizarla (RF-15). Al agregarla a un plan se
@@ -200,6 +212,8 @@ export interface Sala {
   siguienteSala?: string
   // Cambia cada vez que la docente asigna un plan nuevo: el avance vuelve a cero.
   asignacion: string
+  // Cuándo se cierra (ISO). Al vencer, todos sus niños vuelven a la espera. Sin esto, no tiene límite.
+  cierraEn?: string
 }
 
 export interface MiembroSala {
@@ -229,7 +243,7 @@ export interface Conectado {
 // (paso === 3 × contenidos: terminó y pasa a los juegos).
 export interface Progreso {
   paso: number
-  // Veces que repitió la actividad actual sin lograr el 60 %.
+  // Veces que repitió la actividad actual sin lograr la meta (exigencia.ts: metaDe).
   repeticiones: number
 }
 
@@ -270,7 +284,7 @@ export interface MiembroParque {
 }
 
 export interface DatosParque {
-  // Nombre secreto del canal de esta sala; null si el alumno ya no está en un playground.
+  // Nombre secreto del canal de esta sala; null si el alumno ya no está en un recreo con parque.
   canal: string | null
   miembros: MiembroParque[]
 }

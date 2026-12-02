@@ -60,25 +60,24 @@ function semilla(): Estado {
     { id: 'kinder-a', nombre: 'Kínder A', docenteId: docente.id },
     { id: 'prekinder-a', nombre: 'Pre-Kínder A', docenteId: docente.id },
   ]
-  const ninos: [string, string, string, 1 | 2 | 3][] = [
-    ['Sofía', '🦊', '#fde2c8', 2],
-    ['Tomás', '🦖', '#d3f2e3', 2],
-    ['Martina', '🐬', '#cfe8fb', 1],
-    ['Benjamín', '🚒', '#f6d1d1', 3],
-    ['Isidora', '🦄', '#e4dcf7', 1],
-    ['Lucas', '⚽', '#fff3c4', 2],
+  const ninos: [string, string, string][] = [
+    ['Sofía', '🦊', '#fde2c8'],
+    ['Tomás', '🦖', '#d3f2e3'],
+    ['Martina', '🐬', '#cfe8fb'],
+    ['Benjamín', '🚒', '#f6d1d1'],
+    ['Isidora', '🦄', '#e4dcf7'],
+    ['Lucas', '⚽', '#fff3c4'],
   ]
-  const estudiantes: Estudiante[] = ninos.map(([nombre, avatar, color, nivel], i) => ({
+  const estudiantes: Estudiante[] = ninos.map(([nombre, avatar, color], i) => ({
     id: `est-${i + 1}`,
     cursoId: 'kinder-a',
     nombre,
     avatar,
     color,
     activo: true,
-    nivelHabilitado: nivel,
     monedas: 400 + i * 150,
     personaje: personajeDesdeBase(PERSONAJES_BASE[i * 2]),
-    ajustes: { ...AJUSTES_POR_DEFECTO, reducirAnimaciones: i === 2, modoImagen: i === 4 ? 'foto' : 'mixto' },
+    ajustes: { ...AJUSTES_POR_DEFECTO, reducirAnimaciones: i === 2 },
   }))
 
   // Historial inventado para que el panel de avance tenga algo que mostrar.
@@ -125,7 +124,7 @@ function semilla(): Estado {
       juegos: [],
       asignacion: id(),
     },
-    { id: 'sala-patio', cursoId: 'kinder-a', nombre: 'Recreo', tipo: 'recreo', actividad: 'parque', plan: [], contenidos: [], juegos: [], asignacion: id() },
+    { id: 'sala-patio', cursoId: 'kinder-a', nombre: 'Parque', tipo: 'recreo', actividad: 'parque', plan: [], contenidos: [], juegos: [], asignacion: id() },
   ]
   return {
     docentes: [docente],
@@ -147,13 +146,28 @@ function semilla(): Estado {
 function leer(): Estado {
   try {
     const crudo = localStorage.getItem(CLAVE)
-    if (crudo) return JSON.parse(crudo) as Estado
+    if (crudo) {
+      const e = JSON.parse(crudo) as Estado
+      if (cerrarVencidas(e)) escribir(e)
+      return e
+    }
   } catch {
     // Almacenamiento bloqueado o dañado: se vuelve a la semilla.
   }
   const inicial = semilla()
   escribir(inicial)
   return inicial
+}
+
+// Como en la base: las salas cuyo tiempo venció quedan vacías y sin límite.
+// Se aplica en cada lectura. Devuelve si cambió algo.
+function cerrarVencidas(e: Estado) {
+  const ahora = new Date().toISOString()
+  const vencidas = new Set(e.salas.filter((s) => s.cierraEn && s.cierraEn <= ahora).map((s) => s.id))
+  if (vencidas.size === 0) return false
+  e.miembros = e.miembros.filter((m) => !vencidas.has(m.salaId))
+  e.salas = e.salas.map((s) => (vencidas.has(s.id) ? { ...s, cierraEn: undefined } : s))
+  return true
 }
 
 function escribir(e: Estado) {
@@ -342,6 +356,10 @@ export const repositorioDemo: Repositorio = {
   },
   async conectarSalas(salaId, destino) {
     mutar((e) => (e.salas = e.salas.map((s) => (s.id === salaId ? { ...s, siguienteSala: destino ?? undefined } : s))))
+  },
+  async programarCierre(salaId, minutos) {
+    const cierraEn = minutos === null ? undefined : new Date(Date.now() + minutos * 60_000).toISOString()
+    mutar((e) => (e.salas = e.salas.map((s) => (s.id === salaId ? { ...s, cierraEn } : s))))
   },
   async eliminarSala(salaId) {
     mutar((e) => {

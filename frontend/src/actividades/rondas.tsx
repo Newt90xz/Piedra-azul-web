@@ -1,15 +1,19 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { Opcion, Ronda } from '../contenido/actividades.ts'
-import { fonemaDe, sonidosUnidos } from '../contenido/banco.ts'
-import { hablar } from '../lib/audio.ts'
+import { oracionCompleta, oracionDespacio } from '../contenido/frases.ts'
+import { efecto, hablar } from '../lib/audio.ts'
+import { enFrase } from '../lib/textoVoz.ts'
 import { Icono } from '../ui/Icono.tsx'
-import { BotonNino, ImagenNino, useVozAlApuntar } from '../ui/nino.tsx'
+import { BotonNino, ImagenNino, useNino } from '../ui/nino.tsx'
 
 interface PropsRonda<T extends Ronda['tipo']> {
   ronda: Extract<Ronda, { tipo: T }>
   resuelta: boolean
   revelar: boolean
   errores: number
+  // Las tarjetas de pictograma muestran su palabra desde el inicio (si no, solo
+  // tras un error). No aplica donde la palabra es la respuesta: armar, globos, escribir.
+  mostrarPalabra?: boolean
   // `respuesta`: lo que eligió si se equivocó, para el registro de errores.
   alIntentar: (correcto: boolean, respuesta?: string) => void
 }
@@ -22,14 +26,16 @@ export function RondaActual({ ronda, ...resto }: Omit<PropsRonda<Ronda['tipo']>,
       return <RondaConstruir ronda={ronda} {...resto} />
     case 'aplausos':
       return <RondaAplausos ronda={ronda} {...resto} />
-    case 'explorar':
-      return <RondaExplorar ronda={ronda} {...resto} />
     case 'choque':
       return <RondaChoque ronda={ronda} {...resto} />
     case 'escribir':
       return <RondaEscribir ronda={ronda} {...resto} />
     case 'globos':
       return <RondaGlobos ronda={ronda} {...resto} />
+    case 'marcar':
+      return <RondaMarcar ronda={ronda} {...resto} />
+    case 'oracion':
+      return <RondaOracion ronda={ronda} {...resto} />
   }
 }
 
@@ -39,7 +45,7 @@ const MAYUS = (s: string) => s.toUpperCase()
 
 // ---------- Elegir una opción (sonido inicial, caza de letras, sílaba inicial, ¿qué dice?, completar) ----------
 
-function RondaElegir({ ronda, resuelta, revelar, errores, alIntentar }: PropsRonda<'elegir'>) {
+function RondaElegir({ ronda, resuelta, revelar, errores, mostrarPalabra, alIntentar }: PropsRonda<'elegir'>) {
   const [descartadas, setDescartadas] = useState<string[]>([])
   const [sacudir, setSacudir] = useState<string | null>(null)
   const { estimulo } = ronda
@@ -54,20 +60,23 @@ function RondaElegir({ ronda, resuelta, revelar, errores, alIntentar }: PropsRon
   }
 
   const conImagen = ronda.opciones.some((o) => o.imagen)
-  const palabraVisible = errores > 0
+  const palabraVisible = Boolean(mostrarPalabra) || errores > 0
+  const silabaOculta = silabaObjetivo(ronda.item)
+  const silabaDeImagen = estimulo.silabas ? ronda.correctaId : silabaOculta
 
   return (
     <div className="grid justify-items-center gap-10">
       {!estimulo.silabas && (estimulo.audio || estimulo.texto || estimulo.imagen) && (
-        <Estimulo ronda={ronda} resuelta={resuelta} palabraVisible={palabraVisible} />
+        <Estimulo ronda={ronda} resuelta={resuelta} palabraVisible={palabraVisible} silabaOculta={resuelta ? undefined : silabaDeImagen} />
       )}
       {estimulo.silabas && (
         <div className="flex flex-wrap items-center justify-center gap-6">
           {estimulo.imagen && (
-            <span className="tarjeta-nino flex min-w-0 items-center justify-center rounded-3xl border-3 border-nino-azul bg-white px-4 py-2">
+            <span className="tarjeta-nino flex min-w-0 items-center justify-center rounded-3xl border-3 border-nino-azul bg-white p-2">
               <PictogramaPalabra
                 imagen={estimulo.imagen}
                 palabraVisible={palabraVisible}
+                silabaOculta={resuelta ? undefined : silabaDeImagen}
                 className="estimulo-imagen-pictograma"
               />
             </span>
@@ -95,17 +104,15 @@ function RondaElegir({ ronda, resuelta, revelar, errores, alIntentar }: PropsRon
             <span key={o.id} className="animate-aparecer relative" style={{ animationDelay: `${i * 90}ms`, animationFillMode: 'backwards' }}>
               <BotonNino
                 voz={o.audio}
+                leerAlApuntar={false}
                 disabled={descartada || resuelta}
                 onClick={() => tocar(o)}
-                className={`grid w-full place-items-center p-4 ${conImagen ? 'min-h-[5.2em]' : 'min-h-[3.6em]'} ${descartada ? 'opacity-35 grayscale' : ''} ${
+                className={`grid w-full place-items-center ${conImagen ? 'min-h-[5.2em] p-2' : 'min-h-[3.6em] p-4'} ${descartada ? 'opacity-35 grayscale' : ''} ${
                   sacudir === o.id ? 'animate-sacudir' : ''
                 } ${resuelta && correcta ? 'animate-pop border-nino-ok bg-nino-menta' : ''} ${revelar && correcta ? 'revelada border-[#e6c84d] bg-nino-amarillo' : ''}`}
               >
                 {o.imagen ? (
-                  <span className="grid justify-items-center gap-1">
-                    <ImagenNino imagen={o.imagen} className="text-[3.4em]" />
-                    {palabraVisible && <span className="animate-aparecer text-[0.8em] leading-tight font-bold">{MAYUS(o.audio)}</span>}
-                  </span>
+                  <TarjetaPictograma imagen={o.imagen} palabra={resuelta || palabraVisible ? o.audio : undefined} />
                 ) : (
                   <span className="text-[2em] font-bold">{o.texto}</span>
                 )}
@@ -127,24 +134,53 @@ function RondaElegir({ ronda, resuelta, revelar, errores, alIntentar }: PropsRon
   )
 }
 
+
+// La sílaba o letra que se trabaja (una sílaba tiene a lo más 4 letras: «-MIÓN»).
+// Con «-» delante, la del final (rimas).
+function silabaObjetivo(item: string) {
+  const silaba = item.startsWith('-') ? item.slice(1) : item
+  return [...silaba].length <= 4 && /^[a-záéíóúüñ]+$/i.test(silaba) ? item : undefined
+}
+
+// La palabra en tres partes: lo que va antes de la sílaba tapada, la sílaba y lo
+// que sigue. Sin coincidencia, null (la palabra va entera).
+function partesTapadas(texto: string, objetivo?: string): [string, string, string] | null {
+  const letras = [...MAYUS(texto)]
+  const silaba = objetivo?.replace(/^-/, '')
+  const objetivoLetras = silaba ? [...MAYUS(silaba)] : []
+  if (!objetivoLetras.length || objetivoLetras.length > letras.length) return null
+
+  const plegar = (letra: string) => letra.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es')
+  const coincideEn = (inicio: number) => objetivoLetras.every((letra, indice) => plegar(letras[inicio + indice]) === plegar(letra))
+  const inicio = objetivo?.startsWith('-')
+    ? letras.length - objetivoLetras.length
+    : letras.findIndex((_, indice) => indice <= letras.length - objetivoLetras.length && coincideEn(indice))
+
+  if (inicio < 0 || !coincideEn(inicio)) return null
+  const fin = inicio + objetivoLetras.length
+  return [letras.slice(0, inicio).join(''), letras.slice(inicio, fin).join(''), letras.slice(fin).join('')]
+}
+
 // Lo que se pregunta: una imagen, una letra o sílaba, o solo un sonido. Se toca
 // para escucharlo otra vez (sin depender de la lectura).
 function Estimulo({
   ronda,
   resuelta,
   palabraVisible,
+  silabaOculta,
 }: {
   ronda: Extract<Ronda, { tipo: 'elegir' }>
   resuelta: boolean
   palabraVisible: boolean
+  silabaOculta?: string
 }) {
   const { estimulo } = ronda
-  const voz = useVozAlApuntar(estimulo.audio ?? '')
   const soloAudio = !estimulo.imagen && !estimulo.texto
   const contenido = estimulo.imagen ? (
     <PictogramaPalabra
       imagen={estimulo.imagen}
       palabraVisible={palabraVisible}
+      silabaOculta={silabaOculta}
       className="estimulo-imagen-pictograma"
     />
   ) : estimulo.texto ? (
@@ -152,10 +188,11 @@ function Estimulo({
   ) : (
     <img src={`${import.meta.env.BASE_URL}imagenes/escuchar.png`} alt="Escuchar" className="size-[7.4em] object-contain" />
   )
-  const clase = `${tile} relative ${soloAudio ? 'min-h-[3.6em] min-w-[3.6em] px-2 py-2' : 'min-h-[3.4em] min-w-[3.4em] px-8 py-4'} ${resuelta ? 'animate-pop border-nino-ok bg-nino-menta' : 'border-nino-azul bg-white'}`
+  const relleno = soloAudio ? 'min-h-[3.6em] min-w-[3.6em] px-2 py-2' : estimulo.imagen ? 'p-2' : 'min-h-[3.4em] min-w-[3.4em] px-8 py-4'
+  const clase = `${tile} relative ${relleno} ${resuelta ? 'animate-pop border-nino-ok bg-nino-menta' : 'border-nino-azul bg-white'}`
   if (!estimulo.audio) return <span className={clase}>{contenido}</span>
   return (
-    <button {...voz} onClick={() => hablar(estimulo.audio!)} aria-label={`Escuchar: ${estimulo.audio}`} className={`${clase} hover:-translate-y-1`}>
+    <button onClick={() => hablar(enFrase(estimulo.audio!))} aria-label={`Escuchar: ${estimulo.audio}`} className={`${clase} hover:-translate-y-1`}>
       {contenido}
       <span aria-hidden="true" className={`absolute ${soloAudio ? '-right-2 -bottom-2 size-9 border-2 text-[0.5em]' : '-right-3 -bottom-3 size-12 border-3 text-[0.6em]'} grid place-items-center rounded-full border-nino-ok bg-nino-menta`}>
         🔊
@@ -167,29 +204,77 @@ function Estimulo({
 function PictogramaPalabra({
   imagen,
   palabraVisible,
+  silabaOculta,
   className,
 }: {
   imagen: NonNullable<Extract<Ronda, { tipo: 'elegir' }>['estimulo']['imagen']>
   palabraVisible: boolean
+  silabaOculta?: string
   className: string
 }) {
   return (
-    <span className={`estimulo-imagen ${palabraVisible ? 'estimulo-imagen-expandido' : 'estimulo-imagen-compacto'}`}>
-      <ImagenNino imagen={imagen} className={`shrink-0 object-contain ${className}`} />
-      <span
-        aria-hidden={!palabraVisible}
-        className={`estimulo-palabra min-w-0 text-center text-[1.2em] leading-tight font-bold [overflow-wrap:anywhere] ${palabraVisible ? 'estimulo-palabra-visible' : ''}`}
-      >
-        {MAYUS(imagen.alt)}
+    <TarjetaPictograma
+      imagen={imagen}
+      palabra={palabraVisible ? imagen.alt : undefined}
+      tapar={silabaOculta}
+      grande
+      className={`shrink-0 object-contain ${className}`}
+    />
+  )
+}
+
+// Como una tarjeta de pictograma impresa: marco de color, el dibujo arriba y la
+// palabra abajo. Todas las de una ronda miden lo mismo: el dibujo tiene un alto
+// fijo y la franja de la palabra también; las palabras largas se achican para
+// caber. Sin palabra, la franja queda en blanco (no cambia el tamaño cuando la
+// palabra aparece como ayuda).
+function TarjetaPictograma({
+  imagen,
+  palabra,
+  tapar,
+  grande,
+  className = 'tarjeta-picto-imagen',
+}: {
+  imagen: NonNullable<Extract<Ronda, { tipo: 'elegir' }>['estimulo']['imagen']>
+  palabra?: string
+  // La sílaba que no se muestra (rimas, sílaba o vocal inicial): queda una caja
+  // del ancho de sus letras, para que el niño la diga escuchándose.
+  tapar?: string
+  grande?: boolean
+  className?: string
+}) {
+  const partes = palabra === undefined ? null : partesTapadas(palabra, tapar)
+  return (
+    <span className={`tarjeta-picto ${grande ? 'tarjeta-picto-grande' : ''}`}>
+      <ImagenNino imagen={imagen} className={className} />
+      <span className="tarjeta-picto-franja">
+        <span
+          aria-hidden={palabra === undefined}
+          className={`tarjeta-picto-palabra ${palabra === undefined ? '' : 'animate-aparecer'}`}
+          style={{ '--letras': Math.max(5, [...(palabra ?? '')].length) } as CSSProperties}
+        >
+          {palabra === undefined ? (
+            '\u00a0'
+          ) : partes ? (
+            <>
+              {partes[0]}
+              <span aria-hidden="true" className="tarjeta-picto-tapa">
+                {partes[1]}
+              </span>
+              {partes[2]}
+            </>
+          ) : (
+            MAYUS(palabra)
+          )}
+        </span>
       </span>
     </span>
   )
 }
 
 function SilabaTocable({ silaba }: { silaba: string }) {
-  const voz = useVozAlApuntar(silaba.toLowerCase())
   return (
-    <button {...voz} onClick={() => hablar(silaba.toLowerCase())} className={`${tile} ${normal} min-h-[2.4em] min-w-[3em] px-4 text-[1.6em]`} aria-label={`Escuchar ${silaba}`}>
+    <button onClick={() => hablar(enFrase(silaba.toLowerCase()))} className={`${tile} ${normal} min-h-[2.4em] min-w-[3em] px-4 text-[1.6em]`} aria-label={`Escuchar ${silaba}`}>
       {silaba}
     </button>
   )
@@ -206,7 +291,6 @@ function RondaConstruir({ ronda, resuelta, revelar, errores, alIntentar }: Props
 
   const tocar = (ficha: string, i: number) => {
     if (resuelta || usadas.includes(i)) return
-    hablar(ficha)
     if (ficha !== siguiente) {
       setSacudir(i)
       window.setTimeout(() => setSacudir(null), 450)
@@ -219,10 +303,11 @@ function RondaConstruir({ ronda, resuelta, revelar, errores, alIntentar }: Props
 
   return (
     <div className="grid justify-items-center gap-4">
-      <span className="tarjeta-nino flex min-w-0 items-center justify-center rounded-3xl border-3 border-nino-azul bg-white px-4 py-2">
+      <span className="tarjeta-nino flex min-w-0 items-center justify-center rounded-3xl border-3 border-nino-azul bg-white p-2">
         <PictogramaPalabra
           imagen={palabra.imagen}
           palabraVisible={errores > 0}
+          silabaOculta={resuelta ? undefined : siguiente}
           className={`estimulo-imagen-pictograma ${resuelta ? 'animate-pop' : ''}`}
         />
       </span>
@@ -254,7 +339,7 @@ function RondaConstruir({ ronda, resuelta, revelar, errores, alIntentar }: Props
 
 // ---------- Aplausos silábicos ----------
 
-function RondaAplausos({ ronda, resuelta, revelar, errores, alIntentar }: PropsRonda<'aplausos'>) {
+function RondaAplausos({ ronda, resuelta, revelar, errores, mostrarPalabra, alIntentar }: PropsRonda<'aplausos'>) {
   const { palabra } = ronda
   const [encendidas, setEncendidas] = useState(0)
   const [descartadas, setDescartadas] = useState<number[]>([])
@@ -275,10 +360,10 @@ function RondaAplausos({ ronda, resuelta, revelar, errores, alIntentar }: PropsR
 
   return (
     <div className="grid justify-items-center gap-5">
-      <span className="tarjeta-nino flex min-w-0 items-center justify-center rounded-3xl border-3 border-nino-azul bg-white px-4 py-2">
+      <span className="tarjeta-nino flex min-w-0 items-center justify-center rounded-3xl border-3 border-nino-azul bg-white p-2">
         <PictogramaPalabra
           imagen={palabra.imagen}
-          palabraVisible={errores > 0}
+          palabraVisible={Boolean(mostrarPalabra) || errores > 0}
           className="estimulo-imagen-pictograma"
         />
       </span>
@@ -318,38 +403,229 @@ function RondaAplausos({ ronda, resuelta, revelar, errores, alIntentar }: PropsR
   )
 }
 
-// ---------- Explorar el sonido (RF-04, RF-19) ----------
+// ---------- Conciencia léxica: marcar las tarjetas que corresponden ----------
 
-function RondaExplorar({ ronda, resuelta, alIntentar }: PropsRonda<'explorar'>) {
-  const [escuchada, setEscuchada] = useState(false)
+// Como la ficha de papel: una grilla de tarjetas, cada una con su dibujo (y su
+// palabra, si la lleva) y una casilla. Tocar la tarjeta la dice; tocar la casilla
+// la marca con una X. Al final, el visto bueno. Si algo está mal, las marcas
+// equivocadas se sacuden y se borran; las que faltan quedan para buscarlas.
+function RondaMarcar({ ronda, resuelta, revelar, alIntentar }: PropsRonda<'marcar'>) {
+  const [marcadas, setMarcadas] = useState<string[]>([])
+  const [sacudir, setSacudir] = useState<string[]>([])
 
-  const tocar = () => {
-    setEscuchada(true)
-    hablar(ronda.fonema, { alTerminar: () => window.setTimeout(() => hablar(ronda.ejemplo.texto), 300) })
+  const alternar = (id: string) => {
+    if (resuelta) return
+    setMarcadas((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]))
   }
 
+  const revisar = () => {
+    if (resuelta) return
+    const malas = marcadas.filter((id) => !ronda.tarjetas.find((t) => t.id === id)?.corresponde)
+    const faltan = ronda.tarjetas.filter((t) => t.corresponde && !marcadas.includes(t.id))
+    if (malas.length === 0 && faltan.length === 0) return alIntentar(true)
+    setSacudir(malas)
+    window.setTimeout(() => {
+      setSacudir([])
+      setMarcadas((m) => m.filter((id) => !malas.includes(id)))
+    }, 450)
+    alIntentar(false, `${malas.length} mal, ${faltan.length} faltan`)
+  }
+
+  const columnas = ronda.tarjetas.length <= 4 ? 2 : ronda.tarjetas.length <= 6 ? 3 : 4
+
   return (
-    <div className="grid justify-items-center gap-8">
-      <BotonNino voz={ronda.fonema} onClick={tocar} className="grid size-[4.5em] place-items-center text-[2.2em] font-bold">
-        {ronda.grafema}
-      </BotonNino>
-      {escuchada && (
-        <div className="animate-aparecer flex flex-wrap items-center justify-center gap-8">
-          <span className="flex flex-col items-center gap-2 rounded-3xl bg-white p-5">
-            <ImagenNino imagen={ronda.ejemplo.imagen} className="size-[2.8em] text-[2.8em]" />
-            <span className="text-[0.9em] font-bold">{ronda.ejemplo.texto}</span>
-          </span>
-          {/* RF-19: marcador hasta tener la ilustración de labios y lengua. */}
-          <span className="flex max-w-xs items-center gap-3 rounded-3xl bg-nino-lila p-5 font-sans text-base">
-            <span aria-hidden="true" className="text-5xl">👄</span>
-            {ronda.apoyo}
-          </span>
-        </div>
-      )}
-      {escuchada && !resuelta && <Siguiente alTocar={() => alIntentar(true)} />}
+    <div className="grid justify-items-center gap-5">
+      <ul className="grid w-full max-w-5xl gap-3" style={{ gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))` }}>
+        {ronda.tarjetas.map((t) => {
+          const marcada = marcadas.includes(t.id)
+          const bien = (resuelta || revelar) && t.corresponde
+          return (
+            <li
+              key={t.id}
+              className={`tarjeta-nino relative grid justify-items-center gap-1 rounded-3xl border-3 p-2 ${sacudir.includes(t.id) ? 'animate-sacudir' : ''} ${
+                resuelta && t.corresponde ? 'animate-pop border-nino-ok bg-nino-menta' : bien ? 'border-[#e6c84d] bg-nino-amarillo' : 'border-nino-azul bg-[#fde7ea]'
+              }`}
+            >
+              <button onClick={() => hablar(t.texto ? enFrase(t.audio) : t.audio)} aria-label={`Escuchar: ${t.audio}`} className="grid justify-items-center gap-1 rounded-2xl">
+                <ImagenNino imagen={t.imagen} className="size-[2.4em] text-[2.4em]" />
+                {t.texto && <span className="text-[0.75em] leading-tight font-bold">{t.texto}</span>}
+              </button>
+              <button
+                onClick={() => alternar(t.id)}
+                aria-pressed={marcada}
+                aria-label={marcada ? `Quitar la X de ${t.audio}` : `Marcar ${t.audio}`}
+                className="absolute bottom-2 left-2 grid size-[1.6em] place-items-center rounded-lg border-3 border-nino-borde bg-white text-[1em] leading-none font-bold text-[#c0392b]"
+              >
+                {marcada ? '✕' : ''}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="flex min-h-20 items-center gap-6">
+        {ronda.consigna && (
+          // Qué hay que marcar, a la vista (la voz puede estar apagada): «🍎 FRUTAS».
+          // Junto al visto bueno, para no quitarle alto a la grilla.
+          <p className="rounded-full border-3 border-nino-borde bg-white px-6 py-1 text-[0.9em] leading-tight font-bold">{ronda.consigna}</p>
+        )}
+        {!resuelta && (
+          <BotonNino voz="Listo" disabled={marcadas.length === 0} onClick={revisar} className="grid size-20 place-items-center border-nino-ok bg-nino-menta disabled:opacity-40">
+            <Icono nombre="check" className="size-10" />
+          </BotonNino>
+        )}
+      </div>
     </div>
   )
 }
+
+// ---------- Conciencia léxica: las oraciones están formadas por palabras ----------
+
+// Un bloque por palabra, con su dibujo si lo tiene y la palabra en mayúscula.
+// `contar`: se tocan los bloques para contarlos (cada uno dice su palabra y
+// muestra su número); `falta`: un bloque vacío y se elige la palabra que falta;
+// `escuchar`: sin bloques, solo de oído: el niño aplaude una vez por palabra.
+function RondaOracion({ ronda, resuelta, revelar, alIntentar }: PropsRonda<'oracion'>) {
+  const { silenciado } = useNino()
+  const [descartadas, setDescartadas] = useState<string[]>([])
+  const [sacudir, setSacudir] = useState<string | null>(null)
+  // En `contar`: los bloques tocados, en el orden en que se tocaron.
+  const [contadas, setContadas] = useState<number[]>([])
+  const [aplausos, setAplausos] = useState(0)
+  const { modo, palabras } = ronda
+
+  const responder = (o: Opcion) => {
+    if (resuelta || descartadas.includes(o.id)) return
+    if (o.id === ronda.correctaId) return alIntentar(true)
+    setDescartadas((d) => [...d, o.id])
+    setSacudir(o.id)
+    window.setTimeout(() => setSacudir(null), 450)
+    alIntentar(false, o.texto ?? o.audio)
+  }
+
+  const tocarPalabra = (i: number) => {
+    hablar(enFrase(palabras[i].texto.toLowerCase()))
+    if (modo === 'contar') setContadas((c) => (c.includes(i) ? c : [...c, i]))
+  }
+
+  const aplaudir = () => {
+    if (resuelta) return
+    setAplausos((n) => Math.min(n + 1, 8))
+    efecto('toque', silenciado)
+  }
+
+  const conImagen = ronda.opciones.some((o) => o.imagen)
+
+  return (
+    <div className="grid justify-items-center gap-6">
+      <div className="flex items-center gap-4">
+        <BotonNino voz="Escuchar la oración" onClick={() => hablar(oracionCompleta(ronda.oracion))} className="grid size-[2.6em] place-items-center border-nino-ok bg-nino-menta">
+          <Icono nombre="altavoz" className="size-[1.4em]" />
+        </BotonNino>
+        {modo === 'escuchar' && (
+          // Más lento, palabra por palabra: «El. Perro. Corre.»
+          <BotonNino voz="Escuchar despacio" onClick={() => hablar(oracionDespacio(palabras.map((p) => p.texto)))} className="grid size-[2.6em] place-items-center bg-nino-amarillo">
+            <span aria-hidden="true" className="text-[1.3em]">🐢</span>
+          </BotonNino>
+        )}
+      </div>
+
+      {modo === 'escuchar' ? (
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <BotonNino voz="Aplaudir" onClick={aplaudir} className="grid size-[2.8em] place-items-center rounded-full border-nino-ok bg-nino-menta text-[1.4em]">
+            <span aria-hidden="true">👏</span>
+          </BotonNino>
+          <span className="flex min-h-[1.4em] min-w-[8em] items-center gap-2 rounded-full bg-white/80 px-4 py-2" aria-label={`${aplausos} aplausos`}>
+            {Array.from({ length: aplausos }, (_, k) => (
+              <span key={k} className="animate-pop size-[0.8em] rounded-full bg-nino-ok" />
+            ))}
+          </span>
+          <BotonNino voz="Contar de nuevo" disabled={aplausos === 0} onClick={() => setAplausos(0)} className="grid size-[2em] place-items-center bg-[#f6d1d1] disabled:opacity-40">
+            <Icono nombre="reintentar" className="size-[1.2em]" />
+          </BotonNino>
+        </div>
+      ) : (
+        <ol className="flex flex-wrap items-end justify-center gap-3" aria-label="Las palabras de la oración">
+          {palabras.map((p, i) => {
+            const vacia = modo === 'falta' && i === ronda.hueco
+            const orden = contadas.indexOf(i)
+            if (vacia)
+              return (
+                <li
+                  key={i}
+                  className={`${tile} min-h-[3.6em] min-w-[3.4em] content-end gap-1 border-dashed px-3 py-2 ${
+                    resuelta ? 'animate-pop border-nino-ok bg-nino-menta' : revelar ? 'border-[#e6c84d] bg-nino-amarillo' : 'border-nino-borde bg-white'
+                  }`}
+                >
+                  {resuelta || revelar ? (
+                    <>
+                      {p.imagen && <ImagenNino imagen={p.imagen} className="size-[1.8em] text-[1.8em]" />}
+                      <span className="text-[0.8em] leading-tight">{MAYUS(p.texto)}</span>
+                    </>
+                  ) : (
+                    <span className="self-center text-[1.4em] text-nino-borde">?</span>
+                  )}
+                </li>
+              )
+            return (
+              <li key={i} className="relative">
+                <button
+                  onClick={() => tocarPalabra(i)}
+                  aria-label={`Escuchar: ${p.texto}`}
+                  className={`${tile} min-h-[3.6em] min-w-[3.4em] content-end gap-1 px-3 py-2 ${orden >= 0 ? 'border-nino-ok bg-nino-menta' : normal}`}
+                >
+                  {p.imagen ? <ImagenNino imagen={p.imagen} className="size-[1.8em] text-[1.8em]" /> : <span className="h-[1.8em]" />}
+                  <span className="text-[0.8em] leading-tight">{MAYUS(p.texto)}</span>
+                </button>
+                {orden >= 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="animate-pop absolute -top-3 -right-3 grid size-[1.4em] place-items-center rounded-full border-3 border-nino-borde bg-nino-amarillo text-[0.7em] font-bold"
+                  >
+                    {orden + 1}
+                  </span>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+      )}
+
+      <div className="grid w-full max-w-3xl gap-5" style={{ gridTemplateColumns: `repeat(${ronda.opciones.length}, minmax(0, 1fr))` }}>
+        {ronda.opciones.map((o) => {
+          const correcta = o.id === ronda.correctaId
+          const descartada = descartadas.includes(o.id)
+          return (
+            <BotonNino
+              key={o.id}
+              voz={o.audio}
+              leerAlApuntar={false}
+              disabled={descartada || resuelta}
+              onClick={() => responder(o)}
+              className={`grid place-items-center gap-1 py-3 ${conImagen ? 'min-h-[4.6em]' : 'min-h-[3em]'} ${descartada ? 'opacity-35 grayscale' : ''} ${
+                sacudir === o.id ? 'animate-sacudir' : ''
+              } ${resuelta && correcta ? 'animate-pop border-nino-ok bg-nino-menta' : ''} ${revelar && correcta ? 'revelada border-[#e6c84d] bg-nino-amarillo' : ''}`}
+            >
+              {o.imagen ? (
+                <ImagenNino imagen={o.imagen} className="text-[3em]" />
+              ) : (
+                <>
+                  <span className="text-[1.5em] font-bold">{o.texto}</span>
+                  {/* Puntos para contar sin saber leer el número. */}
+                  <span aria-hidden="true" className="flex gap-1">
+                    {Array.from({ length: Number(o.texto) }, (_, k) => (
+                      <span key={k} className="size-3 rounded-full bg-nino-tinta/70" />
+                    ))}
+                  </span>
+                </>
+              )}
+            </BotonNino>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 
 // ---------- El choque de sonidos (RF-05) ----------
 
@@ -360,7 +636,7 @@ function RondaChoque({ ronda, resuelta, alIntentar }: PropsRonda<'choque'>) {
   const juntar = () => {
     if (fase !== 'separadas') return
     setFase('juntando')
-    hablar(`${sonidosUnidos(ronda.consonante, ronda.vocal)}… ${ronda.consonante + ronda.vocal}`)
+    hablar(ronda.consonante + ronda.vocal)
     window.setTimeout(() => setFase('unidas'), 1100)
   }
 
@@ -400,12 +676,10 @@ function RondaEscribir({ ronda, resuelta, revelar, alIntentar }: PropsRonda<'esc
   const [revisando, setRevisando] = useState(false)
   const largo = ronda.respuesta.length
   const siguiente = ronda.respuesta[escrito.length]
-  const voz = useVozAlApuntar(ronda.audio)
 
   const teclear = (l: string) => {
     if (resuelta || revisando || escrito.length >= largo) return
     const nuevo = escrito + l
-    hablar(fonemaDe(l.toLowerCase()))
     setEscrito(nuevo)
     if (nuevo.length < largo) return
     setRevisando(true)
@@ -442,8 +716,7 @@ function RondaEscribir({ ronda, resuelta, revelar, alIntentar }: PropsRonda<'esc
     <div className="grid justify-items-center gap-4">
       {ronda.imagen && (
         <button
-          {...voz}
-          onClick={() => hablar(ronda.audio)}
+          onClick={() => hablar(enFrase(ronda.audio))}
           aria-label={`Escuchar: ${ronda.audio}`}
           className={`${tile} ${resuelta ? 'animate-pop border-nino-ok bg-nino-menta' : normal} relative px-5 py-2 hover:-translate-y-1`}
         >
@@ -473,7 +746,7 @@ function RondaEscribir({ ronda, resuelta, revelar, alIntentar }: PropsRonda<'esc
         {ronda.letras.map((l) => (
           <BotonNino
             key={l}
-            voz={fonemaDe(l.toLowerCase())}
+            voz={l}
             disabled={resuelta || revisando}
             onClick={() => teclear(l)}
             className={`grid size-[2em] place-items-center text-[1.4em] font-bold ${revelar && l === siguiente ? 'revelada border-[#e6c84d] bg-nino-amarillo' : ''}`}
@@ -536,7 +809,6 @@ function RondaGlobos({ ronda, resuelta, revelar, errores, alIntentar }: PropsRon
 
   const reventar = (g: GloboSilaba) => {
     if (resuelta || g.estado) return
-    hablar(g.ficha)
     const bien = g.ficha === siguiente
     setGlobos((lista) => lista.map((x) => (x.id === g.id ? { ...x, estado: bien ? 'bien' : 'mal' } : x)))
     window.setTimeout(() => {
@@ -552,8 +824,13 @@ function RondaGlobos({ ronda, resuelta, revelar, errores, alIntentar }: PropsRon
   return (
     <div className="grid w-full justify-items-center gap-4">
       <div className="flex flex-wrap items-center justify-center gap-4">
-        <span className="tarjeta-nino flex min-w-0 items-center justify-center rounded-3xl border-3 border-nino-azul bg-white px-4 py-2">
-          <PictogramaPalabra imagen={palabra.imagen} palabraVisible={errores > 0} className={`estimulo-imagen-pictograma ${resuelta ? 'animate-pop' : ''}`} />
+        <span className="tarjeta-nino flex min-w-0 items-center justify-center rounded-3xl border-3 border-nino-azul bg-white p-2">
+          <PictogramaPalabra
+            imagen={palabra.imagen}
+            palabraVisible={errores > 0}
+            silabaOculta={resuelta ? undefined : siguiente}
+            className={`estimulo-imagen-pictograma ${resuelta ? 'animate-pop' : ''}`}
+          />
         </span>
         <div className={`flex gap-3 rounded-3xl p-2 ${resuelta ? 'animate-pop bg-nino-menta' : ''}`}>
           {palabra.silabas.map((sil, i) => (

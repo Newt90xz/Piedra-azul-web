@@ -3,10 +3,11 @@ import { Link, Navigate, Outlet, useNavigate, useParams } from 'react-router-dom
 import { repo } from '../datos/index.ts'
 import { reenviarPendientes } from '../datos/pendientes.ts'
 import type { Emocion, EstadoAlumno, Estudiante, Imagen } from '../dominio/tipos.ts'
-import { fijarMudo, guardarVoz, vozGuardada } from '../lib/audio.ts'
+import { fijarMudo } from '../lib/audio.ts'
 import { useConsulta } from '../lib/useConsulta.ts'
 import { Avatar } from './Avatar.tsx'
 import { FondoNino, ProtectorPantalla } from './fondoNino.tsx'
+import { Moneda } from './Dibujos.tsx'
 import { Icono } from './Icono.tsx'
 import { useVozAlApuntar } from './voz.ts'
 
@@ -24,6 +25,8 @@ interface ValorNino {
   // Cómo dijo sentirse al abrir su perfil; null hasta que lo elige.
   emocion: Emocion | null
   cambiarEmocion: (e: Emocion) => Promise<void>
+  // Título al centro de la barra superior (p. ej. «RECREO»); cada vista pone el suyo.
+  fijarTitulo: (titulo: ReactNode) => void
 }
 
 const NinoContexto = createContext<ValorNino | null>(null)
@@ -41,9 +44,16 @@ function conBase(className: string) {
   return `tarjeta-nino rounded-[1.75rem] border-3 transition-transform hover:-translate-y-1 ${fondo} ${borde} ${className}`
 }
 
-export function BotonNino({ voz, className = '', children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { voz: string }) {
+export function BotonNino({
+  voz,
+  leerAlApuntar = true,
+  className = '',
+  children,
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { voz: string; leerAlApuntar?: boolean }) {
+  const eventosVoz = useVozAlApuntar(voz)
   return (
-    <button aria-label={voz} {...useVozAlApuntar(voz)} className={`${conBase(className)} disabled:hover:translate-y-0`} {...props}>
+    <button aria-label={voz} {...(leerAlApuntar ? eventosVoz : {})} className={`${conBase(className)} disabled:hover:translate-y-0`} {...props}>
       {children}
     </button>
   )
@@ -69,11 +79,8 @@ function rutaImagenLocal(alt: string) {
 }
 
 export function ImagenNino({ imagen, className = '' }: { imagen: Imagen; className?: string }) {
-  const { estudiante } = useNino()
-  const modo = estudiante.ajustes.modoImagen
-  const fuentes = modo === 'picto'
-    ? [imagen.pictoUrl, imagen.fotoUrl, rutaImagenLocal(imagen.alt)]
-    : [imagen.fotoUrl, imagen.pictoUrl, rutaImagenLocal(imagen.alt)]
+  // Primero el pictograma (de la base, si lo tiene), luego la foto y al final el PNG local.
+  const fuentes = [imagen.pictoUrl, imagen.fotoUrl, rutaImagenLocal(imagen.alt)]
   const candidatas = [...new Set(fuentes.filter((src): src is string => Boolean(src)))]
   const clave = candidatas.join('\0')
   const [error, setError] = useState<{ clave: string; indice: number } | null>(null)
@@ -136,8 +143,9 @@ export function NinoShell() {
   const navegar = useNavigate()
   const conectado = repo.alumnoDelDispositivo() === id
   const { datos: estado, error, recargar } = useConsulta(async () => (conectado ? repo.estadoAlumno() : null), [id, conectado])
-  // La voz parte apagada; el niño la enciende con el altavoz y el dispositivo lo recuerda.
-  const [mudo, setMudo] = useState(() => !vozGuardada())
+  // Voz encendida al entrar: el niño puede apagarla con el altavoz. Al salir de la vista vuelve a apagarse.
+  const [mudo, setMudo] = useState(false)
+  const [titulo, fijarTitulo] = useState<ReactNode>(null)
   const [emocion, setEmocion] = useState<Emocion | null>(() => emocionGuardada(id))
 
   useEffect(() => {
@@ -196,7 +204,7 @@ export function NinoShell() {
   const silenciado = a.silenciarEfectos
 
   return (
-    <NinoContexto value={{ estudiante, estado, silenciado, recargar, emocion, cambiarEmocion }}>
+    <NinoContexto value={{ estudiante, estado, silenciado, recargar, emocion, cambiarEmocion, fijarTitulo }}>
       <PantallaNino
         data-tamano={a.tamanoLetra}
         data-contraste={a.altoContraste ? 'alto' : undefined}
@@ -216,23 +224,32 @@ export function NinoShell() {
               <span className="text-[0.85em] font-bold">{estudiante.nombre}</span>
             </EnlaceNino>
             <span className="flex-1" />
+            {titulo && (
+              // Centrado en la barra, sin importar el ancho de lo que hay a los lados.
+              <h1 className="pointer-events-none absolute left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-3 border-nino-borde bg-white/90 px-6 py-1.5 text-[1.1em] leading-none font-bold">
+                {titulo}
+              </h1>
+            )}
             <span className="flex items-center gap-2 rounded-full border-3 border-[#e6c84d] bg-nino-amarillo px-4 py-1.5 text-[0.85em] font-bold" aria-label={`${estudiante.monedas} monedas`}>
-              <span aria-hidden="true">🪙</span>
+              <Moneda className="text-[1.15em]" />
               {estudiante.monedas}
             </span>
             <BotonNino
               voz={mudo ? 'Activar la voz' : 'Apagar la voz'}
               aria-pressed={!mudo}
-              onClick={() => {
-                guardarVoz(mudo)
-                setMudo(!mudo)
-              }}
-              className="grid size-16 place-items-center rounded-2xl border-nino-azul"
+              onClick={() => setMudo(!mudo)}
+              className="grid h-16 w-20 place-content-center justify-items-center gap-0.5 rounded-2xl border-nino-azul"
             >
-              <Icono nombre={mudo ? 'silencio' : 'altavoz'} className="size-8" />
+              <Icono nombre={mudo ? 'silencio' : 'altavoz'} className="size-7" />
+              <span aria-hidden="true" className="text-[0.45em] leading-none font-bold">{mudo ? 'SIN VOZ' : 'VOZ'}</span>
             </BotonNino>
-            <BotonNino voz="Salir" onClick={() => void salir()} className="grid size-16 place-items-center rounded-2xl border-nino-azul bg-[#f6d1d1]">
-              <Icono nombre="salir" className="size-8" />
+            <BotonNino
+              voz="Salir"
+              onClick={() => void salir()}
+              className="grid h-16 w-20 place-content-center justify-items-center gap-0.5 rounded-2xl border-nino-azul bg-[#f6d1d1]"
+            >
+              <Icono nombre="salir" className="size-7" />
+              <span aria-hidden="true" className="text-[0.45em] leading-none font-bold">SALIR</span>
             </BotonNino>
           </>
         }

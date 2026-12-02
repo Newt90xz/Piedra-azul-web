@@ -1,119 +1,46 @@
-// Audio de la plataforma. La voz se busca en este orden:
-//
-// 1. Pregrabada por trozos en public/voz/<clave>.mp3 (scripts/voz/README.md):
-//    cada frase se parte en trozos (lib/claveVoz.ts) que se tocan uno tras otro.
-//    Es el camino principal: suena al instante, no depende de ningún servidor y
-//    los archivos quedan en el repositorio.
-// 2. En tiempo real (VITE_VOZ_EN_VIVO=si), solo para lo que no está pregrabado
-//    (p. ej. el nombre de un niño nuevo): el backend le pide la frase a Pocket-TTS.
-// 3. La mejor voz en español del navegador.
-//
-// Si la voz en vivo falla o tarda demasiado, se pasa a la siguiente y se deja
-// de intentar un minuto, para no hacer esperar al niño en cada frase.
-//
-// RF-04 / RNF-04: un audio grabado por una persona (p. ej. el fonema «mmm» por
-// la educadora) se guarda con la misma clave y reemplaza al generado.
+// Voz de la plataforma: solo Pocket-TTS (voz Lola o la voz clonada), generada
+// por el backend (GET /api/voz) y guardada allá para la próxima vez. Las frases
+// que se repiten se dejan generadas de antemano (frontend/scripts/voz/README.md).
+// No hay voz de respaldo del navegador: si el servidor de voz no responde, la
+// app sigue en silencio.
 
-import { claveFrase, trozosFrase } from './claveVoz.ts'
+import { paraVoz } from './textoVoz.ts'
 
 let reproduciendo: HTMLAudioElement | null = null
-// Cada llamada a hablar() cancela la cola de trozos anterior.
+// Cada llamada a hablar() deja sin efecto a la anterior.
 let turno = 0
-let avisado = false
+// Lo que está sonando (o cargando) y desde cuándo: para no repetir la misma frase
+// si se pide dos veces seguidas (p. ej. un efecto que se vuelve a ejecutar).
+let actual: { texto: string; desde: number } | null = null
+const REPETIDA_MS = 1500
+// Si la voz no empieza en este tiempo (servidor apagado o muy ocupado), se sigue sin voz.
+const ESPERA_MAXIMA_MS = 20_000
 
 export interface OpcionesVoz {
-  src?: string
   alTerminar?: () => void
-  // Frase más corta a decir si la completa no está pregrabada (p. ej. un
-  // saludo con el nombre del niño → «¡Hola!»), antes de caer en la voz del navegador.
-  respaldo?: string
 }
 
-const BASE_VOZ = `${import.meta.env.BASE_URL}voz/`
-const EN_VIVO = import.meta.env.VITE_VOZ_EN_VIVO === 'si'
 const API = ((import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:3000').replace(/\/$/, '')
-// Lo que se espera a que empiece a sonar la voz en vivo antes de usar otra.
-const ESPERA_VIVO_MS = 6000
-const PAUSA_TRAS_FALLO_MS = 60_000
-let vivoCaidoHasta = 0
-// Pausa entre trozos de una misma frase.
-const PAUSA_TROZOS_MS = 120
 
-// Claves de los audios disponibles. Se pide una vez; mientras llega (o si no
-// hay audios generados) se usa la voz del navegador.
-let indice: Set<string> | null = null
-let pidiendoIndice = false
+const urlVoz = (texto: string) => `${API}/api/voz?texto=${encodeURIComponent(texto)}`
 
-function cargarIndice() {
-  if (indice || pidiendoIndice || typeof fetch === 'undefined') return
-  pidiendoIndice = true
-  fetch(`${BASE_VOZ}indice.json`)
-    .then((r) => (r.ok ? (r.json() as Promise<string[]>) : []))
-    .then((claves) => (indice = new Set(claves)))
-    .catch(() => (indice = new Set()))
-}
-cargarIndice()
-
-// Rutas de los trozos de la frase, o null si falta alguno.
-function audiosDe(texto: string) {
-  if (!indice?.size) return null
-  const claves = trozosFrase(texto).map(claveFrase)
-  return claves.length > 0 && claves.every((c) => indice!.has(c)) ? claves.map((c) => `${BASE_VOZ}${c}.mp3`) : null
-}
-
-function tocarCola(rutas: string[], alTerminar?: () => void) {
-  const mio = ++turno
-  // Se piden todos de inmediato para que no haya silencios al pasar de uno a otro.
-  const audios = rutas.map((r) => {
-    const a = new Audio(r)
-    a.preload = 'auto'
-    return a
-  })
-  const tocar = (i: number) => {
-    if (mio !== turno) return
-    if (i >= audios.length) return void alTerminar?.()
-    reproduciendo = audios[i]
-    reproduciendo.onended = () => (pendiente = window.setTimeout(() => tocar(i + 1), PAUSA_TROZOS_MS))
-    void reproduciendo.play().catch(() => mio === turno && alTerminar?.())
-  }
-  tocar(0)
-}
-
-// Voz apagada hasta que el niño la active con el botón del altavoz. Solo calla
+// Fuera de la pantalla del niño la voz calla; ahí se enciende sola (ui/nino.tsx)
+// y el niño puede apagarla con el botón del altavoz. Solo calla
 // la voz: los efectos dependen del ajuste «silenciar efectos» de la docente.
 let mudo = true
-let pendiente: number | undefined
 let temporizadorApuntar: number | undefined
+// Dentro de una actividad solo se dice el enunciado: apuntar los botones no habla.
+let apuntarCallado = 0
 
 export function fijarMudo(valor: boolean) {
   mudo = valor
   if (valor) detener()
 }
 
-// La voz parte apagada, pero el dispositivo recuerda si alguien la encendió: así
-// la tablet que ya habla sigue hablando al día siguiente, también en la pantalla
-// de entrada («¿Quién eres? Toca tu foto.»), sin que el niño busque el altavoz.
-const CLAVE_VOZ = 'leer-para-todos/voz'
-
-export function vozGuardada() {
-  try {
-    return localStorage.getItem(CLAVE_VOZ) === 'si'
-  } catch {
-    return false
-  }
-}
-
-export function guardarVoz(encendida: boolean) {
-  try {
-    localStorage.setItem(CLAVE_VOZ, encendida ? 'si' : 'no')
-  } catch {
-    // Sin almacenamiento, la voz vuelve a partir apagada.
-  }
-}
-
 // Un solo temporizador para toda la página: apuntar otra caja reemplaza a la anterior, no se encola.
 export function hablarAlApuntar(texto: string) {
   window.clearTimeout(temporizadorApuntar)
+  if (apuntarCallado > 0) return
   temporizadorApuntar = window.setTimeout(() => hablar(texto), 350)
 }
 
@@ -121,108 +48,94 @@ export function cancelarApuntar() {
   window.clearTimeout(temporizadorApuntar)
 }
 
+// Calla la voz al apuntar mientras dure la actividad. Devuelve cómo deshacerlo
+// (sirve directo como limpieza de un useEffect).
+export function callarAlApuntar() {
+  apuntarCallado++
+  cancelarApuntar()
+  return () => {
+    apuntarCallado--
+  }
+}
+
 export function hablar(texto: string, opciones: OpcionesVoz = {}) {
+  const frase = paraVoz(texto)
+  // La misma frase pedida otra vez enseguida: se deja sonar la que ya va.
+  if (!opciones.alTerminar && actual?.texto === frase && Date.now() - actual.desde < REPETIDA_MS && reproduciendo) return
   detener()
-  if (mudo) {
+  if (mudo || !frase) {
     opciones.alTerminar?.()
     return
   }
-  if (opciones.src) return tocarCola([opciones.src], opciones.alTerminar)
-  const pregrabada = audiosDe(texto)
-  if (pregrabada) return tocarCola(pregrabada, opciones.alTerminar)
-  if (EN_VIVO && Date.now() > vivoCaidoHasta) return hablarEnVivo(texto, opciones)
-  hablarSinVivo(texto, opciones)
-}
 
-// Pide la frase completa al backend y la reproduce mientras se genera. Si no
-// empieza a sonar a tiempo (servidor apagado o lento), dice la frase de otra forma.
-function hablarEnVivo(texto: string, opciones: OpcionesVoz) {
   const mio = ++turno
-  const audio = new Audio(`${API}/api/voz?texto=${encodeURIComponent(texto)}`)
+  console.log(`[Pocket-TTS] Dice: «${frase}»`)
+  const audio = new Audio(urlVoz(frase))
   reproduciendo = audio
-  let sono = false
-  const caer = () => {
-    if (mio !== turno || sono) return
-    vivoCaidoHasta = Date.now() + PAUSA_TRAS_FALLO_MS
-    console.warn('[audio] La voz en tiempo real no respondió: se usa la de respaldo por un minuto.')
+  actual = { texto: frase, desde: Date.now() }
+  let finalizado = false
+  const terminar = () => {
+    window.clearTimeout(limite)
+    if (mio !== turno || finalizado) return
+    finalizado = true
+    reproduciendo = null
+    actual = null
+    opciones.alTerminar?.()
+  }
+  const fallar = () => {
+    if (mio !== turno || finalizado) return
+    console.warn(`[audio] La voz no respondió: «${frase}». ¿Está corriendo el backend con Pocket-TTS?`)
     audio.pause()
-    hablarSinVivo(texto, opciones)
+    terminar()
   }
-  audio.onplaying = () => (sono = true)
-  audio.onerror = caer
-  audio.onended = () => mio === turno && opciones.alTerminar?.()
-  pendiente = window.setTimeout(caer, ESPERA_VIVO_MS)
-  audio.addEventListener('playing', () => window.clearTimeout(pendiente), { once: true })
-  void audio.play().catch(caer)
-}
-
-function hablarSinVivo(texto: string, { alTerminar, respaldo }: OpcionesVoz) {
-  const rutas = audiosDe(texto) ?? (respaldo ? audiosDe(respaldo) : null)
-  if (rutas) return tocarCola(rutas, alTerminar)
-  cargarIndice()
-  if (!('speechSynthesis' in window)) {
-    alTerminar?.()
-    return
-  }
-  if (!avisado) {
-    avisado = true
-    console.warn('[audio] Faltan audios pregrabados: se usa la voz del navegador (ver scripts/voz/README.md).')
-  }
-  const u = new SpeechSynthesisUtterance(texto)
-  const voz = mejorVoz()
-  if (voz) u.voice = voz
-  u.lang = voz?.lang ?? 'es-CL'
-  // Las voces neuronales ya suenan naturales: basta con frenarlas un poco.
-  // Un tono algo más alto la hace más cálida para niños pequeños.
-  u.rate = voz && esNatural(voz) ? 0.9 : 0.8
-  u.pitch = 1.1
-  u.onend = u.onerror = () => alTerminar?.()
-  // Chrome pierde un speak() pegado a un cancel(); se da un respiro.
-  pendiente = window.setTimeout(() => speechSynthesis.speak(u), 60)
-}
-
-// La voz del navegador por defecto suele ser robótica. Se elige la mejor voz en
-// español instalada: primero las neuronales («Natural» / «Online», como
-// Microsoft Catalina de Chile en Edge), luego el acento chileno o latino, y al
-// final cualquier español. Se recalcula si el navegador carga más voces.
-let vozCacheada: SpeechSynthesisVoice | null | undefined
-
-const esNatural = (v: SpeechSynthesisVoice) => /natural|online|neural/i.test(v.name)
-
-function puntaje(v: SpeechSynthesisVoice) {
-  const lang = v.lang.toLowerCase().replace('_', '-')
-  let p = 0
-  if (esNatural(v)) p += 10
-  if (lang === 'es-cl') p += 5
-  else if (/^es-(419|mx|us|ar|co|pe)$/.test(lang)) p += 3
-  else if (lang === 'es-es') p += 1
-  if (/google/i.test(v.name)) p += 2
-  // Voces femeninas conocidas: suelen resultar más cercanas para párvulos.
-  if (/catalina|dalia|paloma|elena|helena|sabina|paulina|camila|valentina|monica|mónica|lucia|lucía/i.test(v.name)) p += 1
-  return p
-}
-
-function mejorVoz() {
-  if (vozCacheada !== undefined) return vozCacheada
-  const voces = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('es'))
-  // Algunas voces aún no cargan: no se guarda nada para volver a intentar.
-  if (voces.length === 0) return null
-  vozCacheada = voces.reduce((a, b) => (puntaje(b) > puntaje(a) ? b : a))
-  return vozCacheada
-}
-
-if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-  speechSynthesis.addEventListener?.('voiceschanged', () => {
-    vozCacheada = undefined
-  })
+  const limite = window.setTimeout(fallar, ESPERA_MAXIMA_MS)
+  audio.addEventListener('playing', () => window.clearTimeout(limite), { once: true })
+  audio.onerror = fallar
+  audio.onended = terminar
+  void audio.play().catch(fallar)
 }
 
 export function detener() {
   turno++
-  window.clearTimeout(pendiente)
-  reproduciendo?.pause()
+  actual = null
+  if (reproduciendo) {
+    reproduciendo.pause()
+    // Corta también la descarga de la frase anterior.
+    reproduciendo.removeAttribute('src')
+    reproduciendo.load()
+  }
   reproduciendo = null
-  if ('speechSynthesis' in window) speechSynthesis.cancel()
+}
+
+// Pide al backend que genere de antemano frases que sonarán pronto (la
+// siguiente ronda): cuando llegue el momento ya están guardadas y suenan al tiro.
+// De a una, para no ocupar al servidor de voz con muchas a la vez.
+const porPrecargar: string[] = []
+const precargadas = new Set<string>()
+let precargando = false
+
+export function precargar(textos: string[]) {
+  if (mudo) return
+  for (const t of textos.map(paraVoz)) {
+    if (t && !precargadas.has(t) && !porPrecargar.includes(t)) porPrecargar.push(t)
+  }
+  void siguientePrecarga()
+}
+
+async function siguientePrecarga() {
+  if (precargando) return
+  precargando = true
+  try {
+    for (let t = porPrecargar.shift(); t; t = porPrecargar.shift()) {
+      const r = await fetch(`${urlVoz(t)}&precarga=1`).catch(() => null)
+      if (!r?.ok) break
+      await r.arrayBuffer()
+      precargadas.add(t)
+    }
+  } finally {
+    porPrecargar.length = 0
+    precargando = false
+  }
 }
 
 // Efectos suaves generados (sin archivos). La regla de oro 6 permite

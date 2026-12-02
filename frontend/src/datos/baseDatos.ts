@@ -119,9 +119,9 @@ export type Database = {
         ]
       }
       palabras: {
-        Row: { activa: boolean; emoji: string; foto_url: string | null; id: string; picto_url: string | null; silabas: string[]; texto: string }
-        Insert: { activa?: boolean; emoji: string; foto_url?: string | null; id: string; picto_url?: string | null; silabas: string[]; texto: string }
-        Update: { activa?: boolean; emoji?: string; foto_url?: string | null; id?: string; picto_url?: string | null; silabas?: string[]; texto?: string }
+        Row: { activa: boolean; emoji: string; foto_url: string | null; id: string; picto_url: string | null; silabas: string[]; tema: string | null; texto: string }
+        Insert: { activa?: boolean; emoji: string; foto_url?: string | null; id: string; picto_url?: string | null; silabas: string[]; tema?: string | null; texto: string }
+        Update: { activa?: boolean; emoji?: string; foto_url?: string | null; id?: string; picto_url?: string | null; silabas?: string[]; tema?: string | null; texto?: string }
         Relationships: []
       }
       letras: {
@@ -322,6 +322,7 @@ export type Database = {
           siguiente_sala: string | null
           canal_parque: string
           plan: Json
+          cierra_en: string | null
         }
         Insert: {
           actividad?: string
@@ -429,6 +430,8 @@ export type Database = {
         }[]
       }
       pasar_sala_conectada: { Args: { p_estudiante: string; p_token: string }; Returns: undefined }
+      cerrar_salas_vencidas: { Args: Record<PropertyKey, never>; Returns: undefined }
+      programar_cierre_sala: { Args: { p_sala: string; p_minutos: number | null }; Returns: undefined }
       comprar_articulo: { Args: { p_articulo: string; p_estudiante: string; p_token: string }; Returns: undefined }
       entrar_alumno: { Args: { p_estudiante: string }; Returns: string }
       enviar_mensaje: { Args: { p_estudiante: string; p_picto: string; p_token: string }; Returns: undefined }

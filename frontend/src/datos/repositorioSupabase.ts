@@ -116,11 +116,17 @@ const aEstudiante = (f: FilaEstudiante): Estudiante => ({
   color: f.color,
   fotoUrl: f.foto_url ?? undefined,
   activo: f.activo,
-  nivelHabilitado: f.nivel_habilitado as Nivel,
   monedas: f.monedas,
   personaje: aPersonaje(f.personaje),
-  ajustes: { ...AJUSTES_POR_DEFECTO, ...(f.ajustes as Partial<Ajustes>) },
+  ajustes: ajustesDe(f.ajustes),
 })
+
+// Las claves que la app ya no usa (modoImagen) se descartan: así desaparecen
+// de la base la próxima vez que se guarda el perfil.
+function ajustesDe(guardados: unknown): Ajustes {
+  const { modoImagen: _, ...resto } = (guardados ?? {}) as Partial<Ajustes> & { modoImagen?: unknown }
+  return { ...AJUSTES_POR_DEFECTO, ...resto }
+}
 
 // `monedas` no se envía: solo la suma el trigger al guardar un resultado (RF-25).
 const aFila = (e: Omit<Estudiante, 'id' | 'monedas'>) => ({
@@ -130,7 +136,6 @@ const aFila = (e: Omit<Estudiante, 'id' | 'monedas'>) => ({
   color: e.color,
   foto_url: e.fotoUrl ?? null,
   activo: e.activo,
-  nivel_habilitado: e.nivelHabilitado,
   personaje: (e.personaje ?? null) as unknown as Json,
   ajustes: { ...e.ajustes },
 })
@@ -147,7 +152,18 @@ const aSala = (f: FilaSala): Sala => ({
   contenidos: f.contenidos,
   juegos: f.juegos,
   asignacion: f.asignacion,
+  cierraEn: f.cierra_en ?? undefined,
 })
+
+// Antes de leer salas o miembros, el servidor saca a los niños de las salas
+// cuyo tiempo venció. Las dos lecturas van juntas (Promise.all): se comparte
+// una sola llamada. Sin la migración 20261124120000 falla y se sigue igual.
+let cierre: Promise<void> | null = null
+const cerrarVencidas = () =>
+  (cierre ??= Promise.resolve(supabase.rpc('cerrar_salas_vencidas'))
+    .then(() => {})
+    .catch(() => {})
+    .finally(() => (cierre = null)))
 
 type FilaAlumno = Database['public']['Functions']['alumno_actual']['Returns'][number]
 
@@ -434,6 +450,7 @@ export const repositorioSupabase: Repositorio = {
   },
 
   async listarSalas(cursoId) {
+    await cerrarVencidas()
     const filas = sinError(await supabase.from('salas').select().eq('curso_id', cursoId).order('creado_en'))
     return filas.map(aSala)
   },
@@ -478,10 +495,15 @@ export const repositorioSupabase: Repositorio = {
   async conectarSalas(salaId, destino) {
     sinError(await supabase.from('salas').update({ siguiente_sala: destino }).eq('id', salaId))
   },
+  async programarCierre(salaId, minutos) {
+    const { error } = await supabase.rpc('programar_cierre_sala', { p_sala: salaId, p_minutos: minutos })
+    if (error) throw new Error(error.code === 'PGRST202' ? 'Para ponerle tiempo a las salas falta aplicar la migración 20261124120000 en la base.' : error.message)
+  },
   async eliminarSala(id) {
     sinError(await supabase.from('salas').delete().eq('id', id))
   },
   async listarMiembros(cursoId) {
+    await cerrarVencidas()
     const filas = sinError(
       await supabase.from('sala_miembros').select('estudiante_id, sala_id, salas!inner(curso_id)').eq('salas.curso_id', cursoId),
     )
@@ -547,7 +569,16 @@ export const repositorioSupabase: Repositorio = {
     const [palabras, letras] = await Promise.all([supabase.from('palabras').select(), supabase.from('letras').select()])
     if (palabras.error || letras.error || palabras.data.length === 0) return null
     return {
-      palabras: palabras.data.map((f) => ({ id: f.id, texto: f.texto, silabas: f.silabas, emoji: f.emoji, fotoUrl: f.foto_url ?? undefined, pictoUrl: f.picto_url ?? undefined })),
+      palabras: palabras.data.map((f) => ({
+        id: f.id,
+        texto: f.texto,
+        silabas: f.silabas,
+        emoji: f.emoji,
+        fotoUrl: f.foto_url ?? undefined,
+        pictoUrl: f.picto_url ?? undefined,
+        // Sin la migración de temas la columna no viene: queda el tema del código.
+        tema: f.tema ?? undefined,
+      })),
       letras: letras.data.map((f) => ({ id: f.id, fonema: f.fonema, apoyoArticulatorio: f.apoyo_articulatorio })),
     }
   },
