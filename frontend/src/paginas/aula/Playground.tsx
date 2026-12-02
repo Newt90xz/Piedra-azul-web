@@ -121,6 +121,8 @@ export default function Playground() {
       },
     })
     conexion.current = c
+    // Para comparar entre computadores: misma versión, misma zona, distinta ficha.
+    console.info(`[patio] versión ${__VERSION_APP__} · zona ${zona} · ficha ${ficha}`)
     if (juegoActual.current) c.jugar(juegoActual.current)
     if (ZONAS[zona].lienzos && miLienzo.current) c.pintar(miLienzo.current)
     return () => {
@@ -128,6 +130,11 @@ export default function Playground() {
       c.cerrar()
     }
   }, [canal, ficha, zona])
+
+  const cuantos = otros.length
+  useEffect(() => {
+    if (canal) console.info(`[patio] compañeros en la zona: ${cuantos}`)
+  }, [canal, cuantos])
 
   useEffect(() => {
     juegoActual.current = abierto
