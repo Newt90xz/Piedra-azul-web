@@ -126,9 +126,9 @@ export default function Dibujo() {
   return (
     // Pantalla horizontal: colores a la izquierda y herramientas a la derecha.
     // Vertical (tablet de pie): colores arriba y herramientas abajo, la hoja al medio.
-    <main className="flex h-full flex-col gap-3 px-4 py-3 landscape:flex-row">
+    <main className="flex h-full flex-col gap-4 px-5 py-3 landscape:flex-row">
       {/* Colores */}
-      <div role="group" aria-label="Colores" className="flex shrink-0 flex-wrap justify-center gap-2 landscape:grid landscape:grid-cols-2 landscape:content-center">
+      <div role="group" aria-label="Colores" className="flex shrink-0 flex-wrap justify-center gap-2.5 px-1 landscape:grid landscape:grid-cols-2 landscape:content-center landscape:justify-items-center landscape:self-center">
         {COLORES.map((c) => {
           const activo = herramienta === 'lapiz' && color === c.color
           return (
@@ -137,7 +137,7 @@ export default function Dibujo() {
               voz={c.nombre}
               aria-pressed={activo}
               onClick={() => elegirColor(c.color)}
-              className={`size-14 rounded-full border-white ${activo ? 'ring-4 ring-nino-tinta ring-offset-2' : ''}`}
+              className={`size-12 rounded-full border-white ${activo ? 'ring-4 ring-nino-tinta ring-offset-2' : ''}`}
               style={{ background: c.color }}
             />
           )
@@ -146,7 +146,7 @@ export default function Dibujo() {
 
       {/* Hoja */}
       <div className="relative min-h-0 min-w-0 flex-1">
-        <div className="tarjeta-nino relative h-full overflow-hidden rounded-[2rem] border-3 border-nino-azul bg-white" style={{ containerType: 'size' }}>
+        <div className="tarjeta-nino tarjeta-fija relative h-full overflow-hidden rounded-[2rem] border-3 border-nino-azul bg-white" style={{ containerType: 'size' }}>
           {letra && (
             <span
               aria-hidden="true"
@@ -169,7 +169,7 @@ export default function Dibujo() {
 
         {bandeja && (
           <div role="group" aria-label={bandeja === 'sellos' ? 'Sellos' : 'Letras para repasar'} className="animate-pop absolute inset-x-0 top-3 flex justify-center px-3">
-            <div className="tarjeta-nino flex flex-wrap justify-center gap-2 rounded-3xl border-3 border-nino-azul bg-white p-3">
+            <div className="tarjeta-nino tarjeta-fija flex flex-wrap justify-center gap-2 rounded-3xl border-3 border-nino-azul bg-white p-3">
               {bandeja === 'sellos'
                 ? SELLOS.map((s) => (
                     <BotonNino
@@ -218,7 +218,7 @@ export default function Dibujo() {
 
         {confirmarBorrar && (
           <div className="absolute inset-0 z-10 grid place-items-center rounded-[2rem] bg-nino-tinta/30">
-            <div className="tarjeta-nino animate-pop flex gap-6 rounded-[2rem] border-3 border-nino-azul bg-white p-6">
+            <div className="tarjeta-nino tarjeta-fija animate-pop flex gap-6 rounded-[2rem] border-3 border-nino-azul bg-white p-6">
               <BotonNino voz="No, seguir dibujando" onClick={() => setConfirmarBorrar(false)} className="grid size-24 place-items-center bg-[#f6d1d1]">
                 <span aria-hidden="true" className="text-[1.6em]">✖️</span>
               </BotonNino>
@@ -231,7 +231,7 @@ export default function Dibujo() {
       </div>
 
       {/* Herramientas */}
-      <div role="group" aria-label="Herramientas" className="flex shrink-0 flex-wrap justify-center gap-2 landscape:grid landscape:grid-cols-2 landscape:content-center">
+      <div role="group" aria-label="Herramientas" className="flex shrink-0 flex-wrap justify-center gap-2.5 px-1 landscape:grid landscape:grid-cols-2 landscape:content-center landscape:justify-items-center landscape:self-center">
         {GROSORES.map((g, i) => {
           const activo = herramienta === 'lapiz' && grosor === g.valor
           return (
@@ -243,9 +243,9 @@ export default function Dibujo() {
                 setGrosor(g.valor)
                 setHerramienta('lapiz')
               }}
-              className={`grid size-14 place-items-center ${activo ? 'bg-nino-amarillo' : ''}`}
+              className={`grid size-12 place-items-center ${activo ? 'bg-nino-amarillo' : ''}`}
             >
-              <span aria-hidden="true" className="rounded-full" style={{ background: color, width: `${8 + i * 9}px`, height: `${8 + i * 9}px` }} />
+              <span aria-hidden="true" className="rounded-full" style={{ background: color, width: `${6 + i * 8}px`, height: `${6 + i * 8}px` }} />
             </BotonNino>
           )
         })}
@@ -253,7 +253,7 @@ export default function Dibujo() {
           voz="Goma"
           aria-pressed={herramienta === 'goma'}
           onClick={() => setHerramienta('goma')}
-          className={`grid size-14 place-items-center text-[1.3em] ${herramienta === 'goma' ? 'bg-nino-amarillo' : ''}`}
+          className={`grid size-12 place-items-center text-[1.1em] ${herramienta === 'goma' ? 'bg-nino-amarillo' : ''}`}
         >
           <span aria-hidden="true">🧽</span>
         </BotonNino>
@@ -261,7 +261,7 @@ export default function Dibujo() {
           voz="Sellos"
           aria-pressed={herramienta === 'sello'}
           onClick={() => setBandeja(bandeja === 'sellos' ? null : 'sellos')}
-          className={`grid size-14 place-items-center text-[1.3em] ${herramienta === 'sello' ? 'bg-nino-amarillo' : ''}`}
+          className={`grid size-12 place-items-center text-[1.1em] ${herramienta === 'sello' ? 'bg-nino-amarillo' : ''}`}
         >
           <span aria-hidden="true">{herramienta === 'sello' ? sello : '⭐'}</span>
         </BotonNino>
@@ -269,15 +269,15 @@ export default function Dibujo() {
           voz="Repasar letras"
           aria-pressed={letra !== null}
           onClick={() => setBandeja(bandeja === 'letras' ? null : 'letras')}
-          className={`grid size-14 place-items-center text-[1.1em] font-bold ${letra ? 'bg-nino-lila' : ''}`}
+          className={`grid size-12 place-items-center text-[0.95em] font-bold ${letra ? 'bg-nino-lila' : ''}`}
         >
           {letra ?? 'Aa'}
         </BotonNino>
-        <BotonNino voz="Deshacer" disabled={!hayTrazos} onClick={deshacer} className="grid size-14 place-items-center disabled:opacity-40">
-          <span aria-hidden="true" className="text-[1.3em]">↩️</span>
+        <BotonNino voz="Deshacer" disabled={!hayTrazos} onClick={deshacer} className="grid size-12 place-items-center disabled:opacity-40">
+          <span aria-hidden="true" className="text-[1.1em]">↩️</span>
         </BotonNino>
-        <BotonNino voz="Hoja nueva" disabled={!hayTrazos} onClick={() => setConfirmarBorrar(true)} className="grid size-14 place-items-center bg-[#f6d1d1] disabled:opacity-40">
-          <span aria-hidden="true" className="text-[1.3em]">🗑️</span>
+        <BotonNino voz="Hoja nueva" disabled={!hayTrazos} onClick={() => setConfirmarBorrar(true)} className="grid size-12 place-items-center bg-[#f6d1d1] disabled:opacity-40">
+          <span aria-hidden="true" className="text-[1.1em]">🗑️</span>
         </BotonNino>
       </div>
     </main>
