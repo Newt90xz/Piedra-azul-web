@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import type { ResultadoActividad } from '../dominio/tipos.ts'
-import { avancePorItem, deEstaSemana, inicioSemana, porCategoria } from './avance.ts'
+import {
+  MIN_RONDAS,
+  avanceConEvolucion,
+  avancePorContenido,
+  avancePorItem,
+  deEstaSemana,
+  detalleItem,
+  estadoItem,
+  inicioSemana,
+  itemNormal,
+  leCuesta,
+  porCategoria,
+  primerIntento,
+  respuestaLegible,
+  tendencia,
+} from './avance.ts'
 
 const resultado = (actividadId: string, rondas: [item: string, intentos: number][]): ResultadoActividad => ({
   id: crypto.randomUUID(),
@@ -86,13 +101,97 @@ describe('deEstaSemana', () => {
   })
 })
 
-describe('rótulos genéricos', () => {
-  it('no muestra «Más larga», «Más corta» ni «La más larga» en los reportes', () => {
+describe('rótulos de «Largas y cortas»', () => {
+  it('se muestran en «Conteo de sílabas»: dicen si le cuesta comparar largos', () => {
+    const items = avancePorItem([resultado('largas-cortas-1', [['Más larga', 2], ['Más larga', 1], ['Más larga', 2]])])
+    expect(items).toEqual([{ item: 'Más larga', categoria: 'conteo', rondas: 3, primerIntento: 1, tasa: 1 / 3 }])
+  })
+})
+
+describe('mínimo de rondas', () => {
+  it('con menos de 3 rondas no se rotula «Le cuesta» ni «Logrado»', () => {
+    expect(estadoItem({ rondas: 1, tasa: 0 })).toBe('pocas')
+    expect(estadoItem({ rondas: 2, tasa: 1 })).toBe('pocas')
+    expect(estadoItem({ rondas: MIN_RONDAS, tasa: 0.5 })).toBe('cuesta')
+    expect(estadoItem({ rondas: MIN_RONDAS, tasa: 0.6 })).toBe('logrado')
+    expect(leCuesta({ rondas: 1, tasa: 0 })).toBe(false)
+  })
+
+  it('los de pocas rondas van al final aunque su porcentaje sea más bajo', () => {
+    const items = avancePorItem([resultado('caza-letras', [['P', 2], ['M', 2], ['M', 1], ['M', 1]])])
+    expect(items.map((a) => a.item)).toEqual(['M', 'P'])
+  })
+})
+
+describe('parejas de las partidas antiguas de sí o no', () => {
+  it('«-SA y -PO» se cuenta como «-SA» y «M y S» como «M»', () => {
     const items = avancePorItem([
-      resultado('largas-cortas-1', [['Más larga', 2], ['Más corta', 1]]),
-      resultado('largas-cortas-3', [['La más larga', 1]]),
-      resultado('aplausos', [['mariposa', 2]]),
+      resultado('rimas-3', [['-SA y -PO', 2], ['-SA y -TO', 1], ['-SA', 1]]),
+      resultado('escucho-2', [['M y S', 1], ['M y M', 2]]),
     ])
-    expect(items.map((a) => a.item)).toEqual(['mariposa'])
+    expect(items.map((a) => [a.item, a.rondas])).toEqual([
+      ['-SA', 3],
+      ['M', 2],
+    ])
+    expect(detalleItem([resultado('rimas-3', [['-SA y -PO', 2]])], 'rimas', '-SA').rondas).toBe(1)
+  })
+
+  it('no toca otros ítems con «y»', () => {
+    expect(itemNormal('Palabra y dibujo')).toBe('Palabra y dibujo')
+    expect(itemNormal('La más larga')).toBe('La más larga')
+  })
+})
+
+describe('respuestaLegible', () => {
+  it('lee números, emoji de sí o no y el resumen de «marca con una X»', () => {
+    expect(respuestaLegible('3', 'conteo')).toBe('3 sílabas')
+    expect(respuestaLegible('1', 'oraciones')).toBe('1 palabra')
+    expect(respuestaLegible('4', 'oraciones')).toBe('4 palabras')
+    expect(respuestaLegible('👍')).toBe('Sí')
+    expect(respuestaLegible('👎')).toBe('No')
+    expect(respuestaLegible('2 mal, 1 faltan', 'vocabulario')).toBe('Marcó 2 que no iban y le faltó 1')
+    expect(respuestaLegible('0 mal, 3 faltan', 'vocabulario')).toBe('Le faltaron 3')
+    expect(respuestaLegible('mano', 'palabras')).toBe('Mano')
+  })
+})
+
+describe('evolución', () => {
+  const hoy = new Date(2026, 11, 3, 12)
+  const en = (dias: number, r: ResultadoActividad) => ({ ...r, fecha: new Date(hoy.getTime() - dias * 86_400_000).toISOString() })
+
+  it('mira solo lo reciente y compara con lo anterior si tuvo rondas suficientes', () => {
+    const items = avanceConEvolucion(
+      [
+        en(40, resultado('caza-letras', [['P', 2], ['P', 2], ['P', 2], ['M', 2]])),
+        en(2, resultado('caza-letras', [['P', 1], ['P', 1], ['P', 1], ['M', 1]])),
+      ],
+      hoy,
+    )
+    expect(items.find((a) => a.item === 'P')).toMatchObject({ tasa: 1, antes: 0 })
+    expect(tendencia(items.find((a) => a.item === 'P')!)).toBe('sube')
+    // M tuvo una sola ronda antes: no hay con qué comparar.
+    expect(items.find((a) => a.item === 'M')?.antes).toBeUndefined()
+  })
+
+  it('sin partidas recientes queda vacío', () => {
+    expect(avanceConEvolucion([en(60, resultado('caza-letras', [['P', 1]]))], hoy)).toEqual([])
+  })
+})
+
+describe('por contenido', () => {
+  it('agrupa por contenido con sus OA y las actividades que jugó, sin la práctica', () => {
+    const grupos = avancePorContenido([
+      resultado('vocales-2', [['A', 1], ['E', 2]]),
+      resultado('vocales-1', [['I', 1]]),
+      resultado('choque-sonidos', [['PA', 1]]),
+      resultado('caza-letras', [['P', 1]]),
+    ])
+    expect(grupos).toHaveLength(1)
+    expect(grupos[0]).toMatchObject({ clave: 'vocales', partidas: 2, rondas: 3, primerIntento: 2, oa: ['OA 7', 'OA 3'] })
+    expect(grupos[0].actividades).toEqual(['Escucha y toca', '¿Con qué vocal?'])
+  })
+
+  it('primerIntento suma todas las rondas sin la práctica', () => {
+    expect(primerIntento([resultado('vocales-2', [['A', 1], ['E', 2]]), resultado('choque-sonidos', [['PA', 1]])])).toEqual({ rondas: 2, primer: 1, tasa: 0.5 })
   })
 })

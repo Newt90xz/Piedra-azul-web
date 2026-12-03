@@ -443,7 +443,9 @@ function terminanIgual(c: Contexto = {}): Ronda[] {
     const [fa, fb] = [silabaFinal(a), silabaFinal(otra)]
     return {
       tipo: 'elegir',
-      item: `-${MAYUS(fa)} y -${MAYUS(fb)}`,
+      // La terminación de la primera palabra, como en las otras de rimas: la
+      // pareja escuchada casi nunca se repite y no diría qué le cuesta.
+      item: `-${MAYUS(fa)}`,
       estimulo: { audio: `${a.texto}… ${otra.texto}` },
       opciones: SI_NO,
       correctaId: igual ? 'si' : 'no',
@@ -500,10 +502,11 @@ function empiezanIgual(c: Contexto = {}): Ronda[] {
     const otra = igual
       ? distractores(b, 1, [a], empiezaIgualQue(a), cercaniaDe((x) => primeraSilaba(x) !== primeraSilaba(a), c.nivel))[0]
       : distractores(b, 1, [a], (x) => conSonidoInicial(x) && inicialSuena(x) !== inicialSuena(a), cercaniaDe((x) => finalSuena(x) === finalSuena(a), c.nivel))[0]
-    const [ia, ib] = [inicial(a), inicial(otra)]
+    const ia = inicial(a)
     return {
       tipo: 'elegir',
-      item: `${MAYUS(ia)} y ${MAYUS(ib)}`,
+      // El sonido inicial de la primera palabra, como en «Busca el dibujo que empieza igual».
+      item: MAYUS(ia),
       estimulo: { audio: `${a.texto}… ${otra.texto}` },
       opciones: SI_NO,
       correctaId: igual ? 'si' : 'no',
@@ -1015,6 +1018,19 @@ export function nombreActividad(actividadId: string) {
   const paso = pasoDe(actividadId)
   if (paso) return `${paso.contenido.titulo} · ${paso.contenido.pasos[Number(paso.numero) - 1]?.titulo ?? `Actividad ${paso.numero}`}`
   return juegoConfigurable(actividadId)?.titulo ?? actividad(actividadId)?.titulo ?? actividadId
+}
+
+// De qué contenido (o actividad configurable) salió una partida, para agrupar
+// el avance por contenido y OA. undefined si ya no se conoce (actividades retiradas).
+export function origenActividad(actividadId: string) {
+  const paso = pasoDe(actividadId)
+  if (paso) {
+    const c = paso.contenido
+    return { clave: c.id, titulo: c.titulo, icono: c.icono, oa: [...c.oa] as string[], numero: Number(paso.numero), actividadDe: (n: number) => etiquetaPaso(c, n) }
+  }
+  const j = juegoConfigurable(actividadId)
+  if (j) return { clave: j.id, titulo: j.titulo, icono: j.icono, oa: [...j.oa] as string[], numero: undefined, actividadDe: () => j.titulo }
+  return undefined
 }
 
 // Categoría de lo que mide la actividad; undefined si no mide avance (cuentos) o no se conoce.

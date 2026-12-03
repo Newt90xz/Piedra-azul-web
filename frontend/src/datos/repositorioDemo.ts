@@ -1,4 +1,5 @@
-import { contenidosDePlan, pasosDeContenidos } from '../contenido/contenidos.ts'
+import { categoriaDe, contenidosDePlan, pasosDeContenidos, planDeSala } from '../contenido/contenidos.ts'
+import { partidaConExigencia } from '../contenido/exigencia.ts'
 import { nuevoId } from '../lib/id.ts'
 import { claveAlAzar } from '../contenido/claves.ts'
 import { PERSONAJES_BASE, personajeDesdeBase } from '../contenido/personaje.ts'
@@ -9,6 +10,7 @@ import type {
   Curso,
   Docente,
   Estudiante,
+  IntentoRonda,
   MensajeSala,
   MiembroSala,
   Observacion,
@@ -26,7 +28,8 @@ import { AJUSTES_POR_DEFECTO, type Repositorio } from './repositorio.ts'
 // Sirve para diseñar y probar las pantallas antes de conectar Supabase.
 
 // v5: plan por pasos y plantillas.
-const CLAVE = 'leer-para-todos/demo-v5'
+// v6: historial con las actividades actuales (antes, actividades retiradas).
+const CLAVE = 'leer-para-todos/demo-v6'
 const CLAVE_SESION = 'leer-para-todos/sesion'
 
 interface Estado {
@@ -54,7 +57,8 @@ const haceDias = (d: number, h = 10) => {
   const f = new Date()
   f.setDate(f.getDate() - d)
   f.setHours(h, 15, 0, 0)
-  return f.toISOString()
+  // Nunca en el futuro: si hoy aún no son las `h`, lo de hoy queda una hora antes de ahora.
+  return new Date(Math.min(f.getTime(), Date.now() - 3600_000)).toISOString()
 }
 
 // Claves de emojis: aparte del estado demo (que tiene versión) y creadas al
@@ -132,31 +136,54 @@ function semilla(): Estado {
     ajustes: { ...AJUSTES_POR_DEFECTO, reducirAnimaciones: i === 2 },
   }))
 
-  // Historial inventado para que el panel de avance tenga algo que mostrar.
-  const items = ['A', 'E', 'I', 'O', 'U', 'M', 'P', 'L', 'S', 'T']
-  const dificiles: Record<string, string[]> = { 'est-1': ['P'], 'est-2': ['L', 'S'], 'est-3': ['E', 'M'], 'est-6': ['T'] }
+  // Historial inventado para que el avance tenga algo que mostrar: partidas de
+  // las actividades actuales (armadas con sus generadores reales) de las
+  // últimas 6 semanas. A cada niño le cuestan algunos ítems y lo antiguo sale
+  // peor que lo reciente, para que se vea la evolución.
+  const ACTIVIDADES_DEMO = [
+    'vocales-2', 'vocales-3', 'silabas-m-2', 'rimas-1', 'escucho-1', 'silabas-m-3', 'rimas-3',
+    'largas-cortas-1', 'formo-palabras-3', 'conciencia-lexica-1', 'categorias-1', 'vocales-1', 'escucho-2', 'escribo-1',
+  ]
+  const dificiles: Record<string, string[]> = { 'est-1': ['P', 'PA', 'ME'], 'est-2': ['L', 'S', 'E'], 'est-3': ['E', 'MA', 'MI'], 'est-6': ['T', 'U'] }
   const resultados: ResultadoActividad[] = []
   const emociones: RegistroEmocion[] = []
   const ciclo = ['alegria', 'calma', 'alegria', 'tristeza', 'alegria', 'enojo'] as const
   estudiantes.forEach((e, n) => {
-    for (let d = 0; d < 9; d += 1 + (n % 2)) {
-      emociones.push({ id: id(), estudianteId: e.id, emocion: ciclo[(n + d) % ciclo.length], fecha: haceDias(d, 9) })
-      const rondas = [0, 1, 2, 3, 4].map((k) => {
-        const item = items[(n + d + k * 3) % items.length]
-        const cuesta = dificiles[e.id]?.includes(item)
-        const intentos = cuesta ? 2 + ((d + k) % 2) : 1 + ((n + d + k) % 4 === 0 ? 1 : 0)
-        return { item, intentos, acertada: intentos < 3 }
+    for (let d = 0, k = 0; d < 42; d += 1 + ((n + k) % 3), k++) {
+      if (d < 9) emociones.push({ id: id(), estudianteId: e.id, emocion: ciclo[(n + d) % ciclo.length], fecha: haceDias(d, 9) })
+      const actividadId = ACTIVIDADES_DEMO[(n + k) % ACTIVIDADES_DEMO.length]
+      const paso = planDeSala([{ juego: actividadId }])[0]
+      const generadas = partidaConExigencia(paso.generar, 'intermedio')
+      // Antes de las últimas 4 semanas le iba peor.
+      const aciertaAlPrimero = d >= 28 ? 0.55 : 0.82
+      const rondas: IntentoRonda[] = generadas.map((r) => {
+        const cuesta = dificiles[e.id]?.includes(r.item.replace(/^-/, ''))
+        const intentos = cuesta ? 2 + Math.floor(Math.random() * 2) : Math.random() < aciertaAlPrimero ? 1 : 2
+        const opciones = r.tipo === 'elegir' || r.tipo === 'oracion' ? r.opciones.filter((o) => o.id !== r.correctaId) : []
+        const otra = opciones[Math.floor(Math.random() * opciones.length)]
+        return {
+          item: r.item,
+          intentos,
+          acertada: intentos === 1,
+          error: intentos > 1 && otra ? (otra.texto && !/\p{Extended_Pictographic}/u.test(otra.texto) ? otra.texto : otra.audio) : undefined,
+          categoria: categoriaDe(actividadId),
+          tiempoMs: 2000 + Math.floor(Math.random() * 5000),
+          revelada: intentos > 2,
+        }
       })
-      const primeros = rondas.filter((r) => r.intentos === 1).length
+      // Como en Partida.tsx (Medio): 3, 2 o 1 estrellas y 10, 5 o 2 monedas por ronda.
+      const puntos = rondas.map((r) => Math.min(r.intentos, 3) - 1)
+      const promedio = puntos.reduce((s, p) => s + [3, 2, 1][p], 0) / Math.max(1, puntos.length)
       resultados.push({
         id: id(),
         estudianteId: e.id,
-        actividadId: d % 2 ? 'sonido-inicial' : 'caza-letras',
+        actividadId,
         fecha: haceDias(d, 10),
         duracionMs: 90_000 + ((n * 17 + d * 23) % 70) * 1000,
         rondas,
-        estrellas: primeros >= 4 ? 3 : primeros >= 2 ? 2 : 1,
-        monedas: primeros * 10 + (5 - primeros) * 3,
+        estrellas: promedio >= 2.5 ? 3 : promedio >= 1.75 ? 2 : 1,
+        monedas: puntos.reduce((s, p) => s + [10, 5, 2][p], 0),
+        contexto: { contenidoId: paso.contenido.id, paso: paso.numero, mecanica: generadas[0]?.tipo, practica: false, version: 1 },
       })
     }
   })

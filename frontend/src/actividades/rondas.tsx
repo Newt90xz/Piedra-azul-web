@@ -43,6 +43,10 @@ const tile = 'tarjeta-nino grid place-items-center rounded-3xl border-3 font-bol
 const normal = 'border-nino-azul bg-white'
 const MAYUS = (s: string) => s.toUpperCase()
 
+// Lo que se guarda como error: el texto de la opción o, si es un dibujo o un
+// emoji (👍 / 👎 en sí o no), lo que dice («Sí»): así se lee en los reportes y el PDF.
+const respuestaDe = (o: Opcion) => (o.texto && !/\p{Extended_Pictographic}/u.test(o.texto) ? o.texto : o.audio)
+
 // ---------- Elegir una opción (sonido inicial, caza de letras, sílaba inicial, ¿qué dice?, completar) ----------
 
 function RondaElegir({ ronda, resuelta, revelar, errores, mostrarPalabra, alIntentar }: PropsRonda<'elegir'>) {
@@ -56,7 +60,7 @@ function RondaElegir({ ronda, resuelta, revelar, errores, mostrarPalabra, alInte
     setDescartadas((d) => [...d, o.id])
     setSacudir(o.id)
     window.setTimeout(() => setSacudir(null), 450)
-    alIntentar(false, o.texto ?? o.audio)
+    alIntentar(false, respuestaDe(o))
   }
 
   const conImagen = ronda.opciones.some((o) => o.imagen)
@@ -499,7 +503,7 @@ function RondaOracion({ ronda, resuelta, revelar, alIntentar }: PropsRonda<'orac
     setDescartadas((d) => [...d, o.id])
     setSacudir(o.id)
     window.setTimeout(() => setSacudir(null), 450)
-    alIntentar(false, o.texto ?? o.audio)
+    alIntentar(false, respuestaDe(o))
   }
 
   const tocarPalabra = (i: number) => {

@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useSesion } from '../../app/Sesion.tsx'
 import { repo } from '../../datos/index.ts'
-import { UMBRAL_LE_CUESTA, avancePorItem, inicioSemana, porCategoria } from '../../lib/avance.ts'
+import { avancePorItem, inicioSemana, leCuesta, porCategoria } from '../../lib/avance.ts'
 import { avanceEn, enLinea } from '../../lib/clase.ts'
 import { useConsulta } from '../../lib/useConsulta.ts'
 import { AvisoError, BotonEnlace, IconoCaja, Tarjeta } from '../../ui/aula.tsx'
@@ -47,7 +47,7 @@ export default function Panel() {
       jugaron: new Set(semana.map((r) => r.estudianteId)).size,
       partidas: semana.length,
       // Por categoría: una letra no se compara con una rima o una palabra.
-      cuestan: porCategoria(avancePorItem(semana).filter((a) => a.tasa < UMBRAL_LE_CUESTA)).map((g) => ({ ...g, items: g.items.slice(0, POR_CATEGORIA) })),
+      cuestan: porCategoria(avancePorItem(semana).filter(leCuesta)).map((g) => ({ ...g, items: g.items.slice(0, POR_CATEGORIA) })),
     }
   }, [cursoId])
 

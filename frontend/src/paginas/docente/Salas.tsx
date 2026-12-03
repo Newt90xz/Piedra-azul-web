@@ -629,7 +629,7 @@ function Avisos({ datos, ejecutar }: { datos: Datos; ejecutar: Ejecutar }) {
               <span className="flex flex-wrap items-center gap-1.5 text-tinta-suave">
                 {paso && <IconoContenido c={paso.contenido} className="size-5 text-xs" />}
                 {paso ? `${paso.contenido.titulo} · ${etiquetaPaso(paso.contenido, paso.numero)}` : 'Actividad actual'} ·{' '}
-                <b className="text-[#9a4d00]">{p.repeticiones} intentos</b>
+                <b className="text-[#9a4d00]">intento {p.repeticiones + 1}</b>
               </span>
             </span>
             <span className="grid shrink-0 gap-1">
@@ -660,11 +660,20 @@ function Avisos({ datos, ejecutar }: { datos: Datos; ejecutar: Ejecutar }) {
 
 // Partidas seguidas, todas las rondas al primer intento, para sugerir subirle la dificultad.
 const SEGUIDAS_SIN_ERRORES = 3
+// La vista en vivo trae las partidas de hoy sin rondas (se repite cada 5 s);
+// esta sugerencia necesita las rondas y se revisa con menos frecuencia.
+const REFRESCO_VAN_BIEN_MS = 30_000
 
 // Niños a los que les va muy bien con su dificultad: sus últimas partidas de la
 // sala (desde que rige su dificultad) fueron todas sin un error. Se le sugiere a
 // la docente subírsela; «Ahora no» vuelve a mirar desde cero.
 function VanMuyBien({ datos, ejecutar }: { datos: Datos; ejecutar: Ejecutar }) {
+  const { cursoId } = useSesion()
+  const { datos: hoy, recargar } = useConsulta(() => repo.listarResultados({ cursoId, desde: inicioDia() }), [cursoId])
+  useEffect(() => {
+    const t = window.setInterval(() => !document.hidden && recargar(), REFRESCO_VAN_BIEN_MS)
+    return () => window.clearInterval(t)
+  })
   const sugeridos = datos.miembros.flatMap((m) => {
     const sala = datos.salas.find((s) => s.id === m.salaId)
     const e = datos.estudiantes.find((x) => x.id === m.estudianteId)
@@ -674,10 +683,11 @@ function VanMuyBien({ datos, ejecutar }: { datos: Datos; ejecutar: Ejecutar }) {
     if (!actual) return []
     const dificultad = dificultadDe(e, actual.exigencia)
     if (dificultad === 'avanzado') return []
-    const desde = e.ajustes.dificultadDesde ?? ''
-    const ultimas = datos.resultadosHoy
-      .filter((r) => r.estudianteId === e.id && r.fecha > desde && plan.some((x) => x.actividadId === r.actividadId))
-      .sort((a, b) => b.fecha.localeCompare(a.fecha))
+    // Como fecha y no como texto: el servidor puede devolver «+00:00» en vez de «Z».
+    const desde = new Date(e.ajustes.dificultadDesde ?? 0).getTime()
+    const ultimas = (hoy ?? [])
+      .filter((r) => r.estudianteId === e.id && new Date(r.fecha).getTime() > desde && plan.some((x) => x.actividadId === r.actividadId))
+      .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
       .slice(0, SEGUIDAS_SIN_ERRORES)
     if (ultimas.length < SEGUIDAS_SIN_ERRORES || !ultimas.every((r) => r.rondas.length > 0 && r.rondas.every((x) => x.intentos === 1))) return []
     return [{ e, sala, dificultad }]

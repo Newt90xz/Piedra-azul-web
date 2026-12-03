@@ -147,7 +147,9 @@ export function Partida({
       if ('pista' in ronda) hablar(intentos < revelarTras ? ronda.pista : '¡Mira! Es esta. ¡Tócala!')
       return
     }
-    const p = practica ? PRACTICA : PUNTAJE[Math.min(intentos, 3) - 1]
+    // Con la respuesta ya iluminada vale lo mínimo, aunque en Fácil se ilumine
+    // tras un solo error (exigencia.ts: PUNTAJE).
+    const p = practica ? PRACTICA : intentos > revelarTras ? PUNTAJE[2] : PUNTAJE[Math.min(intentos, 3) - 1]
     const nuevaRacha = !practica && intentos === 1 ? racha + 1 : 0
     setRacha(nuevaRacha)
     const bono = nuevaRacha >= 3 ? BONO_RACHA : 0

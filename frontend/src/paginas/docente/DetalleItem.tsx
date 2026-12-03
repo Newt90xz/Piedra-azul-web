@@ -1,7 +1,8 @@
 import { PALABRAS, quitarTildes } from '../../contenido/banco.ts'
 import { nombreActividad } from '../../contenido/contenidos.ts'
 import type { Estudiante, ResultadoActividad } from '../../dominio/tipos.ts'
-import { detalleItem, fechaCorta, respuestaLegible, type AvanceItem } from '../../lib/avance.ts'
+import { detalleItem, estadoItem, fechaCorta, respuestaLegible, type AvanceItem } from '../../lib/avance.ts'
+import type { Categoria } from '../../contenido/actividades.ts'
 import { Avatar } from '../../ui/Avatar.tsx'
 
 // Lo que se ve al tocar una palabra, sílaba o sonido en el avance: sus sílabas
@@ -19,7 +20,7 @@ export function DetalleItem({
 }) {
   const d = detalleItem(resultados, item.categoria, item.item)
   const palabra = PALABRAS.find((w) => quitarTildes(w.texto) === quitarTildes(item.item.toLowerCase()))
-  const conteo = item.categoria === 'conteo'
+  const { categoria } = item
 
   return (
     <div className="grid gap-4 rounded-2xl border border-borde bg-fondo p-4 text-sm">
@@ -44,7 +45,7 @@ export function DetalleItem({
           <ul className="flex flex-wrap gap-2">
             {d.errores.map((e) => (
               <li key={e.respuesta} className="flex items-center gap-1.5 rounded-lg bg-[#fdf1e4] px-2.5 py-1 text-[#9a4d00]">
-                <b className="font-escolar text-base">{respuestaLegible(e.respuesta, conteo)}</b>
+                <b className="font-escolar text-base">{respuestaLegible(e.respuesta, categoria)}</b>
                 <span className="text-xs font-semibold">× {e.veces}</span>
               </li>
             ))}
@@ -53,7 +54,7 @@ export function DetalleItem({
       </div>
 
       {estudiantes ? (
-        <PorNino detalle={d} estudiantes={estudiantes} conteo={conteo} />
+        <PorNino detalle={d} estudiantes={estudiantes} categoria={categoria} />
       ) : (
         <div>
           <h4 className="mb-1.5 font-bold text-tinta">Últimas rondas</h4>
@@ -63,7 +64,8 @@ export function DetalleItem({
                 <span className={`size-2 rounded-full ${h.intentos === 1 ? 'bg-menta' : 'bg-[#e8a35c]'}`} aria-hidden="true" />
                 <span>{fechaCorta(h.fecha)}</span>·<span>{nombreActividad(h.actividadId)}</span>·
                 <b className="text-tinta">{h.intentos === 1 ? 'al primer intento' : `${h.intentos} intentos`}</b>
-                {h.error && <span>(dijo {respuestaLegible(h.error, conteo)})</span>}
+                {h.revelada && <span>con la respuesta iluminada</span>}
+                {h.error && <span>(respondió {respuestaLegible(h.error, categoria)})</span>}
               </li>
             ))}
           </ul>
@@ -73,7 +75,7 @@ export function DetalleItem({
   )
 }
 
-function PorNino({ detalle, estudiantes, conteo }: { detalle: ReturnType<typeof detalleItem>; estudiantes: Estudiante[]; conteo: boolean }) {
+function PorNino({ detalle, estudiantes, categoria }: { detalle: ReturnType<typeof detalleItem>; estudiantes: Estudiante[]; categoria: Categoria }) {
   const filas = estudiantes
     .map((e) => {
       const propias = detalle.historial.filter((h) => h.estudianteId === e.id)
@@ -90,10 +92,10 @@ function PorNino({ detalle, estudiantes, conteo }: { detalle: ReturnType<typeof 
           <li key={e.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-2.5 py-1.5">
             <Avatar estudiante={e} className="size-7 text-base" />
             <span className="min-w-24 flex-1 font-semibold text-tinta">{e.nombre}</span>
-            <span className={primer / rondas < 0.6 ? 'font-bold text-[#9a4d00]' : 'text-tinta-suave'}>
+            <span className={estadoItem({ rondas, tasa: primer / rondas }) === 'cuesta' ? 'font-bold text-[#9a4d00]' : 'text-tinta-suave'}>
               {Math.round((primer / rondas) * 100)}% de {rondas}
             </span>
-            {ultimoError && <span className="text-tinta-suave">· dijo {respuestaLegible(ultimoError, conteo)}</span>}
+            {ultimoError && <span className="text-tinta-suave">· respondió {respuestaLegible(ultimoError, categoria)}</span>}
           </li>
         ))}
       </ul>

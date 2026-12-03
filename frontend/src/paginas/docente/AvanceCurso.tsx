@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { useSesion } from '../../app/Sesion.tsx'
 import { repo } from '../../datos/index.ts'
 import type { Estudiante, ResultadoActividad } from '../../dominio/tipos.ts'
-import { EMOCIONES, UMBRAL_LE_CUESTA, avancePorItem, inicioSemana, minutos, porCategoria } from '../../lib/avance.ts'
+import { EMOCIONES, MIN_RONDAS, avancePorItem, inicioSemana, leCuesta, minutos, porCategoria, primerIntento } from '../../lib/avance.ts'
+import { enQueVa, type EnQueVa } from '../../lib/clase.ts'
 import { capitalizar } from '../../lib/texto.ts'
 import { useConsulta } from '../../lib/useConsulta.ts'
 import { Avatar } from '../../ui/Avatar.tsx'
@@ -18,12 +19,22 @@ export default function AvanceCurso() {
   const [generando, setGenerando] = useState(false)
   const [falloPdf, setFalloPdf] = useState(false)
   const { datos, error, recargar } = useConsulta(async () => {
-    const [estudiantes, semana, emociones] = await Promise.all([
+    const [estudiantes, semana, emociones, salas, miembros, progreso] = await Promise.all([
       repo.listarEstudiantes(cursoId),
       repo.listarResultados({ cursoId, desde: inicioSemana() }),
       repo.ultimasEmociones(cursoId),
+      repo.listarSalas(cursoId),
+      repo.listarMiembros(cursoId),
+      repo.listarProgreso(cursoId),
     ])
-    return { estudiantes, semana, emocionDe: new Map(emociones.map((e) => [e.estudianteId, e.emocion])) }
+    // En qué va cada niño en su sala (lo mismo que se ve en Salas).
+    const enQueVaDe = new Map<string, EnQueVa>()
+    for (const m of miembros) {
+      const sala = salas.find((s) => s.id === m.salaId)
+      const e = estudiantes.find((x) => x.id === m.estudianteId)
+      if (sala && e) enQueVaDe.set(e.id, enQueVa(sala, progreso.find((p) => p.estudianteId === e.id), e))
+    }
+    return { estudiantes, semana, emocionDe: new Map(emociones.map((e) => [e.estudianteId, e.emocion])), enQueVaDe }
   }, [cursoId])
 
   const semana = datos?.semana ?? []
@@ -34,7 +45,7 @@ export default function AvanceCurso() {
     setFalloPdf(false)
     try {
       const { descargarAvancePdf } = await import('../../lib/pdfAvance.ts')
-      await descargarAvancePdf({ curso: cursos?.find((c) => c.id === cursoId)?.nombre ?? 'Curso', ...datos })
+      await descargarAvancePdf({ curso: cursos?.find((c) => c.id === cursoId)?.nombre ?? 'Curso', estudiantes: datos.estudiantes, semana: datos.semana, emocionDe: datos.emocionDe })
     } catch (e) {
       console.warn('[pdf] No se pudo generar.', e)
       setFalloPdf(true)
@@ -47,7 +58,7 @@ export default function AvanceCurso() {
       <Encabezado
         antetitulo="Seguimiento"
         titulo="Avance del curso"
-        descripcion="Participación de esta semana (desde el lunes) y última emoción registrada. El informe de cada estudiante incluye todo su historial."
+        descripcion="Participación de esta semana (desde el lunes), cuántas rondas resolvió al primer intento, en qué va en su sala y su última emoción. El informe de cada estudiante incluye todo su historial."
         accion={
           <Boton variante="secundario" disabled={!datos || generando} onClick={() => void descargar()}>
             <Icono nombre="descargar" /> {generando ? 'Generando…' : 'PDF del curso'}
@@ -61,13 +72,14 @@ export default function AvanceCurso() {
       )}
       {error && <AvisoError alReintentar={recargar} />}
       <Tarjeta className={`overflow-x-auto p-0 ${error ? 'hidden' : ''}`}>
-        <table className="w-full min-w-[640px] text-left">
+        <table className="w-full min-w-[760px] text-left">
           <thead className="border-b border-borde text-sm text-tinta-suave">
             <tr>
               <th scope="col" className="px-6 py-4 font-semibold">Estudiante</th>
               <th scope="col" className="px-4 py-4 font-semibold">Partidas</th>
               <th scope="col" className="px-4 py-4 font-semibold">Minutos</th>
-              <th scope="col" className="px-4 py-4 font-semibold">Estrellas promedio</th>
+              <th scope="col" className="px-4 py-4 font-semibold">Al primer intento</th>
+              <th scope="col" className="px-4 py-4 font-semibold">En su sala</th>
               <th scope="col" className="px-4 py-4 font-semibold">Última emoción</th>
               <th scope="col" className="px-4 py-4 font-semibold">Informe</th>
             </tr>
@@ -75,7 +87,7 @@ export default function AvanceCurso() {
           <tbody>
             {datos?.estudiantes.map((e) => {
               const propias = semana.filter((r) => r.estudianteId === e.id)
-              const prom = propias.length ? propias.reduce((s, r) => s + r.estrellas, 0) / propias.length : 0
+              const primer = primerIntento(propias)
               const emocion = datos.emocionDe.get(e.id)
               return (
                 <tr key={e.id} className="border-b border-borde last:border-0">
@@ -87,7 +99,18 @@ export default function AvanceCurso() {
                   </th>
                   <td className="px-4 py-3">{propias.length}</td>
                   <td className="px-4 py-3">{propias.length ? minutos(propias.reduce((s, r) => s + r.duracionMs, 0)) : 0}</td>
-                  <td className="px-4 py-3">{propias.length ? `${prom.toFixed(1)} ★` : '—'}</td>
+                  <td className="px-4 py-3">
+                    {primer.rondas === 0 ? (
+                      '—'
+                    ) : (
+                      <span className={leCuesta(primer) ? 'font-semibold text-[#9a4d00]' : ''}>
+                        {Math.round(primer.tasa * 100)}% <span className="text-sm text-tinta-suave">de {primer.rondas}</span>
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-sm">
+                    <EnSala estado={datos.enQueVaDe.get(e.id)} />
+                  </td>
                   <td className="px-4 py-3">
                     {emocion ? (
                       <span className="inline-flex items-center gap-2 rounded-lg px-2.5 py-1 text-sm" style={{ background: EMOCIONES[emocion].color }}>
@@ -116,12 +139,12 @@ export default function AvanceCurso() {
 // sonido se ve con qué se confunden y a qué niños les cuesta.
 function LeCuesta({ semana, estudiantes }: { semana: ResultadoActividad[]; estudiantes: Estudiante[] }) {
   const [abierto, setAbierto] = useState<string | null>(null)
-  const grupos = porCategoria(avancePorItem(semana).filter((a) => a.tasa < UMBRAL_LE_CUESTA))
+  const grupos = porCategoria(avancePorItem(semana).filter(leCuesta))
 
   return (
     <Tarjeta className="mt-6">
       <h2 className="text-lg font-bold">Lo que más le cuesta al curso</h2>
-      <p className="mb-4 text-sm text-tinta-suave">Menos del 60 % al primer intento esta semana. Toca uno para ver el detalle por niño.</p>
+      <p className="mb-4 text-sm text-tinta-suave">Menos del 60 % al primer intento esta semana, en al menos {MIN_RONDAS} rondas. Toca uno para ver el detalle por niño.</p>
       {grupos.length === 0 && <p className="text-tinta-suave">Nada por ahora.</p>}
       <div className="grid gap-5">
         {grupos.map((g) => (
@@ -158,5 +181,20 @@ function LeCuesta({ semana, estudiantes }: { semana: ResultadoActividad[]; estud
         ))}
       </div>
     </Tarjeta>
+  )
+}
+
+// En qué va el niño en su sala, en corto.
+function EnSala({ estado }: { estado: EnQueVa | undefined }) {
+  if (!estado) return <span className="text-tinta-suave">Sin sala</span>
+  if (estado.tipo === 'recreo') return <span className="text-tinta-suave">En el recreo</span>
+  if (estado.tipo === 'sin-plan') return <span className="text-tinta-suave">Sala sin actividades</span>
+  if (estado.tipo === 'termino') return <span className="font-semibold text-menta-oscuro">✓ Terminó</span>
+  return (
+    <span title={`${estado.contenido} · ${estado.actividad}`}>
+      Actividad {estado.numero} de {estado.total}
+      {estado.intento > 1 && <span className="text-tinta-suave"> · intento {estado.intento}</span>}
+      {estado.necesitaAyuda && <b className="ml-1 rounded-full bg-[#fdf1e4] px-1.5 text-[#9a4d00]">🙋 Apoyo</b>}
+    </span>
   )
 }

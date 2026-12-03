@@ -1,16 +1,21 @@
 import type { jsPDF } from 'jspdf'
+import type { Categoria } from '../contenido/actividades.ts'
 import { nombreActividad } from '../contenido/contenidos.ts'
 import type { Emocion, Estudiante, Observacion, RegistroEmocion, ResultadoActividad } from '../dominio/tipos.ts'
 import {
   EMOCIONES,
+  MIN_RONDAS,
   UMBRAL_LE_CUESTA,
   avancePorItem,
   deEstaSemana,
   detalleItem,
+  estadoItem,
   fechaCorta,
   inicioSemana,
+  leCuesta,
   minutos,
   porCategoria,
+  primerIntento,
   respuestaLegible,
 } from './avance.ts'
 import { capitalizar } from './texto.ts'
@@ -30,8 +35,14 @@ const FONDO_NARANJO: Color = [253, 241, 228]
 const MARGEN = 15
 
 const fechaLarga = (d: Date) => d.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })
-const promedio = (rs: ResultadoActividad[]) => (rs.length ? rs.reduce((s, r) => s + r.estrellas, 0) / rs.length : 0)
+// «72 % de 40 rondas» al primer intento, o un guion si no jugó.
+const alPrimerIntento = (rs: ResultadoActividad[]) => {
+  const p = primerIntento(rs)
+  return p.rondas ? `${Math.round(p.tasa * 100)} % de ${p.rondas}` : '—'
+}
 const minutosDe = (rs: ResultadoActividad[]) => (rs.length ? minutos(rs.reduce((s, r) => s + r.duracionMs, 0)) : 0)
+
+const ESTADO_PDF = { cuesta: 'Le cuesta', logrado: 'Logrado', pocas: 'Pocas rondas' } as const
 
 // ---------- Piezas comunes ----------
 
@@ -149,7 +160,7 @@ export async function descargarAvancePdf({ curso, estudiantes, semana, emocionDe
   autoTable(doc, {
     startY: seccion(doc, alto, 'Participación de la semana', 56),
     margin: { left: MARGEN, right: MARGEN },
-    head: [['Estudiante', 'Partidas', 'Minutos', 'Estrellas promedio', 'Última emoción']],
+    head: [['Estudiante', 'Partidas', 'Minutos', 'Al primer intento', 'Última emoción']],
     body: estudiantes.map((e) => {
       const propias = semana.filter((r) => r.estudianteId === e.id)
       const emocion = emocionDe.get(e.id)
@@ -157,7 +168,7 @@ export async function descargarAvancePdf({ curso, estudiantes, semana, emocionDe
         e.activo ? e.nombre : `${e.nombre} (desactivado)`,
         String(propias.length),
         String(minutosDe(propias)),
-        propias.length ? `${promedio(propias).toFixed(1)} de 3` : '—',
+        alPrimerIntento(propias),
         emocion ? EMOCIONES[emocion].texto : '—',
       ]
     }),
@@ -166,13 +177,13 @@ export async function descargarAvancePdf({ curso, estudiantes, semana, emocionDe
   })
 
   // Lo que más le cuesta: cada ítem bajo el umbral, a quién le cuesta y con qué se confunden.
-  const grupos = porCategoria(avancePorItem(semana).filter((a) => a.tasa < UMBRAL_LE_CUESTA))
+  const grupos = porCategoria(avancePorItem(semana).filter(leCuesta))
   const y = seccion(
     doc,
     alto,
     'Lo que más le cuesta al curso',
     finalY() + 12,
-    `Menos del ${Math.round(UMBRAL_LE_CUESTA * 100)} % de las rondas resueltas al primer intento esta semana.`,
+    `Menos del ${Math.round(UMBRAL_LE_CUESTA * 100)} % de las rondas resueltas al primer intento esta semana, en al menos ${MIN_RONDAS} rondas.`,
   )
   if (grupos.length === 0) textoSuave(doc, 'Nada por ahora.', y)
   else
@@ -186,16 +197,16 @@ export async function descargarAvancePdf({ curso, estudiantes, semana, emocionDe
           const porNino = estudiantes
             .map((e) => {
               const propias = d.historial.filter((h) => h.estudianteId === e.id)
-              return { e, tasa: propias.length ? propias.filter((h) => h.intentos === 1).length / propias.length : 1 }
+              return { e, rondas: propias.length, tasa: propias.length ? propias.filter((h) => h.intentos === 1).length / propias.length : 1 }
             })
-            .filter((x) => x.tasa < UMBRAL_LE_CUESTA)
+            .filter(leCuesta)
             .sort((p, q) => p.tasa - q.tasa)
           return [
             g.titulo,
             capitalizar(a.item),
             `${Math.round(a.tasa * 100)} % de ${a.rondas}`,
             porNino.map((x) => `${x.e.nombre} (${Math.round(x.tasa * 100)} %)`).join(', ') || '—',
-            errores(d, a.categoria === 'conteo'),
+            errores(d, a.categoria),
           ]
         }),
       ),
@@ -206,10 +217,10 @@ export async function descargarAvancePdf({ curso, estudiantes, semana, emocionDe
   pieYGuardar(doc, ancho, alto, hoy, `avance-${sinTildes(curso)}`)
 }
 
-const errores = (d: ReturnType<typeof detalleItem>, conteo: boolean) =>
+const errores = (d: ReturnType<typeof detalleItem>, categoria: Categoria) =>
   d.errores
     .slice(0, 4)
-    .map((er) => `${respuestaLegible(er.respuesta, conteo)} ×${er.veces}`)
+    .map((er) => `${respuestaLegible(er.respuesta, categoria)} ×${er.veces}`)
     .join(', ') || '—'
 
 // ---------- Informe de un estudiante (todo su historial) ----------
@@ -241,7 +252,7 @@ export async function descargarEstudiantePdf({ curso, estudiante, resultados, em
     [
       [String(resultados.length), 'partidas en total'],
       [String(minutosDe(resultados)), 'minutos jugados'],
-      [resultados.length ? `${promedio(resultados).toFixed(1)} de 3` : '—', 'estrellas promedio'],
+      [primerIntento(resultados).rondas ? `${Math.round(primerIntento(resultados).tasa * 100)} %` : '—', 'rondas al primer intento'],
       [String(semana.length), 'partidas esta semana'],
     ],
     40,
@@ -269,7 +280,13 @@ export async function descargarEstudiantePdf({ curso, estudiante, resultados, em
 
   // Avance por letra, sílaba o palabra, de lo más difícil a lo más fácil.
   const items = avancePorItem(resultados)
-  y = seccion(doc, alto, 'Avance por categoría', y + 6, 'Porcentaje de rondas resueltas al primer intento, de lo más difícil a lo más fácil.')
+  y = seccion(
+    doc,
+    alto,
+    'Avance por categoría',
+    y + 6,
+    `Porcentaje de rondas resueltas al primer intento, de lo más difícil a lo más fácil. Con menos de ${MIN_RONDAS} rondas aún no se sabe si le cuesta.`,
+  )
   if (items.length === 0) y = textoSuave(doc, 'Todavía no hay partidas registradas.', y)
   else {
     autoTable(doc, {
@@ -282,8 +299,8 @@ export async function descargarEstudiantePdf({ curso, estudiante, resultados, em
           capitalizar(a.item),
           `${Math.round(a.tasa * 100)} %`,
           String(a.rondas),
-          a.tasa < UMBRAL_LE_CUESTA ? 'Le cuesta' : 'Logrado',
-          errores(detalleItem(resultados, a.categoria, a.item), a.categoria === 'conteo'),
+          ESTADO_PDF[estadoItem(a)],
+          errores(detalleItem(resultados, a.categoria, a.item), a.categoria),
         ]),
       ),
       ...ESTILO_TABLA,

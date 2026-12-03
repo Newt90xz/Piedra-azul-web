@@ -1,9 +1,24 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useSesion } from '../../app/Sesion.tsx'
-import { nombreActividad } from '../../contenido/contenidos.ts'
+import { OA, nombreActividad, type CodigoOA } from '../../contenido/contenidos.ts'
 import { repo } from '../../datos/index.ts'
-import { EMOCIONES, UMBRAL_LE_CUESTA, avancePorItem, deEstaSemana, fechaCorta, minutos, porCategoria } from '../../lib/avance.ts'
+import {
+  DIAS_RECIENTES,
+  EMOCIONES,
+  MIN_RONDAS,
+  avanceConEvolucion,
+  avancePorContenido,
+  corteReciente,
+  deEstaSemana,
+  estadoItem,
+  fechaCorta,
+  minutos,
+  porCategoria,
+  primerIntento,
+  tendencia,
+} from '../../lib/avance.ts'
+import { enQueVa, type EnQueVa } from '../../lib/clase.ts'
 import { capitalizar } from '../../lib/texto.ts'
 import { useConsulta } from '../../lib/useConsulta.ts'
 import { Avatar } from '../../ui/Avatar.tsx'
@@ -45,11 +60,13 @@ export default function FichaEstudiante() {
   const navegar = useNavigate()
   const [falloSala, setFalloSala] = useState(false)
   const { datos: estudiante, error, recargar } = useConsulta(() => repo.obtenerEstudiante(id), [id])
-  const { datos: sala, recargar: recargarSala } = useConsulta(async () => {
-    const [miembros, salas] = await Promise.all([repo.listarMiembros(cursoId), repo.listarSalas(cursoId)])
+  const { datos: enSala, recargar: recargarSala } = useConsulta(async () => {
+    const [miembros, salas, progreso] = await Promise.all([repo.listarMiembros(cursoId), repo.listarSalas(cursoId), repo.listarProgreso(cursoId)])
     const miembro = miembros.find((m) => m.estudianteId === id)
-    return (miembro && salas.find((x) => x.id === miembro.salaId)) ?? null
+    const sala = (miembro && salas.find((x) => x.id === miembro.salaId)) ?? null
+    return sala && { sala, progreso: progreso.find((p) => p.estudianteId === id) }
   }, [id, cursoId])
+  const sala = enSala?.sala
 
   if (error && !estudiante) return <AvisoError alReintentar={recargar} />
   if (estudiante === undefined) return null
@@ -83,6 +100,7 @@ export default function FichaEstudiante() {
               {falloSala && <span role="alert" className="text-[#b42318]">No se pudo sacar. Intenta otra vez.</span>}
             </p>
           )}
+          {enSala && <EnQueVaAhora estado={enQueVa(enSala.sala, enSala.progreso, estudiante)} />}
         </div>
         <BotonInforme estudiante={estudiante} />
       </div>
@@ -124,9 +142,35 @@ export default function FichaEstudiante() {
   )
 }
 
+// Lo mismo que se ve de este niño en Salas: en qué actividad va, en qué intento
+// y con qué dificultad. Solo lectura.
+function EnQueVaAhora({ estado }: { estado: EnQueVa }) {
+  if (estado.tipo === 'recreo') return <p className="mt-1 text-sm text-tinta-suave">Está en el recreo.</p>
+  if (estado.tipo === 'sin-plan') return <p className="mt-1 text-sm text-tinta-suave">La sala aún no tiene actividades.</p>
+  if (estado.tipo === 'termino')
+    return <p className="mt-1 text-sm font-semibold text-menta-oscuro">✓ Terminó las actividades de la sala{estado.pasa ? ' y pasa a la siguiente.' : '; espera la siguiente sala.'}</p>
+  return (
+    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-tinta-suave">
+      <span>
+        Va en <b className="text-tinta">{estado.contenido} · {estado.actividad}</b> (actividad {estado.numero} de {estado.total})
+      </span>
+      {estado.intento > 1 && <span>· intento {estado.intento}</span>}
+      <span>
+        · Dificultad {estado.dificultad}
+        {estado.dificultadPropia ? ' (fijada para este estudiante)' : ' (la de la sala)'}
+      </span>
+      {estado.necesitaAyuda && <b className="rounded-full bg-[#fdf1e4] px-2 text-[#9a4d00]">🙋 Necesita apoyo</b>}
+    </p>
+  )
+}
+
+const FLECHA = { sube: '↑', baja: '↓', igual: '=' } as const
+
 function Avance({ estudianteId }: { estudianteId: string }) {
   // Ítem abierto («categoria|item»): muestra con qué se confundió y sus últimas rondas.
   const [abierto, setAbierto] = useState<string | null>(null)
+  // Categorías en que la docente desplegó los ítems de pocas rondas.
+  const [conPocas, setConPocas] = useState<Set<string>>(() => new Set())
   const { datos, error, recargar } = useConsulta(
     async () => {
       const [resultados, emociones] = await Promise.all([repo.listarResultados({ estudianteId }), repo.listarEmociones(estudianteId)])
@@ -136,8 +180,14 @@ function Avance({ estudianteId }: { estudianteId: string }) {
   )
   if (error) return <AvisoError alReintentar={recargar} />
   if (!datos) return null
-  const items = avancePorItem(datos.resultados)
+  const items = avanceConEvolucion(datos.resultados)
+  const soloAntiguas = items.length === 0 && datos.resultados.length > 0
+  // El detalle de un ítem cuenta las mismas rondas que su porcentaje.
+  const corte = corteReciente()
+  const recientes = datos.resultados.filter((r) => new Date(r.fecha) >= corte)
   const semana = deEstaSemana(datos.resultados)
+  const resumenSemana = primerIntento(semana)
+  const contenidos = avancePorContenido(datos.resultados)
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
@@ -161,55 +211,97 @@ function Avance({ estudianteId }: { estudianteId: string }) {
       <Tarjeta>
         <h2 className="text-lg font-bold">Avance por categoría</h2>
         <p className="mb-5 text-sm text-tinta-suave">
-          % al primer intento, de más difícil a más fácil. Toca una palabra, sílaba o sonido para ver con qué se confunde.
+          Últimas {DIAS_RECIENTES / 7} semanas: % de rondas resueltas al primer intento, de lo más difícil a lo más fácil. Con menos de {MIN_RONDAS} rondas aún no se
+          sabe si le cuesta. Toca una palabra, sílaba o sonido para ver con qué se confunde.
         </p>
-        {items.length === 0 && <p className="text-tinta-suave">Todavía no hay partidas registradas.</p>}
+        {items.length === 0 && (
+          <p className="text-tinta-suave">
+            {soloAntiguas ? `No jugó en las últimas ${DIAS_RECIENTES / 7} semanas. El informe PDF trae todo su historial.` : 'Todavía no hay partidas registradas.'}
+          </p>
+        )}
         {/* Columnas compartidas (subgrid) por todos los grupos: la del ítem toma el
             ancho del más largo («La más larga», «unicornio») y las barras quedan
             alineadas. En pantallas angostas «Le cuesta» baja de línea antes que partir palabras. */}
         <div className="grid grid-cols-[minmax(5.5rem,max-content)_minmax(4rem,1fr)_auto] gap-x-3 gap-y-5">
-          {porCategoria(items).map((g) => (
-            <section key={g.categoria} aria-labelledby={`avance-${g.categoria}`} className="col-span-3 grid grid-cols-subgrid gap-y-3">
-              <h3 id={`avance-${g.categoria}`} className="col-span-3 text-sm font-bold text-tinta-suave">
-                {g.titulo}
-              </h3>
-              <ul className="col-span-3 grid grid-cols-subgrid items-center gap-y-3">
-                {g.items.map((a) => {
-                  const cuesta = a.tasa < UMBRAL_LE_CUESTA
-                  const clave = `${a.categoria}|${a.item}`
-                  const verDetalle = abierto === clave
-                  return (
-                    <li key={a.item} className="col-span-3 grid grid-cols-subgrid items-center gap-y-2">
-                      <button
-                        type="button"
-                        aria-expanded={verDetalle}
-                        onClick={() => setAbierto(verDetalle ? null : clave)}
-                        className={`max-w-44 rounded-lg text-left font-escolar font-bold break-words underline decoration-borde decoration-2 underline-offset-4 hover:decoration-menta ${a.item.length > 3 ? 'text-lg leading-tight' : 'text-2xl'}`}
-                      >
-                        {capitalizar(a.item)}
-                      </button>
-                      <span className="h-3.5 overflow-hidden rounded-full bg-fondo" aria-hidden="true">
-                        <span className={`block h-full rounded-full ${cuesta ? 'bg-[#e8a35c]' : 'bg-menta'}`} style={{ width: `${Math.max(4, a.tasa * 100)}%` }} />
-                      </span>
-                      <span className="text-sm">
-                        <span className="whitespace-nowrap">
-                          <b>{Math.round(a.tasa * 100)}%</b> <span className="text-tinta-suave">de {a.rondas}</span>
+          {porCategoria(items).map((g) => {
+            // Los de pocas rondas (van al final) quedan plegados: aún no dicen nada.
+            const pocas = g.items.filter((a) => estadoItem(a) === 'pocas').length
+            const verPocas = conPocas.has(g.categoria)
+            const visibles = verPocas ? g.items : g.items.filter((a) => estadoItem(a) !== 'pocas')
+            return (
+              <section key={g.categoria} aria-labelledby={`avance-${g.categoria}`} className="col-span-3 grid grid-cols-subgrid gap-y-3">
+                <h3 id={`avance-${g.categoria}`} className="col-span-3 text-sm font-bold text-tinta-suave">
+                  {g.titulo}
+                </h3>
+                <ul className="col-span-3 grid grid-cols-subgrid items-center gap-y-3">
+                  {visibles.map((a) => {
+                    const estado = estadoItem(a)
+                    const cuesta = estado === 'cuesta'
+                    const cambio = tendencia(a)
+                    const clave = `${a.categoria}|${a.item}`
+                    const verDetalle = abierto === clave
+                    return (
+                      <li key={a.item} className="col-span-3 grid grid-cols-subgrid items-center gap-y-2">
+                        <button
+                          type="button"
+                          aria-expanded={verDetalle}
+                          onClick={() => setAbierto(verDetalle ? null : clave)}
+                          className={`max-w-44 rounded-lg text-left font-escolar font-bold break-words underline decoration-borde decoration-2 underline-offset-4 hover:decoration-menta ${a.item.length > 3 ? 'text-lg leading-tight' : 'text-2xl'}`}
+                        >
+                          {capitalizar(a.item)}
+                        </button>
+                        <span className="h-3.5 overflow-hidden rounded-full bg-fondo" aria-hidden="true">
+                          <span
+                            className={`block h-full rounded-full ${cuesta ? 'bg-[#e8a35c]' : estado === 'pocas' ? 'bg-borde' : 'bg-menta'}`}
+                            style={{ width: `${Math.max(4, a.tasa * 100)}%` }}
+                          />
                         </span>
-                        {cuesta && (
-                          <span className="ml-1 inline-block rounded-md bg-[#fdf1e4] px-1.5 py-0.5 text-xs font-bold whitespace-nowrap text-[#9a4d00]">Le cuesta</span>
+                        <span className="text-sm">
+                          <span className="whitespace-nowrap">
+                            <b>{Math.round(a.tasa * 100)}%</b> <span className="text-tinta-suave">de {a.rondas}</span>
+                          </span>
+                          {cuesta && (
+                            <span className="ml-1 inline-block rounded-md bg-[#fdf1e4] px-1.5 py-0.5 text-xs font-bold whitespace-nowrap text-[#9a4d00]">Le cuesta</span>
+                          )}
+                          {estado === 'pocas' && <span className="ml-1 inline-block text-xs whitespace-nowrap text-tinta-suave">pocas rondas</span>}
+                          {cambio && a.antes !== undefined && (
+                            <span
+                              className={`ml-1 inline-block text-xs font-semibold whitespace-nowrap ${cambio === 'sube' ? 'text-menta-oscuro' : cambio === 'baja' ? 'text-[#9a4d00]' : 'text-tinta-suave'}`}
+                              title={`Antes de las últimas ${DIAS_RECIENTES / 7} semanas: ${Math.round(a.antes * 100)} %`}
+                            >
+                              {FLECHA[cambio]} antes {Math.round(a.antes * 100)}%
+                            </span>
+                          )}
+                        </span>
+                        {verDetalle && (
+                          <div className="col-span-3">
+                            <DetalleItem resultados={recientes} item={a} />
+                          </div>
                         )}
-                      </span>
-                      {verDetalle && (
-                        <div className="col-span-3">
-                          <DetalleItem resultados={datos.resultados} item={a} />
-                        </div>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-            </section>
-          ))}
+                      </li>
+                    )
+                  })}
+                </ul>
+                {pocas > 0 && (
+                  <button
+                    type="button"
+                    aria-expanded={verPocas}
+                    onClick={() =>
+                      setConPocas((s) => {
+                        const n = new Set(s)
+                        if (verPocas) n.delete(g.categoria)
+                        else n.add(g.categoria)
+                        return n
+                      })
+                    }
+                    className="col-span-3 justify-self-start rounded-lg text-sm font-semibold text-tinta-suave underline decoration-borde underline-offset-4 hover:text-tinta"
+                  >
+                    {verPocas ? 'Ocultar los de pocas rondas' : `${pocas} más con menos de ${MIN_RONDAS} rondas`}
+                  </button>
+                )}
+              </section>
+            )
+          })}
         </div>
       </Tarjeta>
 
@@ -217,9 +309,24 @@ function Avance({ estudianteId }: { estudianteId: string }) {
         <Tarjeta>
           <h2 className="text-lg font-bold">Esta semana</h2>
           <p className="mt-1 text-tinta-suave">
-            <b className="text-tinta">{semana.length}</b> partidas · <b className="text-tinta">{minutos(semana.reduce((s, r) => s + r.duracionMs, 0))}</b> min
+            {semana.length === 0 ? (
+              'Aún no juega esta semana.'
+            ) : (
+              <>
+                <b className="text-tinta">{semana.length}</b> {semana.length === 1 ? 'partida' : 'partidas'} ·{' '}
+                <b className="text-tinta">{minutos(semana.reduce((s, r) => s + r.duracionMs, 0))}</b> min
+                {resumenSemana.rondas > 0 && (
+                  <>
+                    {' '}
+                    · <b className="text-tinta">{Math.round(resumenSemana.tasa * 100)}%</b> de {resumenSemana.rondas} rondas al primer intento
+                  </>
+                )}
+              </>
+            )}
           </p>
-          <ul className="mt-4 grid gap-2">
+          <h3 className="mt-5 text-sm font-bold text-tinta-suave">Últimas partidas</h3>
+          {datos.resultados.length === 0 && <p className="mt-2 text-sm text-tinta-suave">Sin partidas.</p>}
+          <ul className="mt-2 grid gap-2">
             {datos.resultados.slice(0, 6).map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-2 rounded-xl bg-fondo px-3 py-2 text-sm">
                 <span className="truncate">
@@ -230,6 +337,35 @@ function Avance({ estudianteId }: { estudianteId: string }) {
                   {'★'.repeat(r.estrellas)}
                   <span className="text-borde">{'★'.repeat(3 - r.estrellas)}</span>
                 </span>
+              </li>
+            ))}
+          </ul>
+        </Tarjeta>
+
+        <Tarjeta>
+          <h2 className="text-lg font-bold">Por contenido</h2>
+          <p className="mb-4 text-sm text-tinta-suave">Todo su historial, con los objetivos de aprendizaje (OA) que trabaja cada contenido.</p>
+          {contenidos.length === 0 && <p className="text-sm text-tinta-suave">Todavía no hay partidas de los contenidos actuales.</p>}
+          <ul className="grid gap-3">
+            {contenidos.map((c) => (
+              <li key={c.clave} className="rounded-xl bg-fondo px-3 py-2 text-sm">
+                <span className="flex items-start justify-between gap-2">
+                  <b className="text-tinta">
+                    <span aria-hidden="true">{c.icono}</span> {c.titulo}
+                  </b>
+                  <span className="shrink-0 whitespace-nowrap">
+                    <b>{Math.round(c.tasa * 100)}%</b> <span className="text-tinta-suave">de {c.rondas}</span>
+                  </span>
+                </span>
+                <span className="mt-0.5 block text-tinta-suave">
+                  {c.oa.map((o) => (
+                    <abbr key={o} title={OA[o as CodigoOA] ?? o} className="mr-1.5 font-semibold no-underline">
+                      {o}
+                    </abbr>
+                  ))}
+                  · {c.partidas} {c.partidas === 1 ? 'partida' : 'partidas'} · última {fechaCorta(c.ultima)}
+                </span>
+                {c.actividades.length > 0 && <span className="mt-0.5 block text-xs text-tinta-suave">Jugó: {c.actividades.join(', ')}</span>}
               </li>
             ))}
           </ul>
